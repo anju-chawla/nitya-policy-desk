@@ -103,7 +103,7 @@ uv run python scripts/smoke_test.py --base-url https://<railway-url> --phase N  
 npm install
 npm run dev                                   # http://localhost:3000
 npm run lint && npm run typecheck && npm run build
-npx playwright test                           # e2e; set E2E_BASE_URL to the live Vercel URL
+npx playwright test                           # e2e; E2E_BASE_URL = site, E2E_API_BASE_URL = API (…/api/v1) for test-account cleanup
 ```
 
 ## Environment variables

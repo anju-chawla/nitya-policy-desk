@@ -10,3 +10,51 @@ export type Health = {
 export type ApiErrorBody = {
   error: { code: string; message: string; retry_after: number | null };
 };
+
+export type User = {
+  id: string;
+  email: string;
+  display_name: string | null;
+  personal_workspace_id: string | null;
+  created_at: string;
+};
+
+export type TokenResponse = { access_token: string; token_type: "bearer" };
+
+export type WorkspaceKind = "personal" | "team" | "guest";
+export type Role = "owner" | "admin" | "member";
+
+export type WorkspaceSummary = {
+  id: string;
+  name: string;
+  kind: WorkspaceKind;
+  role: Role;
+  member_count: number;
+};
+
+export type WorkspaceDetail = {
+  id: string;
+  name: string;
+  kind: WorkspaceKind;
+  role: Role;
+  created_at: string;
+  usage: { members: number; members_limit: number };
+};
+
+export type GuestLimits = { files: number; questions: number };
+
+export type GuestSessionCreated = {
+  guest_session_id: string;
+  workspace_id: string;
+  limits: GuestLimits;
+  ttl_minutes: number;
+};
+
+export type GuestSessionInfo = {
+  guest_session_id: string;
+  workspace_id: string;
+  files_used: number;
+  questions_used: number;
+  limits: GuestLimits;
+  last_seen_at: string;
+};

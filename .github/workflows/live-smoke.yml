@@ -74,6 +74,8 @@ jobs:
         working-directory: frontend
     env:
       E2E_BASE_URL: ${{ needs.targets.outputs.frontend_url }}
+      # Used by the e2e tests to delete the throwaway accounts they create.
+      E2E_API_BASE_URL: ${{ needs.targets.outputs.base_url }}/api/v1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

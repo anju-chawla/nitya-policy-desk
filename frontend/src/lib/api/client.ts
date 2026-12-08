@@ -1,6 +1,7 @@
-// The only way the frontend talks to the backend. Later phases add the JWT /
-// X-Guest-Session-Id headers here, in one place.
+// The only way the frontend talks to the backend. Identity headers (JWT or
+// X-Guest-Session-Id) are added here, in one place.
 
+import { identityHeaders } from "@/lib/api/storage";
 import type { ApiErrorBody } from "@/types/api";
 
 export const API_BASE_URL = (
@@ -37,14 +38,15 @@ export async function apiFetch<T>(
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...requestInit,
-      headers: { Accept: "application/json", ...requestInit.headers },
+      headers: { Accept: "application/json", ...identityHeaders(), ...requestInit.headers },
       cache: "no-store",
     });
   } catch {
     throw new ApiError(0, "network_error", "Can't reach the API. Is the backend running?");
   }
 
-  const body: unknown = await response.json().catch(() => null);
+  const body: unknown =
+    response.status === 204 ? null : await response.json().catch(() => null);
   if (response.ok || acceptStatuses.includes(response.status)) {
     return body as T;
   }

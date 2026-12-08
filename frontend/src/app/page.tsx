@@ -1,4 +1,5 @@
 import { HealthStatus } from "@/components/HealthStatus";
+import { LandingActions } from "@/components/session/LandingActions";
 
 const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "ai-ask-docs";
 
@@ -9,10 +10,11 @@ export default function Home() {
       <p className="text-lg text-zinc-600">
         Ask your documents a question. Get a streamed answer that cites the exact file and page.
       </p>
+      <LandingActions />
       <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
         <HealthStatus />
       </div>
-      <p className="text-sm text-zinc-400">Phase 0 · skeleton</p>
+      <p className="text-sm text-zinc-400">Phase 1 · accounts and workspaces</p>
     </main>
   );
 }
