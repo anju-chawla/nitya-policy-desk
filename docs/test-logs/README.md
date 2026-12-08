@@ -5,7 +5,7 @@ The next phase starts only after sign-off. Template: [TEMPLATE.md](TEMPLATE.md).
 
 | Phase | Log | Result | Signed off |
 |---|---|---|---|
-| 0 | [phase-0.md](phase-0.md) | local pass, live pending | – |
+| 0 | [phase-0.md](phase-0.md) | local + live backend pass; Vercel pending | – |
 | 1 | phase-1.md | not started | – |
 | 2 | phase-2.md | not started | – |
 | 3 | phase-3.md | not started | – |
