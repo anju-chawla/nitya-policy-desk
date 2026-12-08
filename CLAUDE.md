@@ -11,12 +11,13 @@ Planning docs: `docs/planning/01`–`05`. Update this section at the start and e
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Skeleton, health check, CI, deploy pipeline | not started |
-| 1 | Accounts (fastapi-users JWT) + guest sessions | not started |
+| 1 | Accounts, personal/team/guest workspaces, roles, workspace switcher | not started |
 | 2 | Storage (Drive / Railway volume), upload, list, delete, migrate script | not started |
-| 3 | Ingestion: parse, chunk, embed, store | not started |
-| 4 | Ask: retrieval, streamed answers, citations, chat history | not started |
-| 5 | Guest cleanup, claim-on-login, rate limiting | not started |
-| 6 | Polish, README GIF, architecture diagram, e2e smoke test | not started |
+| 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | not started |
+| 4 | Ask: retrieval, streamed answers, citations, private chat history | not started |
+| 5 | Team workspaces: invites, members, roles UI | not started |
+| 6 | Guest cleanup, claim-on-login, rate limiting | not started |
+| 7 | Polish, README GIF, architecture diagram, e2e smoke test | not started |
 
 ## Stack
 
@@ -24,6 +25,11 @@ Planning docs: `docs/planning/01`–`05`. Update this section at the start and e
   (FastAPI, Python 3.11 → Railway).
 - Postgres 16 + pgvector on Railway; SQLAlchemy 2.0 async (asyncpg) + Alembic.
 - Auth: fastapi-users with JWT bearer. Guests: `X-Guest-Session-Id` header (server-issued UUID kept in `sessionStorage`).
+- Workspaces: all data lives in a workspace (`personal` auto-created on register, `team` with
+  owner/admin/member roles and link invites, `guest` temporary). Documents are shared in a
+  workspace; chats are private to their creator.
+- Guest data is separated: `is_guest` on content rows; `chunks` and `messages` are LIST-partitioned
+  on it (`*_registered` / `*_guest`). HNSW exists only on `chunks_registered`.
 - Storage: `StorageService` (save/get/delete) with `GoogleDriveStorage` and `RailwayVolumeStorage`;
   `STORAGE_BACKEND` picks the backend for new uploads only.
 - LLM: OpenAI-compatible `LLMClient`; primary Groq `openai/gpt-oss-120b`, fallback OpenRouter
@@ -35,8 +41,11 @@ Planning docs: `docs/planning/01`–`05`. Update this section at the start and e
 ## Hard rules
 
 - Backend must fit in **~512 MB RAM**: no local ML models, one uvicorn worker, stream/batch big work.
-- **Every** query on documents, chunks, conversations and messages is scoped by `Owner` from
-  `app/api/deps.py:get_owner`. Never query these tables without it. Other owners' resources return 404.
+- **Every** workspace route gets a `WorkspaceContext` from `app/api/deps.py:get_workspace_context`
+  and checks roles with `require_role`. Queries on documents and chunks filter by `workspace_id`
+  **and** `is_guest` (partition pruning); conversations and messages also filter by `user_id`.
+  Non-members get 404; members with too low a role get 403.
+- Copy `is_guest` from the workspace onto every new document, chunk, conversation and message.
 - Reads and deletes use the document's own `storage_backend` + `storage_key`, never the current `STORAGE_BACKEND`.
 - Delete stored files **before** deleting rows (FK cascades don't touch storage).
 - Validate uploads by content (magic bytes + structural parse), not extension. Max 10 MB.
@@ -55,10 +64,11 @@ Planning docs: `docs/planning/01`–`05`. Update this section at the start and e
 - Migrations: one Alembic revision per change, never edit a merged one.
 - Tests: pytest + pytest-asyncio + httpx `AsyncClient`, against real Postgres + pgvector. External
   services (LLM, embeddings, Drive) are replaced with fakes in `tests/fakes/`; no network in tests.
-  Every new owner-scoped route gets a row in the ownership-matrix test.
+  Every new workspace route gets a row in the access-matrix test (owner, admin, member, non-member, guest, other guest).
 - TypeScript: strict mode, no `any`. API calls only through `src/lib/api/client.ts`; SSE through `src/lib/api/sse.ts`.
 - UI states for documents and answers: uploading, processing, ready, failed, rate-limited.
 - Commits: small, imperative subject (`Add guest heartbeat endpoint`). One phase per PR.
+- Anju reviews every phase plan before work starts; don't push or open PRs unless Anju asks.
 
 ## Commands
 
@@ -88,13 +98,14 @@ Full list with comments: `backend/.env.example` and `frontend/.env.example`.
 - Backend: `APP_ENV`, `LOG_LEVEL`, `API_PREFIX`, `CORS_ORIGINS`, `DATABASE_URL`, `JWT_SECRET`,
   `JWT_LIFETIME_SECONDS`, `STORAGE_BACKEND`, `STORAGE_PATH`, `GDRIVE_CLIENT_ID`,
   `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN`, `GDRIVE_FOLDER_ID`, `MAX_UPLOAD_MB`,
-  `USER_MAX_FILES`, `GUEST_MAX_FILES`, `GUEST_MAX_QUESTIONS`, `GUEST_TTL_MINUTES`,
-  `GUEST_CLEANUP_INTERVAL_MINUTES`, `RATE_LIMIT_ENABLED`, `LLM_PRIMARY_*`, `LLM_FALLBACK_*`,
+  `GUEST_MAX_FILES`, `GUEST_MAX_QUESTIONS`, `GUEST_TTL_MINUTES`,
+  `GUEST_CLEANUP_INTERVAL_MINUTES`, `WORKSPACE_MAX_FILES`, `WORKSPACE_MAX_MEMBERS`,
+  `USER_MAX_TEAM_WORKSPACES`, `INVITE_TTL_HOURS`, `FRONTEND_BASE_URL`, `RATE_LIMIT_ENABLED`, `LLM_PRIMARY_*`, `LLM_FALLBACK_*`,
   `OPENROUTER_SITE_URL`, `OPENROUTER_APP_NAME`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS`,
   `LLM_TIMEOUT_SECONDS`, `GEMINI_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIM`,
   `EMBEDDING_BATCH_SIZE`, `CHUNK_SIZE_TOKENS`, `CHUNK_OVERLAP_TOKENS`, `RETRIEVAL_TOP_K`.
 - Frontend: `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_MAX_UPLOAD_MB`,
-  `NEXT_PUBLIC_GUEST_HEARTBEAT_MS`, `NEXT_PUBLIC_DOCUMENT_POLL_MS`.
+  `NEXT_PUBLIC_GUEST_HEARTBEAT_MS`, `NEXT_PUBLIC_DOCUMENT_POLL_MS`, `NEXT_PUBLIC_APP_URL`.
 
 ## Gotchas
 

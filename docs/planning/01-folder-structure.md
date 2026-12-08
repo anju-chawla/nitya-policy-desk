@@ -15,7 +15,7 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
 │       └── frontend-ci.yml         # lint + typecheck + next build
 ├── docs/
 │   ├── planning/                   # these planning documents (01–05)
-│   └── assets/                     # architecture.png, demo.gif (Phase 6)
+│   └── assets/                     # architecture.png, demo.gif (Phase 7)
 │
 ├── frontend/                       # Next.js (App Router, TypeScript, Tailwind) → Vercel
 │   ├── .env.example
@@ -31,20 +31,25 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
 │       │   ├── page.tsx            # landing: "Try as guest" / "Log in"
 │       │   ├── login/page.tsx
 │       │   ├── register/page.tsx
-│       │   ├── chat/
-│       │   │   ├── page.tsx        # new conversation
-│       │   │   └── [conversationId]/page.tsx
-│       │   └── documents/page.tsx  # upload, list, delete, status badges
+│       │   ├── invite/[token]/page.tsx   # "You've been invited to …" → log in / register → accept
+│       │   └── w/[workspaceId]/
+│       │       ├── chat/
+│       │       │   ├── page.tsx    # new conversation
+│       │       │   └── [conversationId]/page.tsx
+│       │       ├── documents/page.tsx      # upload, list, delete, status badges
+│       │       └── settings/page.tsx       # name, members, invites (admins)
 │       ├── components/
 │       │   ├── chat/               # MessageList, MessageBubble, CitationChip, AskBox
 │       │   ├── documents/          # UploadDropzone, DocumentRow, StatusBadge
 │       │   ├── auth/               # LoginForm, RegisterForm
+│       │   ├── workspace/          # WorkspaceSwitcher, CreateWorkspaceDialog, MembersTable, InviteDialog
 │       │   └── ui/                 # Button, Toast, Spinner, Banner (rate-limited, guest limits)
 │       ├── lib/
 │       │   ├── api/
 │       │   │   ├── client.ts       # fetch wrapper: base URL, JWT or X-Guest-Session-Id header, error mapping
 │       │   │   └── sse.ts          # POST + ReadableStream SSE parser (EventSource can't POST or send headers)
 │       │   ├── auth/               # token storage, AuthContext, useAuth
+│       │   ├── workspace/          # current workspace from the URL, role helpers (canUpload, canManage)
 │       │   └── guest/              # sessionStorage id, heartbeat timer, useGuestSession
 │       ├── hooks/                  # useDocuments (polling), useConversation, useAsk
 │       └── types/api.ts            # TypeScript mirrors of backend schemas
@@ -58,7 +63,7 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
     ├── alembic.ini
     ├── alembic/
     │   ├── env.py
-    │   └── versions/               # 0001_enable_pgvector, 0002_users_guests, ...
+    │   └── versions/               # 0001_enable_pgvector, 0002_users_workspaces, ...
     ├── app/
     │   ├── main.py                 # app factory, CORS, routers, lifespan (DB, scheduler)
     │   ├── core/
@@ -71,18 +76,21 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
     │   │   └── session.py          # async engine (asyncpg), session dependency
     │   ├── models/                 # SQLAlchemy 2.0 models
     │   │   ├── user.py             # fastapi-users table
+    │   │   ├── workspace.py        # workspaces, workspace_members, workspace_invites
     │   │   ├── guest_session.py
     │   │   ├── document.py
-    │   │   ├── chunk.py            # pgvector Vector(768)
+    │   │   ├── chunk.py            # pgvector Vector(768); partitioned by is_guest
     │   │   ├── conversation.py
-    │   │   └── message.py
+    │   │   └── message.py          # partitioned by is_guest
     │   ├── schemas/                # Pydantic request/response models
     │   ├── api/
-    │   │   ├── deps.py             # get_owner() → Owner(user_id | guest_session_id); the ONLY way routes get an owner
+    │   │   ├── deps.py             # get_workspace_context() + require_role(); the ONLY way routes reach data
     │   │   └── routes/
     │   │       ├── health.py
     │   │       ├── auth.py         # fastapi-users routers
     │   │       ├── app_open.py     # POST /app/open → opportunistic cleanup
+    │   │       ├── workspaces.py   # workspaces, members, transfer
+    │   │       ├── invites.py
     │   │       ├── guest.py
     │   │       ├── documents.py
     │   │       └── chat.py
@@ -99,21 +107,22 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
     │   │   │   └── pipeline.py     # parse → chunk → embed → store, status transitions
     │   │   ├── embeddings.py       # EmbeddingClient (gemini-embedding-001, 768-d, batched)
     │   │   ├── llm.py              # LLMClient (OpenAI-compatible, primary + fallback)
-    │   │   ├── retrieval.py        # owner-scoped top-k vector search
+    │   │   ├── retrieval.py        # workspace-scoped top-k search (partition-pruned by is_guest)
     │   │   ├── answer.py           # prompt assembly, citation parsing/validation
-    │   │   ├── documents.py        # create/list/delete with storage + ownership
-    │   │   └── guest.py            # limits, heartbeat, cleanup, claim-on-login
+    │   │   ├── documents.py        # create/list/delete with storage + workspace scoping
+    │   │   ├── workspaces.py       # personal workspace on register, roles, invites, transfer
+    │   │   └── guest.py            # guest workspace, limits, heartbeat, cleanup, claim-on-login
     │   └── jobs/
     │       └── scheduler.py        # APScheduler: guest cleanup every 10 min (advisory-locked)
     ├── scripts/
     │   ├── gdrive_auth.py          # one-time OAuth flow → prints refresh token (+ creates the app folder)
     │   └── migrate_storage.py      # --to gdrive|railway: move files, update storage_backend/key
     └── tests/
-        ├── conftest.py             # test DB (real Postgres + pgvector), app client, owner fixtures
+        ├── conftest.py             # test DB (real Postgres + pgvector), app client, workspace + role fixtures
         ├── fakes/                  # FakeLLM, FakeEmbeddings, InMemoryStorage
         ├── fixtures/               # sample.pdf, sample.docx, sample.txt, renamed_exe.pdf
         ├── unit/                   # chunker, parsers, validate, citations, key functions
-        └── integration/            # endpoints, ownership matrix, cleanup, claim, SSE
+        └── integration/            # endpoints, access matrix (roles × routes), partitions, cleanup, claim, SSE
 ```
 
 ## Notes on the choices

@@ -8,7 +8,7 @@ ai-ask-docs finds the relevant passages and answers **only** from them, citing e
 
 > **Status:** planning. The design is in [`docs/planning/`](docs/planning/). Code starts at Phase 0.
 
-<!-- Phase 6: replace with the real recording -->
+<!-- Phase 7: replace with the real recording -->
 ![Demo](docs/assets/demo.gif)
 
 **Live demo:** _coming soon_ · try it as a guest, no sign-up needed.
@@ -18,7 +18,10 @@ ai-ask-docs finds the relevant passages and answers **only** from them, citing e
 - Upload PDF, DOCX and TXT files up to 10 MB, checked by content, not just extension
 - Answers stream word by word, with clickable citations `[filename, p.X]`
 - Answers come only from your documents, never from the model's general knowledge
-- Accounts keep documents and chat history; guests can try it instantly (3 files, 20 questions)
+- Workspaces: a personal one for every account, plus team workspaces where admins upload documents
+  once and invited members ask questions (roles: owner, admin, member; invite by link)
+- Chat history is private to each person, even in a shared workspace
+- Guests can try it instantly (3 files, 20 questions), in a temporary workspace kept apart from real data
 - Guest data is deleted automatically about 15 minutes after the tab closes
 - Switchable file storage: Google Drive or a Railway volume
 - Runs on free tiers: Groq, OpenRouter fallback, Gemini embeddings
@@ -43,7 +46,7 @@ flowchart LR
 
 1. **Ingest** (on upload): parse the file (pypdf, python-docx) → split into chunks of about 800 tokens
    with 100 overlap → embed in batches → store chunks with filename and page in pgvector.
-2. **Retrieve**: embed the question → find the 5 closest chunks that belong to you.
+2. **Retrieve**: embed the question → find the 5 closest chunks in the current workspace.
 3. **Generate**: send only those chunks to the LLM with a strict "answer only from context, cite
    everything" prompt → stream the answer over Server-Sent Events.
 4. **Verify**: citations that don't match a retrieved chunk are dropped before they reach you.
@@ -55,7 +58,7 @@ flowchart LR
 | Frontend | Next.js (App Router), TypeScript, Tailwind CSS, on Vercel |
 | Backend | FastAPI, Python 3.11, SQLAlchemy 2.0 (async), Alembic, on Railway |
 | Database | Postgres 16 + pgvector (HNSW, cosine, 768 dimensions) |
-| Auth | fastapi-users (JWT bearer); guest sessions via header |
+| Auth | fastapi-users (JWT bearer); workspaces with roles; guest sessions via header |
 | LLM | Groq `openai/gpt-oss-120b`, fallback OpenRouter `openai/gpt-oss-120b:free` |
 | Embeddings | Google `gemini-embedding-001` (768-d) |
 | Storage | Google Drive (OAuth, `drive.file`) or Railway volume |
@@ -130,14 +133,15 @@ are. To move them: `uv run python scripts/migrate_storage.py --to railway`.
 ## Security notes
 
 - CORS allows only the frontend domain; rate limits are stricter for guests.
-- Every document, chunk and conversation query is scoped to its owner.
+- Every request is checked for workspace membership and role; chats are visible only to their author.
+- Guest data is stored in separate Postgres partitions and deleted automatically.
 - Uploads are checked by content, so a renamed `.exe` is rejected.
 - Out of scope: OCR for scanned PDFs, billing.
 
 ## Roadmap
 
-See [`docs/planning/04-phase-plan.md`](docs/planning/04-phase-plan.md): skeleton → accounts →
-storage → ingestion → ask → guest lifecycle → polish.
+See [`docs/planning/04-phase-plan.md`](docs/planning/04-phase-plan.md): skeleton → accounts and
+workspaces → storage → ingestion → ask → team workspaces → guest lifecycle → polish.
 
 ## License
 
