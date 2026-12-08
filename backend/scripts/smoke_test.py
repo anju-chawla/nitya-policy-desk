@@ -6,16 +6,19 @@ Usage:
         [--frontend-url https://<site>.vercel.app] [--json]
 
 Runs the checks for every phase up to --phase and exits non-zero if any fail.
-Later phases add their checks here (register, upload, ask, ...).
+Phase 1 creates a throwaway account (smoke+<random>@example.com) and deletes it again.
+Later phases add their checks here (upload, ask, ...).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import secrets
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -39,9 +42,22 @@ class Ctx:
 
 
 def request(
-    method: str, url: str, headers: dict[str, str] | None = None
+    method: str,
+    url: str,
+    headers: dict[str, str] | None = None,
+    *,
+    json_body: object | None = None,
+    form: dict[str, str] | None = None,
 ) -> tuple[int, dict[str, str], bytes]:
-    req = urllib.request.Request(url, method=method, headers=headers or {})  # noqa: S310
+    headers = dict(headers or {})
+    data: bytes | None = None
+    if json_body is not None:
+        data = json.dumps(json_body).encode()
+        headers["Content-Type"] = "application/json"
+    elif form is not None:
+        data = urllib.parse.urlencode(form).encode()
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)  # noqa: S310
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310
             return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
@@ -115,7 +131,109 @@ def phase0(ctx: Ctx) -> None:
         check(ctx, 0, "Frontend page loads", frontend_loads)
 
 
-PHASES: list[Callable[[Ctx], None]] = [phase0]
+# ---------------------------------------------------------------- Phase 1
+
+
+def expect(status: int, body: bytes, wanted: int) -> dict[str, object]:
+    data: dict[str, object] = json.loads(body) if body else {}
+    assert status == wanted, f"HTTP {status} (wanted {wanted}): {data}"
+    return data
+
+
+def phase1(ctx: Ctx) -> None:
+    tag = secrets.token_hex(4)
+    email = f"smoke+{tag}@example.com"
+    password = f"smoke-{secrets.token_urlsafe(12)}"
+    state: dict[str, str] = {}
+
+    def auth() -> dict[str, str]:
+        return {"Authorization": f"Bearer {state['token']}"}
+
+    def register() -> str:
+        status, _, body = request(
+            "POST",
+            f"{ctx.api}/auth/register",
+            json_body={"email": email, "password": password, "display_name": f"Smoke {tag}"},
+        )
+        data = expect(status, body, 201)
+        assert data.get("personal_workspace_id"), data
+        state["personal"] = str(data["personal_workspace_id"])
+        return email
+
+    def login() -> str:
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": password}
+        )
+        state["token"] = str(expect(status, body, 200)["access_token"])
+        status, _, body = request("GET", f"{ctx.api}/users/me", auth())
+        assert expect(status, body, 200)["email"] == email
+        return "token works on /users/me"
+
+    def protected_without_token() -> str:
+        status, _, body = request("GET", f"{ctx.api}/users/me")
+        expect(status, body, 401)
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": "wrong-pw-1"}
+        )
+        expect(status, body, 401)
+        return "no token → 401, wrong password → 401"
+
+    def list_workspaces() -> str:
+        status, _, body = request("GET", f"{ctx.api}/workspaces", auth())
+        items = expect(status, body, 200)["items"]
+        assert isinstance(items, list)
+        assert [(w["kind"], w["role"]) for w in items] == [("personal", "owner")], items
+        assert items[0]["name"] == f"Smoke {tag}'s workspace", items
+        return f"one personal workspace: {items[0]['name']}"
+
+    def team_lifecycle() -> str:
+        status, _, body = request(
+            "POST", f"{ctx.api}/workspaces", auth(), json_body={"name": f"Smoke team {tag}"}
+        )
+        team = str(expect(status, body, 201)["id"])
+        status, _, body = request(
+            "PATCH", f"{ctx.api}/workspaces/{team}", auth(), json_body={"name": "Renamed"}
+        )
+        assert expect(status, body, 200)["name"] == "Renamed"
+        status, _, body = request("DELETE", f"{ctx.api}/workspaces/{state['personal']}", auth())
+        expect(status, body, 400)
+        status, _, body = request("DELETE", f"{ctx.api}/workspaces/{team}", auth())
+        expect(status, body, 204)
+        status, _, body = request("GET", f"{ctx.api}/workspaces/{team}", auth())
+        expect(status, body, 404)
+        return "create → rename → delete; personal workspace can't be deleted"
+
+    def delete_account() -> str:
+        status, _, body = request("DELETE", f"{ctx.api}/users/me", auth())
+        expect(status, body, 204)
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": password}
+        )
+        expect(status, body, 401)
+        return "test account deleted"
+
+    def guest() -> str:
+        status, _, body = request("POST", f"{ctx.api}/guest/sessions")
+        data = expect(status, body, 201)
+        headers = {"X-Guest-Session-Id": str(data["guest_session_id"])}
+        status, _, body = request("POST", f"{ctx.api}/guest/heartbeat", headers)
+        expect(status, body, 204)
+        status, _, body = request("GET", f"{ctx.api}/workspaces/{data['workspace_id']}", headers)
+        assert expect(status, body, 200)["kind"] == "guest"
+        status, _, body = request("GET", f"{ctx.api}/workspaces/{state['personal']}", headers)
+        expect(status, body, 404)
+        return "guest session + heartbeat; other workspaces → 404"
+
+    check(ctx, 1, "Register creates a personal workspace", register)
+    check(ctx, 1, "Login returns a working token", login)
+    check(ctx, 1, "Protected routes refuse missing/wrong credentials", protected_without_token)
+    check(ctx, 1, "List workspaces", list_workspaces)
+    check(ctx, 1, "Team workspace create/rename/delete", team_lifecycle)
+    check(ctx, 1, "Guest session and heartbeat", guest)
+    check(ctx, 1, "Delete the test account", delete_account)
+
+
+PHASES: list[Callable[[Ctx], None]] = [phase0, phase1]
 
 
 def main() -> int:

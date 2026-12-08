@@ -5,11 +5,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api.routes import health
+from app.api.routes import guest, health, users, workspaces
+from app.core.auth import auth_backend, fastapi_users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.db.session import create_engine
+from app.schemas.users import UserCreate, UserRead
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -43,7 +45,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         expose_headers=["Retry-After"],
     )
     register_error_handlers(app)
-    app.include_router(health.router, prefix=settings.api_prefix)
+    prefix = settings.api_prefix
+    app.include_router(health.router, prefix=prefix)
+    app.include_router(
+        fastapi_users.get_auth_router(auth_backend), prefix=f"{prefix}/auth/jwt", tags=["auth"]
+    )
+    app.include_router(
+        fastapi_users.get_register_router(UserRead, UserCreate),
+        prefix=f"{prefix}/auth",
+        tags=["auth"],
+    )
+    app.include_router(users.router, prefix=prefix)
+    app.include_router(workspaces.router, prefix=prefix)
+    app.include_router(guest.router, prefix=prefix)
     return app
 
 

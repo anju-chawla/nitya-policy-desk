@@ -20,6 +20,7 @@ async def test_health_503_when_database_unreachable() -> None:
         app_env="test",
         # Nothing listens on port 1, so the connection is refused.
         database_url="postgresql+asyncpg://postgres:postgres@127.0.0.1:1/none",
+        jwt_secret="x" * 32,
     )
     app = create_app(settings)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
