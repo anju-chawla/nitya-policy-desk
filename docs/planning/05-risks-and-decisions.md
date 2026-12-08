@@ -60,6 +60,7 @@ API doc. All in env vars. Protects the free embedding quota on a public demo; ra
 page reload. The risk is XSS reading the token; mitigated by a strict Content-Security-Policy and
 never rendering model output as raw HTML (Markdown rendered with sanitising). An httpOnly cookie is
 safer but needs cross-site cookie setup, which the spec deliberately avoided.
+For a company pilot, see "Auth for a company pilot" in the scaling notes of `02-database-schema.md`.
 
 ### D6. Guest id issued by the server
 

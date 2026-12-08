@@ -274,3 +274,8 @@ Discussed on 2026-12-08 and parked until there's real load:
 - Exact per-workspace search on the registered partition too, instead of HNSW.
 - UUIDv7 primary keys; a daily usage table for limits; monthly partitions for `messages`;
   PgBouncer; storing identical files once by sha256.
+- **Auth for a company pilot:** put frontend and API under one custom domain
+  (`app.<domain>` / `api.<domain>`) and switch fastapi-users from JWT in `localStorage` to
+  httpOnly cookie sessions stored in the database (revocable, not readable by scripts). Then add
+  Google / company SSO sign-in. Middle option: short-lived JWT + refresh token in an httpOnly cookie.
+  This would add a `sessions` (access tokens) table. JWT stays for the MVP.
