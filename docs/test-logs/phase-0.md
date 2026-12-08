@@ -32,6 +32,7 @@
 | Browser e2e vs. local production build | `E2E_BASE_URL=http://localhost:3000 npx playwright test` | 1 | 0 | 0 | 1.0 s |
 | CI on GitHub (PR #1) | `backend-ci`, `frontend-ci` | ✅ | | | first frontend run failed, fixed (see below) |
 | Live smoke, backend (Phase 0), run from GitHub Actions `live-smoke` | `smoke_test.py --base-url https://nitya-policy-desk-production.up.railway.app` | 2 | 0 | 0 | /health 3.3 s (cold start), CORS 84 ms |
+| **Final clean live run: smoke 4/4 + browser 1/1** (run [48110886481](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48110886481), 22:2x IST) | `live-smoke` workflow, both jobs | 5 | 0 | 0 | health 3.5 s (cold), browser 1.8 s |
 | **Live smoke, full Phase 0** (GitHub Actions run [48100153446](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48100153446)) | `smoke_test.py --base-url <railway> --frontend-url <vercel>` | 4 | 0 | 0 | health 149 ms, CORS allows Vercel, page 200 |
 | **Browser e2e (live Vercel site)** (run [48099737537](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48099737537), screenshot in its `playwright-results` artifact) | `npx playwright test` | 1 | 0 | 0 | 1.6 s; page showed "API healthy · pgvector 1.0.0" |
 
