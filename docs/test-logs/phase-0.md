@@ -88,7 +88,7 @@ confirmed by the live smoke test.
 |---|---|---|---|---|
 | 1 | Open https://nitya-policy-desk-kappa.vercel.app | Page shows **"API healthy · pgvector 1.0.0"** in green | ✅ pass | Anju, 2026-12-08 22:18 IST |
 | 2 | Open https://nitya-policy-desk-production.up.railway.app/api/v1/health | JSON with `"status":"ok"` | ✅ pass | Anju, 2026-12-08 22:19 IST |
-| 3 | GitHub → Actions tab | `backend-ci`, `frontend-ci` and `live-smoke` green on the latest runs | ☐ pass ☐ fail | |
+| 3 | GitHub → Actions tab | `backend-ci`, `frontend-ci` and `live-smoke` green on the latest runs | ✅ pass | Anju, 2026-12-08 22:35 IST |
 
 ## 4. Known issues / follow-ups
 
@@ -98,5 +98,5 @@ confirmed by the live smoke test.
 
 - [x] Automated tests pass locally (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
+- [x] Manual checklist done (Anju, 2026-12-08 22:35 IST)
 - [ ] **Approved to start Phase 1** (Anju, date): ______
