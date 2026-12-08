@@ -2,5 +2,5 @@
   "base_url": "https://nitya-policy-desk-production.up.railway.app",
   "frontend_url": "https://nitya-policy-desk-kappa.vercel.app",
   "phase": 0,
-  "run_note": "Phase 0: full live check (backend + Vercel)"
+  "run_note": "Phase 0: re-run after Railway redeploy (502 during restart)"
 }
