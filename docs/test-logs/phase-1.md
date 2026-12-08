@@ -1,15 +1,13 @@
 # Phase 1 test log: identity and workspaces
 
-> **Draft.** The local results are in. The live columns get filled in after the PR is merged and deployed.
-
 | | |
 |---|---|
-| Date (IST) | 2026-12-08 22:50 (local run) |
-| Branch / commit | `claude/project-thread-m9ulmz` @ `2eeead7` ([PR #2](https://github.com/anju-chawla/nitya-policy-desk/pull/2)) |
+| Date (IST) | 2026-12-08 22:50 (local run), 23:19 (live run) |
+| Branch / commit | `claude/project-thread-m9ulmz` @ `e319f76`, merged to `main` as `52cc4df` ([PR #2](https://github.com/anju-chawla/nitya-policy-desk/pull/2)) |
 | Backend URL | https://nitya-policy-desk-production.up.railway.app |
 | Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
-| Storage backend during test | railway (no file storage used yet) |
-| Overall result | ⏳ local PASS, live pending |
+| Storage backend during test | gdrive on live (no files stored yet in this phase) |
+| Overall result | ✅ PASS (local + live + manual) |
 
 ## 1. Inputs received from Anju
 
@@ -29,8 +27,8 @@
 | Smoke, local full stack (phases 0–1) | `smoke_test.py --base-url http://127.0.0.1:8000 --phase 1` | 11 | 0 | 0 | <1 s |
 | Browser e2e, local full stack | `npx playwright test` | 4 | 0 | 0 | 2 s |
 | CI on GitHub | PR #2 checks (backend-ci, frontend-ci, Vercel preview) | ✅ | 0 | – | – |
-| Live smoke (phases 0–1) | `live-smoke` workflow, phase 1 | pending | | | |
-| Browser e2e (live) | `live-smoke` browser job | pending | | | |
+| Live smoke (phases 0–1) | [`live-smoke` run 48122722513](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48122722513) | 11 | 0 | 0 | 15 s |
+| Browser e2e (live) | [same run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48122722513), browser job | 4 | 0 | 0 | 12.5 s |
 
 New tests added this phase:
 - `test_auth.py` (13 tests). Covers:
@@ -65,17 +63,17 @@ Regression: all Phase 0 tests re-ran (15 backend + health browser test): ✅
 | access matrix (24 cases) | SQLAlchemy "can't match sentinel values" | test inserted string ids instead of UUIDs | `add_member` test helper converts to UUID (`86d312f`) |
 | e2e log back in | expected the team workspace after login | logging out deliberately forgets the last workspace (shared computers), so you land in your personal one | test expectation corrected (`2eeead7`) |
 
-Screenshots (local run): [personal](phase-1/personal-workspace-local.png) · [team](phase-1/team-workspace-local.png) · [guest](phase-1/guest-workspace-local.png). Live screenshots get added after deploy.
+Screenshots (local run): [personal](phase-1/personal-workspace-local.png) · [team](phase-1/team-workspace-local.png) · [guest](phase-1/guest-workspace-local.png). Live screenshots are in the run's `playwright-results` artifact (30-day retention).
 
 ## 3. Manual checklist (Anju, on the live site after deploy)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Register with your own email and your name | You land in **"<your name>'s workspace"** | ☐ pass ☐ fail | |
-| 2 | Click "New team workspace", name it "Test Team" | It opens and appears in the switcher; switching back and forth changes the heading | ☐ pass ☐ fail | |
-| 3 | Log out, then sign in again | Both workspaces are still in the switcher | ☐ pass ☐ fail | |
-| 4 | Private/incognito window → "Try as guest" | Header shows **Guest** | ☐ pass ☐ fail | |
-| 5 | Refresh that guest tab | Still a guest, no new session (no return to the landing page) | ☐ pass ☐ fail | |
+| 1 | Register with your own email and your name | You land in **"<your name>'s workspace"** | ✅ pass | Anju, 2026-12-08 23:18 IST |
+| 2 | Click "New team workspace", name it "Test Team" | It opens and appears in the switcher; switching back and forth changes the heading | ✅ pass | Anju, 2026-12-08 23:19 IST |
+| 3 | Log out, then sign in again | Both workspaces are still in the switcher | ✅ pass | Anju, 2026-12-08 23:19 IST |
+| 4 | Private/incognito window → "Try as guest" | Header shows **Guest** | ✅ pass | Anju, 2026-12-08 23:20 IST |
+| 5 | Refresh that guest tab | Still a guest, no new session (no return to the landing page) | ✅ pass | Anju, 2026-12-08 23:20 IST |
 
 ## 4. Known issues / follow-ups
 
@@ -85,6 +83,6 @@ Screenshots (local run): [personal](phase-1/personal-workspace-local.png) · [te
 ## 5. Sign-off
 
 - [x] Automated tests pass locally (Claude)
-- [ ] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
+- [x] Live smoke + browser tests pass on the deployed URLs (Claude)
+- [x] Manual checklist done (Anju, 5/5 pass)
 - [ ] **Approved to start Phase 2** (Anju, date): ______
