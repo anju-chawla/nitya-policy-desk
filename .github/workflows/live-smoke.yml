@@ -1,8 +1,11 @@
 name: live-smoke
 
 # Runs the phase-end live checks against the deployed app from GitHub's network.
-# Start it from the Actions tab ("Run workflow") or via the API.
+# Triggers: a push that changes .github/live-targets.json (URLs + phase live there),
+# or "Run workflow" in the Actions tab once this file is on the default branch.
 on:
+  push:
+    paths: [".github/live-targets.json"]
   workflow_dispatch:
     inputs:
       base_url:
@@ -18,7 +21,32 @@ on:
         default: "0"
 
 jobs:
+  targets:
+    runs-on: ubuntu-latest
+    outputs:
+      base_url: ${{ steps.t.outputs.base_url }}
+      frontend_url: ${{ steps.t.outputs.frontend_url }}
+      phase: ${{ steps.t.outputs.phase }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: t
+        env:
+          IN_BASE: ${{ inputs.base_url }}
+          IN_FRONT: ${{ inputs.frontend_url }}
+          IN_PHASE: ${{ inputs.phase }}
+        run: |
+          if [ -n "$IN_BASE" ]; then
+            echo "base_url=$IN_BASE" >> "$GITHUB_OUTPUT"
+            echo "frontend_url=$IN_FRONT" >> "$GITHUB_OUTPUT"
+            echo "phase=$IN_PHASE" >> "$GITHUB_OUTPUT"
+          else
+            echo "base_url=$(jq -r .base_url .github/live-targets.json)" >> "$GITHUB_OUTPUT"
+            echo "frontend_url=$(jq -r .frontend_url .github/live-targets.json)" >> "$GITHUB_OUTPUT"
+            echo "phase=$(jq -r .phase .github/live-targets.json)" >> "$GITHUB_OUTPUT"
+          fi
+
   smoke:
+    needs: targets
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,19 +54,24 @@ jobs:
         with:
           python-version: "3.11"
       - name: API smoke test
+        env:
+          BASE_URL: ${{ needs.targets.outputs.base_url }}
+          FRONTEND_URL: ${{ needs.targets.outputs.frontend_url }}
+          PHASE: ${{ needs.targets.outputs.phase }}
         run: |
-          args="--base-url ${{ inputs.base_url }} --phase ${{ inputs.phase }}"
-          if [ -n "${{ inputs.frontend_url }}" ]; then args="$args --frontend-url ${{ inputs.frontend_url }}"; fi
-          python backend/scripts/smoke_test.py $args
+          args=(--base-url "$BASE_URL" --phase "$PHASE")
+          if [ -n "$FRONTEND_URL" ]; then args+=(--frontend-url "$FRONTEND_URL"); fi
+          python backend/scripts/smoke_test.py "${args[@]}"
 
   browser:
-    if: ${{ inputs.frontend_url != '' }}
+    needs: targets
+    if: ${{ needs.targets.outputs.frontend_url != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
     env:
-      E2E_BASE_URL: ${{ inputs.frontend_url }}
+      E2E_BASE_URL: ${{ needs.targets.outputs.frontend_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
