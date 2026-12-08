@@ -7,7 +7,7 @@
 | Backend URL | https://nitya-policy-desk-production.up.railway.app |
 | Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
 | Storage backend during test | n/a (no storage in Phase 0) |
-| Overall result | ✅ **PASS** (local + live). Waiting for Anju's manual checklist and sign-off. |
+| Overall result | ✅ **PASS, signed off by Anju 2026-12-08 22:35 IST** |
 
 ## 1. Inputs received from Anju
 
@@ -99,4 +99,4 @@ confirmed by the live smoke test.
 - [x] Automated tests pass locally (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
 - [x] Manual checklist done (Anju, 2026-12-08 22:35 IST)
-- [ ] **Approved to start Phase 1** (Anju, date): ______
+- [x] **Approved to start Phase 1** (Anju, 2026-12-08 22:35 IST: "Phase 0 signed off")

@@ -5,15 +5,15 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Phase 0: built, deployed and passing live checks; waiting for Anju's sign-off** (`docs/test-logs/phase-0.md`).
+**Phase 0 signed off by Anju (2026-12-08). Phase 1 (identity and workspaces) in progress.**
 Live: API https://nitya-policy-desk-production.up.railway.app · site https://nitya-policy-desk-kappa.vercel.app (both deploy from `main`).
 Live checks run from GitHub (`.github/workflows/live-smoke.yml`; edit `.github/live-targets.json` to trigger), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Skeleton, health check, CI, deploy pipeline | done, awaiting sign-off |
-| 1 | Accounts, personal/team/guest workspaces, roles, workspace switcher | not started |
+| 0 | Skeleton, health check, CI, deploy pipeline | ✅ signed off 2026-12-08 |
+| 1 | Accounts, personal/team/guest workspaces, roles, workspace switcher | in progress |
 | 2 | Storage (Drive / Railway volume), upload, list, delete, migrate script | not started |
 | 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | not started |
 | 4 | Ask: retrieval, streamed answers, citations, private chat history | not started |

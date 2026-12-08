@@ -5,8 +5,8 @@ The next phase starts only after sign-off. Template: [TEMPLATE.md](TEMPLATE.md).
 
 | Phase | Log | Result | Signed off |
 |---|---|---|---|
-| 0 | [phase-0.md](phase-0.md) | ✅ pass (local + live) | waiting for Anju |
-| 1 | phase-1.md | not started | – |
+| 0 | [phase-0.md](phase-0.md) | ✅ pass (local + live) | ✅ Anju, 2026-12-08 |
+| 1 | phase-1.md | in progress | – |
 | 2 | phase-2.md | not started | – |
 | 3 | phase-3.md | not started | – |
 | 4 | phase-4.md | not started | – |
