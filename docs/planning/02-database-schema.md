@@ -16,9 +16,20 @@ erDiagram
     conversations ||--o{ messages : contains
 ```
 
-Every `documents`, `chunks` and `conversations` row belongs to **exactly one** owner: `user_id` **or**
-`guest_session_id`. This is enforced by a `CHECK` constraint, and every query goes through an `Owner`
-value that adds the matching `WHERE` clause.
+Logged-in users and guests own the same kinds of data: documents, their chunks, conversations and
+messages. The tables are shared; only the owner column differs.
+
+| Table | Owner columns | Logged-in user's row | Guest's row |
+|---|---|---|---|
+| `documents` | `user_id`, `guest_session_id` | `user_id` set, `guest_session_id` NULL | `user_id` NULL, `guest_session_id` set |
+| `chunks` | same (copied from the document) | same | same |
+| `conversations` | same | same | same |
+| `messages` | none: owned through `conversation_id` | | |
+
+A `CHECK` constraint makes sure exactly one of the two owner columns is set. Every query goes
+through an `Owner` value that adds the matching `WHERE` clause. `chunks` repeats the owner columns
+only so vector search can filter by owner without a join. `messages` doesn't need them because it
+always belongs to a conversation.
 
 ## Tables
 
