@@ -14,7 +14,7 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
 │       ├── backend-ci.yml          # ruff + mypy + pytest against a pgvector service container
 │       └── frontend-ci.yml         # lint + typecheck + next build
 ├── docs/
-│   ├── planning/                   # these planning documents (01–05)
+│   ├── planning/                   # these planning documents (00–05)
 │   └── assets/                     # architecture.png, demo.gif (Phase 7)
 │
 ├── frontend/                       # Next.js (App Router, TypeScript, Tailwind) → Vercel

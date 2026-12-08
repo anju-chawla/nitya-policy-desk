@@ -65,8 +65,8 @@ workspace, switch between them, and refresh as a guest.
   filename, `status:"pending"`.
 - `GET` list and detail (Member), `DELETE` (Admin; deletes from the row's own backend).
 - Limits: guest 3 uploads per session; `WORKSPACE_MAX_FILES` (50) per workspace.
-- `scripts/migrate_storage.py --to gdrive|railway [--dry-run]`: copy, verify sha256, update the row,
-  delete the old copy. Safe to re-run.
+- `scripts/migrate_storage.py --to gdrive|railway [--dry-run] [--verify]`: copy, verify sha256, update
+  the row, delete the old copy. Safe to re-run. `--verify` only lists orphans (rows without files, files without rows).
 - Frontend: documents page for the current workspace with drag-and-drop upload, progress bar, list,
   delete, status badges, "uploaded by". Upload and delete are hidden for members.
 
@@ -114,7 +114,7 @@ both files still download and delete correctly.
 - `LLMClient` (OpenAI SDK, different base URLs): primary Groq, fallback OpenRouter on 429 / 5xx /
   timeout **before the first token**. A failure after streaming started ends with an `error` event
   and the message is saved as `partial`.
-- Spec system prompt, plus context blocks labelled `[filename, p.X]`.
+- The spec's system prompt, word for word (see `00-kickoff-spec.md`), plus context blocks labelled `[filename, p.X]`.
 - Citation post-processing: keep only citations that match a retrieved chunk; send them in `done`.
 - `POST /workspaces/{ws}/chat/ask` SSE; conversation list, view, rename, delete (creator only).
 - Guest question limit (20).

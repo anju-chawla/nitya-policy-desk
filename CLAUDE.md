@@ -6,7 +6,7 @@ citations `[filename, p.X]`. Repo: `anju-chawla/nitya-policy-desk`.
 ## Current phase
 
 **Planning approved? NO. Phase 0 has not started.** Wait for Anju's go-ahead before writing app code.
-Planning docs: `docs/planning/01`–`05`. Update this section at the start and end of every phase.
+Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
 
 | Phase | Scope | Status |
 |---|---|---|
