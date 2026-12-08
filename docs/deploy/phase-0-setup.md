@@ -12,7 +12,7 @@ values straight into Railway and Vercel. Send me only the two URLs at the end.
    (If Railway asks for GitHub access to the repo, allow it.)
 4. Click the new service → **Settings**:
    - **Source → Root Directory:** `/backend`
-   - **Source → Branch:** `claude/project-thread-m9ulmz` (we'll switch to `main` later)
+   - **Source → Branch:** `main`
    - Railway finds `backend/railway.json` and builds from the Dockerfile automatically.
 5. **Variables** tab of the backend service:
    - `DATABASE_URL` → click **Add Reference** → choose the Postgres service → `DATABASE_URL`
@@ -28,8 +28,8 @@ values straight into Railway and Vercel. Send me only the two URLs at the end.
    `anju-chawla/nitya-policy-desk`.
 2. **Root Directory:** `frontend` (framework is detected as Next.js).
 3. **Environment Variables:** `NEXT_PUBLIC_API_BASE_URL` = `<Railway URL>/api/v1`
-4. **Deploy.** Then **Settings → Git → Production Branch** = `claude/project-thread-m9ulmz`
-   and redeploy (so the branch we test is the live site; we'll switch to `main` later).
+4. **Deploy.** Keep **Settings → Git → Production Branch** = `main` (the default)
+   (each phase is merged to `main` after its checks; other branches get preview URLs).
 5. Copy the site URL, e.g. `https://nitya-policy-desk.vercel.app`.
 
 ## C. Connect them
