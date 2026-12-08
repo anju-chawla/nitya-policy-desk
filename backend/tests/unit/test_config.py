@@ -22,6 +22,17 @@ def test_missing_database_url_fails_at_startup(monkeypatch: pytest.MonkeyPatch) 
         Settings(_env_file=None)  # type: ignore[call-arg]
 
 
+def test_missing_jwt_secret_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+    with pytest.raises(ValidationError, match="jwt_secret"):
+        Settings(_env_file=None, database_url="postgresql://x")  # type: ignore[call-arg]
+
+
+def test_short_jwt_secret_rejected() -> None:
+    with pytest.raises(ValidationError, match="jwt_secret"):
+        Settings(_env_file=None, database_url="postgresql://x", jwt_secret="short")  # type: ignore[call-arg]
+
+
 def test_cors_origins_are_split_and_trimmed() -> None:
     s = Settings(
         database_url="postgresql://x", cors_origins=" https://a.app/ , http://localhost:3000,"

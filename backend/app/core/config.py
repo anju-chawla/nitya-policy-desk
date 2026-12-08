@@ -24,6 +24,20 @@ class Settings(BaseSettings):
 
     storage_backend: Literal["gdrive", "railway"] = "gdrive"
 
+    # Auth (fastapi-users, JWT bearer). Required: the app refuses to start without it.
+    jwt_secret: str = Field(min_length=32)
+    jwt_lifetime_seconds: int = 86400
+
+    # Guests
+    guest_ttl_minutes: int = 15
+    guest_max_files: int = 3
+    guest_max_questions: int = 20
+
+    # Workspaces
+    workspace_max_files: int = 50
+    workspace_max_members: int = 100
+    user_max_team_workspaces: int = 3
+
     @field_validator("database_url")
     @classmethod
     def use_asyncpg_driver(cls, value: str) -> str:
