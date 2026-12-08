@@ -123,6 +123,7 @@ Wait for my approval before starting Phase 1.
 | 2026-12-08 | Keep guest churn away from real data (`is_guest`, partitioned `chunks` and `messages`) | 02 schema, D12 |
 | 2026-12-08 | DOCX/TXT cite section numbers `[filename, §N]` (D2) | 00 prompt below, 02 `chunks`, Phase 3–4 |
 | 2026-12-08 | LLMs: Groq and OpenRouter `gpt-oss-120b` replace the retired Llama models | 05, `.env.example` |
+| 2026-12-08 | Every phase lists inputs needed, automated tests, a manual checklist; full regression + live smoke after each phase; signed test log per phase | 04 phase plan, `docs/test-logs/`, CLAUDE.md |
 | 2026-12-08 | Pilot auth upgrade (cookie sessions + SSO) parked in scaling notes | 02 scaling notes, D5 |
 
 ## Traceability

@@ -15,6 +15,7 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
 │       └── frontend-ci.yml         # lint + typecheck + next build
 ├── docs/
 │   ├── planning/                   # these planning documents (00–05)
+│   ├── test-logs/                  # one log per phase + TEMPLATE.md + golden-set.md (signed off by Anju)
 │   └── assets/                     # architecture.png, demo.gif (Phase 7)
 │
 ├── frontend/                       # Next.js (App Router, TypeScript, Tailwind) → Vercel
@@ -25,6 +26,8 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
 │   ├── eslint.config.mjs
 │   ├── postcss.config.mjs
 │   ├── public/
+│   ├── e2e/                        # Playwright browser tests, run against the live Vercel site each phase
+│   ├── playwright.config.ts
 │   └── src/
 │       ├── app/
 │       │   ├── layout.tsx          # providers (auth, guest session), global styles
@@ -116,7 +119,8 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
     │       └── scheduler.py        # APScheduler: guest cleanup every 10 min (advisory-locked)
     ├── scripts/
     │   ├── gdrive_auth.py          # one-time OAuth flow → prints refresh token (+ creates the app folder)
-    │   └── migrate_storage.py      # --to gdrive|railway: move files, update storage_backend/key
+    │   ├── migrate_storage.py      # --to gdrive|railway: move files, update storage_backend/key
+    │   └── smoke_test.py           # --base-url URL --phase N [--golden]: checks the live API for phases 0..N
     └── tests/
         ├── conftest.py             # test DB (real Postgres + pgvector), app client, workspace + role fixtures
         ├── fakes/                  # FakeLLM, FakeEmbeddings, InMemoryStorage

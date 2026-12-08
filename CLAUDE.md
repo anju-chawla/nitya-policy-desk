@@ -70,6 +70,17 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 - Commits: small, imperative subject (`Add guest heartbeat endpoint`). One phase per PR.
 - Anju reviews every phase plan before work starts; don't push or open PRs unless Anju asks.
 
+## Phase-end routine (mandatory, see docs/planning/04-phase-plan.md)
+
+1. At phase start, ask Anju for everything in the phase's "What I need from you" list.
+2. Run **all** automated tests from every phase so far (regression), lint, types, frontend build.
+   An earlier phase's failing test blocks the phase.
+3. Ask Anju before pushing; deploy; run `backend/scripts/smoke_test.py --phase N` and the
+   Playwright tests against the live URLs (plus the golden set from Phase 4).
+4. If live checks fail: roll back the deploy, fix, repeat.
+5. Write `docs/test-logs/phase-N.md` from `TEMPLATE.md` and update `docs/test-logs/README.md`.
+6. Anju runs the manual checklist and signs off in the log. Only then start the next phase.
+
 ## Commands
 
 ```bash
@@ -84,11 +95,13 @@ uv run pytest                                 # needs the local db running
 uv run ruff check . && uv run ruff format --check . && uv run mypy app
 uv run python scripts/gdrive_auth.py          # one-time: prints GDRIVE_REFRESH_TOKEN and GDRIVE_FOLDER_ID
 uv run python scripts/migrate_storage.py --to railway --dry-run
+uv run python scripts/smoke_test.py --base-url https://<railway-url> --phase N   # live checks
 
 # Frontend (from frontend/)
 npm install
 npm run dev                                   # http://localhost:3000
 npm run lint && npm run typecheck && npm run build
+npx playwright test                           # e2e; set E2E_BASE_URL to the live Vercel URL
 ```
 
 ## Environment variables
