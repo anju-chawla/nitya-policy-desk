@@ -1,0 +1,93 @@
+# 5. Risks and open decisions
+
+Checked on 2026-12-08. Items marked **⚠ needs your call** change the spec; the rest are
+recommendations I'll follow unless you say otherwise.
+
+## ⚠ The two LLMs named in the spec are no longer available
+
+| Spec | Status today | Recommendation |
+|---|---|---|
+| Groq `llama-3.3-70b-versatile` | **Shut down on 16 Aug 2026** ([Groq deprecations](https://console.groq.com/docs/deprecations)). Groq suggests `openai/gpt-oss-120b` (production) or `qwen/qwen3.6-27b` (preview only). | Primary: **Groq `openai/gpt-oss-120b`** |
+| OpenRouter `meta-llama/llama-3.3-70b-instruct:free` | Reported as **no longer free** ([free-llm.com](https://free-llm.com/models/openrouter/meta-llama-3-3-70b-instruct-free)). | Fallback: **OpenRouter `openai/gpt-oss-120b:free`** (same model, so answers stay consistent when the fallback kicks in) |
+
+Both stay env-configurable (`LLM_PRIMARY_MODEL`, `LLM_FALLBACK_MODEL`). `gpt-oss-120b` is a reasoning
+model: the client sets low reasoning effort and never streams reasoning text to the user. Free model
+ids on OpenRouter change often, so Phase 4 includes a check against
+[openrouter.ai/models](https://openrouter.ai/models) at deploy time.
+
+## Open decisions
+
+### D1. Should a guest's files move to their account if they log in mid-session?
+
+**Recommendation: yes, automatically, with a notice.** After login or register, if the tab has a
+guest id, the frontend calls `POST /guest/claim`. The server, in one transaction:
+
+1. Checks the guest session is live and the user has room (user limit 25 files). If not, it moves
+   nothing and returns `user_file_limit`. The guest data then expires as normal and the UI says so.
+2. Sets `user_id`, clears `guest_session_id` on that guest's documents, chunks and conversations.
+3. Deletes the guest session row.
+
+No files move in storage, because the storage key is the document id, not the owner. So the
+claim is a fast database update whatever backend each file is on. The UI shows "We kept your 2
+documents and 1 conversation". Why yes: a visitor who tries the demo and then signs up expects their
+work to still be there, and throwing it away is the main reason people abandon a sign-up.
+Alternative: ask with a "Keep these files?" dialog. More friction for little gain.
+
+### D2. Citations for DOCX and TXT, which have no pages
+
+pypdf gives real page numbers; Word and text files don't. **Recommendation:** for DOCX, count
+explicit page breaks (`w:br w:type="page"` and `lastRenderedPageBreak`) to estimate pages, and if a
+document has none, cite by section, e.g. `[handbook.docx, §3]`. For TXT, cite `§N` where N is the
+chunk number. The system prompt context labels use the same form, so the model copies it. This
+departs slightly from "[filename, p.X]" for non-PDF files; I'd rather be honest than show fake pages.
+
+### D3. DOCX tables
+
+python-docx's `paragraphs` skips tables, and policies often keep key rules in tables.
+**Recommendation:** walk the document body in order and render tables as `cell | cell` lines.
+
+### D4. Logged-in user limits
+
+The spec only limits guests. **Recommendation:** 25 files per user and the same 10 MB per file,
+plus the rate limits in the API doc. Protects the free embedding quota on a public demo.
+
+### D5. Where to keep the JWT in the browser
+
+**Recommendation:** `localStorage` with a 24 h lifetime and no refresh token. Simple, and it survives a
+page reload. The risk is XSS reading the token; mitigated by a strict Content-Security-Policy and
+never rendering model output as raw HTML (Markdown rendered with sanitising). An httpOnly cookie is
+safer but needs cross-site cookie setup, which the spec deliberately avoided.
+
+### D6. Guest id issued by the server
+
+The spec says the browser keeps a UUID. **Recommendation:** the server creates it
+(`POST /guest/sessions`) and the browser stores it. This stops anyone choosing an id, and the server
+always has a matching row.
+
+### D7. Name
+
+The repo is `nitya-policy-desk`, its README says "ask-my-docs", the spec says "ai-ask-docs".
+**Recommendation:** use **ai-ask-docs** as the product name in the UI and README, keep the repo name.
+Tell me if you'd rather rename the repo.
+
+## Risks
+
+| # | Risk | Impact | Mitigation |
+|---|---|---|---|
+| R1 | Free tiers change or vanish (it already happened to both LLMs) | Demo stops answering | All model ids and base URLs in env; fallback provider; clear `llm_unavailable` message; a weekly manual check |
+| R2 | Gemini free embedding quota (about 1,000 requests/day, per your note) | Uploads fail on a busy day | Batch 100 chunks per request; user and guest file limits; `embedding_quota` error shown in the UI; retry later from the UI |
+| R3 | Google OAuth app left in "Testing" | Refresh token dies after about 7 days and Drive uploads break | Publish the consent screen "In production". `drive.file` is a non-sensitive scope, so no Google review is needed. `/health` reports Drive auth failures |
+| R4 | `drive.file` scope only sees files and folders **the app created** | Uploads into a folder you made by hand in Drive fail with 404 | `gdrive_auth.py` creates the folder through the API and prints its id. Don't create `GDRIVE_FOLDER_ID` by hand |
+| R5 | 512 MB RAM | Out-of-memory restarts during ingestion | One uvicorn worker; parse page by page; embed in batches; 10 MB file cap; no local models; measure in Phase 3 |
+| R6 | Vercel function body limit (4.5 MB) | Uploads over 4.5 MB fail if routed through Next.js | The browser uploads straight to the Railway API, never through a Next.js route |
+| R7 | Filtered HNSW search can return fewer than 5 rows when one owner's chunks are a small share of the table | Weaker answers | pgvector ≥ 0.8 `hnsw.iterative_scan`; confirm the version in Phase 0. At demo scale an exact scan would also be fine |
+| R8 | Railway's standard Postgres image may not include pgvector | Migration 0001 fails | Deploy Postgres from Railway's pgvector template; Phase 0 checks the extension |
+| R9 | Background tasks run inside the web process | A redeploy mid-ingestion leaves documents `processing` | Startup recovery re-queues stuck documents once, then marks them failed |
+| R10 | APScheduler runs in every replica | Duplicate cleanups | One replica, plus an advisory lock so it's safe anyway |
+| R11 | Browsers pause background tabs (notably mobile Safari) | A guest's session may be cleaned while the tab is in the background | Acceptable for a demo; the UI says "Session expired" and starts a fresh one |
+| R12 | `sessionStorage` is per tab | A guest who opens a second tab gets a new, empty session | Expected behaviour; say so in the guest banner |
+| R13 | fastapi-users is in **maintenance mode** (security fixes only, no new features; [PyPI](https://pypi.org/project/fastapi-users/)) | Long-term support | Fine for this scope. Auth is behind a thin module, so it can be swapped later |
+| R14 | Prompt injection inside uploaded documents | Model ignores instructions | Documents only ever reach the user who uploaded them; context is marked as untrusted data in the prompt; citations are validated against retrieved chunks |
+| R15 | Model invents citations | Users trust wrong pages | Citation post-check drops any citation not in the retrieved set; low temperature |
+| R16 | File deleted from storage but row remains (or the other way round) | Orphans, storage cost | Delete order: file first, then row; cleanup retries failed file deletes; `migrate_storage.py --verify` lists orphans |
+| R17 | Railway volume ties the service to one replica and adds brief downtime on deploy | Short outages | Acceptable for a demo; Drive is the default backend anyway |
