@@ -3,7 +3,7 @@
 Checked on 2026-12-08. Items marked **⚠ needs your call** change the spec; the rest are
 recommendations I'll follow unless you say otherwise.
 
-## ⚠ The two LLMs named in the spec are no longer available
+## The two LLMs named in the spec are no longer available (decided: use gpt-oss-120b)
 
 | Spec | Status today | Recommendation |
 |---|---|---|

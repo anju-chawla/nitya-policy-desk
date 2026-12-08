@@ -122,11 +122,12 @@ Wait for my approval before starting Phase 1.
 | 2026-12-08 | Workspace concept (personal / team / guest, roles, invites, shared documents, private chats) | 02 schema, 03 API, D8–D11 |
 | 2026-12-08 | Keep guest churn away from real data (`is_guest`, partitioned `chunks` and `messages`) | 02 schema, D12 |
 | 2026-12-08 | DOCX/TXT cite section numbers `[filename, §N]` (D2) | 00 prompt below, 02 `chunks`, Phase 3–4 |
+| 2026-12-08 | LLMs: Groq and OpenRouter `gpt-oss-120b` replace the retired Llama models | 05, `.env.example` |
 | 2026-12-08 | Pilot auth upgrade (cookie sessions + SSO) parked in scaling notes | 02 scaling notes, D5 |
 
 ## Traceability
 
-✓ = covered as specified · Δ = covered with a change (reason given) · ? = waiting on Anju
+✓ = covered as specified · Δ = covered with a change (reason given) · ? = waiting on Anju (none open)
 
 | Spec item | Status | Where / note |
 |---|---|---|
@@ -155,8 +156,8 @@ Wait for my approval before starting Phase 1.
 | Guest limits 3 files / 20 questions | ✓ | 03 product limits |
 | Every document belongs to `user_id` OR `guest_session_id` | Δ | Replaced by workspace ownership at Anju's request (D8). Ownership is still checked on every query via `WorkspaceContext` |
 | OpenAI-compatible `LLMClient`, fallback on 429/5xx | Δ | Also falls back on timeout before the first token |
-| Groq `llama-3.3-70b-versatile` | ? | Retired 2026-08-16. Proposed `openai/gpt-oss-120b` |
-| OpenRouter `meta-llama/llama-3.3-70b-instruct:free` | ? | No longer free. Proposed `openai/gpt-oss-120b:free` |
+| Groq `llama-3.3-70b-versatile` | Δ | Retired 2026-08-16. Replaced by `openai/gpt-oss-120b` (approved by Anju) |
+| OpenRouter `meta-llama/llama-3.3-70b-instruct:free` | Δ | No longer free. Replaced by `openai/gpt-oss-120b:free` (approved by Anju) |
 | `gemini-embedding-001`, 768-d, batched | ✓ | Phase 3 |
 | `vector(768)` with HNSW | Δ | HNSW on the registered partition; the guest partition uses exact search (D12) |
 | Answer system prompt (verbatim above) | Δ | Used as written, plus one sentence for files without pages (below) |
