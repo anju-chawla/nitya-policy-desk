@@ -45,7 +45,7 @@ New tests added this phase:
   - Expired, unknown or malformed guest ids get 401.
   - Guests can't list, create, rename or delete workspaces.
   - When a JWT and a guest header are both sent, the JWT wins.
-- `test_workspaces.py` (13). Covers:
+- `test_workspaces.py` (12). Covers:
   - Create, list, rename and delete. The limit of 3 team workspaces is enforced.
   - A personal workspace can't be deleted or transferred. Ownership transfer works.
   - Database guards: one owner per workspace, one personal workspace per user, valid kinds only.
