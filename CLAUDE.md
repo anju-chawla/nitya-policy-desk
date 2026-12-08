@@ -5,12 +5,12 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Planning approved? NO. Phase 0 has not started.** Wait for Anju's go-ahead before writing app code.
+**Planning approved by Anju on 2026-12-08. Phase 0 in progress:** code done and tested locally; waiting for Railway/Vercel setup to deploy and run the live checks.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Skeleton, health check, CI, deploy pipeline | not started |
+| 0 | Skeleton, health check, CI, deploy pipeline | in progress (local tests pass; deploy pending) |
 | 1 | Accounts, personal/team/guest workspaces, roles, workspace switcher | not started |
 | 2 | Storage (Drive / Railway volume), upload, list, delete, migrate script | not started |
 | 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | not started |
@@ -90,8 +90,8 @@ docker compose up -d db                       # Postgres 16 + pgvector on :5432
 # Backend (from backend/)
 uv sync
 uv run alembic upgrade head
-uv run uvicorn app.main:app --reload --port 8000
-uv run pytest                                 # needs the local db running
+uv run uvicorn app.main:app_factory --factory --reload --port 8000
+uv run pytest                                 # needs the local db running (TEST_DATABASE_URL to override)
 uv run ruff check . && uv run ruff format --check . && uv run mypy app
 uv run python scripts/gdrive_auth.py          # one-time: prints GDRIVE_REFRESH_TOKEN and GDRIVE_FOLDER_ID
 uv run python scripts/migrate_storage.py --to railway --dry-run

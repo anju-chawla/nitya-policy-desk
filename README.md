@@ -6,7 +6,7 @@ Upload your policies, handbooks or regulations (PDF, DOCX, TXT) and ask question
 ai-ask-docs finds the relevant passages and answers **only** from them, citing each claim as
 `[filename, p.X]` so you can check the original wording. If the answer isn't in your documents, it says so.
 
-> **Status:** planning. The design is in [`docs/planning/`](docs/planning/). Code starts at Phase 0.
+> **Status:** Phase 0 (skeleton). The design is in [`docs/planning/`](docs/planning/); test logs in [`docs/test-logs/`](docs/test-logs/).
 
 <!-- Phase 7: replace with the real recording -->
 ![Demo](docs/assets/demo.gif)
@@ -88,7 +88,7 @@ cd backend
 cp .env.example .env                        # add GEMINI_API_KEY, LLM keys; STORAGE_BACKEND=railway, STORAGE_PATH=./.data/uploads for local use
 uv sync
 uv run alembic upgrade head
-uv run uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app_factory --factory --reload --port 8000
 
 # Frontend (new terminal)
 cd frontend
