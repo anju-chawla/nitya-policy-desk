@@ -1,0 +1,60 @@
+name: live-smoke
+
+# Runs the phase-end live checks against the deployed app from GitHub's network.
+# Start it from the Actions tab ("Run workflow") or via the API.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Backend root URL (no /api/v1)"
+        required: true
+      frontend_url:
+        description: "Frontend URL (leave empty to skip browser tests)"
+        required: false
+        default: ""
+      phase:
+        description: "Run checks for phases 0..N"
+        required: true
+        default: "0"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: API smoke test
+        run: |
+          args="--base-url ${{ inputs.base_url }} --phase ${{ inputs.phase }}"
+          if [ -n "${{ inputs.frontend_url }}" ]; then args="$args --frontend-url ${{ inputs.frontend_url }}"; fi
+          python backend/scripts/smoke_test.py $args
+
+  browser:
+    if: ${{ inputs.frontend_url != '' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      E2E_BASE_URL: ${{ inputs.frontend_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+          retention-days: 30
