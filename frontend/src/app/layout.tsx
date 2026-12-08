@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "ai-ask-docs",
+  description: "Ask your documents a question and get cited answers.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className="h-full antialiased">
+      <body className="flex min-h-full flex-col bg-zinc-50 font-sans text-zinc-900">
+        {children}
+      </body>
+    </html>
+  );
+}

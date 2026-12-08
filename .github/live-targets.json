@@ -1,0 +1,6 @@
+{
+  "base_url": "https://nitya-policy-desk-production.up.railway.app",
+  "frontend_url": "",
+  "phase": 0,
+  "run_note": "Phase 0: backend live; Vercel pending"
+}

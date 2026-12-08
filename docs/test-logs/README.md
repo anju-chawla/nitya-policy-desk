@@ -1,0 +1,17 @@
+# Test logs
+
+One file per phase, written by Claude at the end of the phase and signed off by Anju.
+The next phase starts only after sign-off. Template: [TEMPLATE.md](TEMPLATE.md).
+
+| Phase | Log | Result | Signed off |
+|---|---|---|---|
+| 0 | [phase-0.md](phase-0.md) | local + live backend pass; Vercel pending | – |
+| 1 | phase-1.md | not started | – |
+| 2 | phase-2.md | not started | – |
+| 3 | phase-3.md | not started | – |
+| 4 | phase-4.md | not started | – |
+| 5 | phase-5.md | not started | – |
+| 6 | phase-6.md | not started | – |
+| 7 | phase-7.md | not started | – |
+
+Golden questions (from Phase 4) live in `golden-set.md` and are re-run every phase from then on.

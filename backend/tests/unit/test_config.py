@@ -1,0 +1,42 @@
+import pytest
+from pydantic import ValidationError
+
+from app.core.config import Settings
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        ("postgresql://u:p@h:5432/db", "postgresql+asyncpg://u:p@h:5432/db"),
+        ("postgres://u:p@h:5432/db", "postgresql+asyncpg://u:p@h:5432/db"),
+        ("postgresql+asyncpg://u:p@h:5432/db", "postgresql+asyncpg://u:p@h:5432/db"),
+    ],
+)
+def test_database_url_uses_asyncpg_driver(given: str, expected: str) -> None:
+    assert Settings(_env_file=None, database_url=given).database_url == expected  # type: ignore[call-arg]
+
+
+def test_missing_database_url_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(ValidationError, match="database_url"):
+        Settings(_env_file=None)  # type: ignore[call-arg]
+
+
+def test_cors_origins_are_split_and_trimmed() -> None:
+    s = Settings(
+        database_url="postgresql://x", cors_origins=" https://a.app/ , http://localhost:3000,"
+    )
+    assert s.cors_origin_list == ["https://a.app", "http://localhost:3000"]
+
+
+def test_invalid_storage_backend_rejected() -> None:
+    with pytest.raises(ValidationError):
+        Settings(database_url="postgresql://x", storage_backend="s3")  # type: ignore[arg-type]
+
+
+def test_settings_read_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://env:pw@db:5432/x")
+    monkeypatch.setenv("STORAGE_BACKEND", "railway")
+    s = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert s.database_url.startswith("postgresql+asyncpg://env:pw@db")
+    assert s.storage_backend == "railway"

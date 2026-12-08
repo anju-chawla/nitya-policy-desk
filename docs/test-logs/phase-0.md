@@ -1,0 +1,97 @@
+# Phase 0 test log: Skeleton and deploy pipeline
+
+| | |
+|---|---|
+| Date (IST) | 2026-12-08 20:46 (local part) |
+| Branch / commit | `claude/project-thread-m9ulmz` @ see `git log` (commit "Build Phase 0 skeleton") |
+| Backend URL | https://nitya-policy-desk-production.up.railway.app |
+| Frontend URL | _pending: Vercel not set up yet_ |
+| Storage backend during test | n/a (no storage in Phase 0) |
+| Overall result | ⏳ **Local: PASS. Live backend: PASS. Frontend (Vercel): pending.** |
+
+## 1. Inputs received from Anju
+
+| Needed | Received? | Notes |
+|---|---|---|
+| Railway account (Hobby) + Postgres from the pgvector template + backend service (root `backend/`) | ✅ | 2026-12-08 21:12 IST; pgvector template, live pgvector 1.0.0 |
+| Vercel project (root `frontend/`) | ⏳ | asked 2026-12-08 |
+| Live URLs | ½ | Railway URL received; Vercel pending |
+| OK to push the branch (deploy + GitHub Actions) | ✅ | 2026-12-08; Anju opened PR #1 |
+
+## 2. Automated tests (run by Claude)
+
+| Suite | Command | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| Backend unit + integration, Postgres 16 + **pgvector 1.0.0** (`pgvector/pgvector:pg16`, same image as CI) | `uv run pytest` | 15 | 0 | 0 | 0.3 s |
+| Same suite, Ubuntu Postgres 16 + pgvector 0.6.0 | `uv run pytest` | 15 | 0 | 0 | 0.2 s |
+| Lint / format / types | `ruff check`, `ruff format --check`, `mypy` (strict) | ✅ | – | – | |
+| Frontend lint / typecheck / build | `npm run lint && npm run typecheck && npm run build` | ✅ | – | – | |
+| Docker image builds and runs (non-root, migrations on start) | `docker build` + `docker run` | ✅ | – | – | |
+| Smoke test vs. local Docker container + pgvector 1.0.0 | `smoke_test.py --base-url http://localhost:8001 --frontend-url http://localhost:3000` | 4 | 0 | 0 | |
+| Smoke test negative check: pgvector 0.6.0 must be rejected (spec needs ≥ 0.8) | same, against the 0.6.0 DB | 3 | **1 (expected)** | 0 | |
+| Browser e2e vs. local production build | `E2E_BASE_URL=http://localhost:3000 npx playwright test` | 1 | 0 | 0 | 1.0 s |
+| CI on GitHub (PR #1) | `backend-ci`, `frontend-ci` | ✅ | | | first frontend run failed, fixed (see below) |
+| Live smoke, backend (Phase 0), run from GitHub Actions `live-smoke` | `smoke_test.py --base-url https://nitya-policy-desk-production.up.railway.app` | 2 | 0 | 0 | /health 3.3 s (cold start), CORS 84 ms |
+| Live smoke, frontend checks (CORS allows Vercel, page loads) | `--frontend-url <vercel>` | ⏳ | | | needs Vercel |
+| Browser e2e (live) | `E2E_BASE_URL=<vercel> npx playwright test` | ⏳ | | | needs deploy |
+
+New tests added this phase:
+- `tests/unit/test_config.py` (7): `postgres://` / `postgresql://` rewritten to `postgresql+asyncpg://`;
+  missing `DATABASE_URL` fails at startup; CORS list trimmed; invalid `STORAGE_BACKEND` rejected;
+  values read from the environment.
+- `tests/integration/test_health.py` (3): `/health` ok with pgvector version; **503 with
+  `db:"error"` when the database is unreachable** (Railway then holds back a bad deploy); OpenAPI under `/api/v1`.
+- `tests/integration/test_cors.py` (4): allowed origin passes preflight; other origins get no CORS
+  header (preflight and simple request); `X-Guest-Session-Id` allowed for later phases.
+- `tests/integration/test_migrations.py` (1): Alembic upgrade → downgrade → upgrade; the
+  `vector` extension appears and disappears accordingly.
+- `frontend/e2e/health.spec.ts` (1): landing page shows "API healthy · pgvector X.Y".
+
+Regression: first phase, nothing earlier to re-run.
+
+### Failures found and fixed
+
+| Test | What failed | Cause | Fix |
+|---|---|---|---|
+| `test_health_503_when_database_unreachable` | expected `storage_backend: gdrive`, got `railway` | tests were reading a local `backend/.env` | tests now ignore `.env` (`_env_file=None`) so they're hermetic |
+| `docker build` | couldn't pull the `uv` image from ghcr.io | this sandbox's network only | Dockerfile installs `uv` with pip instead (works the same on Railway) |
+| `frontend-ci` typecheck | `Cannot find name 'LayoutProps'` | Next.js generates route types during build; CI ran typecheck before build | `typecheck` now runs `next typegen` first; reproduced locally, then green in CI |
+| Live smoke from this cloud session | proxy refused the Railway host | this environment's network policy | added `.github/workflows/live-smoke.yml`; live checks run from GitHub's network (URLs in `.github/live-targets.json`) |
+
+### Measurements
+
+| Metric | Value | Limit |
+|---|---|---|
+| Backend memory, idle (Docker container) | 61 MiB | 512 MB |
+| Backend memory, idle (bare uvicorn) | 83 MB RSS | 512 MB |
+| Docker image size (uncompressed) | 592 MB | – |
+| `/health` response time (local) | 5–28 ms | – |
+
+Screenshot (local): [phase-0/landing-local.png](phase-0/landing-local.png)
+
+### Note on pgvector versions
+
+Ubuntu's package is pgvector 0.6.0, but Phase 4 relies on `hnsw.iterative_scan` (0.8+). The smoke
+test therefore **requires ≥ 0.8** by default and correctly failed on 0.6.0. CI and docker-compose
+use `pgvector/pgvector:pg16`, which ships 1.0.0 today. Railway's pgvector template version gets
+confirmed by the live smoke test.
+
+## 3. Manual checklist (Anju), after deploy
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 1 | Open the Vercel URL | Page shows **"API healthy · pgvector 0.8+"** in green | ☐ pass ☐ fail | |
+| 2 | Open `<railway-url>/api/v1/health` | JSON with `"status":"ok"` | ☐ pass ☐ fail | |
+| 3 | GitHub → Actions tab | `backend-ci` and `frontend-ci` both green | ☐ pass ☐ fail | |
+
+## 4. Known issues / follow-ups
+
+- Vercel deploy, then live CORS/page checks and the live browser test.
+- Confirm the Railway Postgres major version (template image) and match CI/docker-compose to it.
+
+## 5. Sign-off
+
+- [x] Automated tests pass locally (Claude)
+- [ ] Live smoke + browser tests pass on the deployed URLs (Claude): backend ✅, frontend pending
+- [ ] Manual checklist done (Anju)
+- [ ] **Approved to start Phase 1** (Anju, date): ______
