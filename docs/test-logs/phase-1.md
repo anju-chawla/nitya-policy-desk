@@ -15,7 +15,7 @@
 
 | Needed | Received? | Notes |
 |---|---|---|
-| `JWT_SECRET` set in Railway (GitHub service) | ☐ | needed **before** merging PR #2; value never shared |
+| `JWT_SECRET` set in Railway (GitHub service) | ✅ | set by Anju on 2026-12-08 23:13 IST, before merging PR #2 (value never shared) |
 | `CORS_ORIGINS` = Vercel URL | ✅ | set in Phase 0 |
 | OK to create and delete test accounts on the live app | ✅ | Anju approved pushing Phase 1 with live checks, 2026-12-08 |
 
@@ -28,7 +28,7 @@
 | Frontend lint / typecheck / build | `npm run lint && npm run typecheck && npm run build` | ✅ | – | – | – |
 | Smoke, local full stack (phases 0–1) | `smoke_test.py --base-url http://127.0.0.1:8000 --phase 1` | 11 | 0 | 0 | <1 s |
 | Browser e2e, local full stack | `npx playwright test` | 4 | 0 | 0 | 2 s |
-| CI on GitHub | PR #2 checks | pending | | | |
+| CI on GitHub | PR #2 checks (backend-ci, frontend-ci, Vercel preview) | ✅ | 0 | – | – |
 | Live smoke (phases 0–1) | `live-smoke` workflow, phase 1 | pending | | | |
 | Browser e2e (live) | `live-smoke` browser job | pending | | | |
 
