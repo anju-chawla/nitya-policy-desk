@@ -1,7 +1,7 @@
 # CLAUDE.md: ai-ask-docs
 
 RAG portfolio demo: users upload PDF/DOCX/TXT files, ask questions, and get streamed answers with
-citations `[filename, p.X]`. Repo: `anju-chawla/nitya-policy-desk`.
+citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-chawla/nitya-policy-desk`.
 
 ## Current phase
 
@@ -49,7 +49,7 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 - Reads and deletes use the document's own `storage_backend` + `storage_key`, never the current `STORAGE_BACKEND`.
 - Delete stored files **before** deleting rows (FK cascades don't touch storage).
 - Validate uploads by content (magic bytes + structural parse), not extension. Max 10 MB.
-- The answer system prompt is fixed by the spec (see `app/services/answer.py`); don't loosen it.
+- The answer system prompt is fixed by the spec plus the §N sentence (`docs/planning/00-kickoff-spec.md`, coded in `app/services/answer.py`); don't loosen it.
   Citations not matching a retrieved chunk are dropped.
 - Never render model output as raw HTML in the frontend.
 - No secrets in git. New env vars go in `app/core/config.py` **and** the matching `.env.example`.

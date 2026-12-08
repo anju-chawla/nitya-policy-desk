@@ -37,11 +37,11 @@ work to still be there. Alternative: ask with a "Keep these files?" dialog, whic
 
 ### D2. Citations for DOCX and TXT, which have no pages
 
-pypdf gives real page numbers; Word and text files don't. **Recommendation:** for DOCX, count
-explicit page breaks (`w:br w:type="page"` and `lastRenderedPageBreak`) to estimate pages, and if a
-document has none, cite by section, e.g. `[handbook.docx, §3]`. For TXT, cite `§N` where N is the
-chunk number. The system prompt context labels use the same form, so the model copies it. This
-departs slightly from "[filename, p.X]" for non-PDF files; I'd rather be honest than show fake pages.
+**Decided by Anju (2026-12-08): section numbers.** PDFs cite real pages, `[policy.pdf, p.4]`.
+DOCX and TXT cite a section number, `[handbook.docx, §3]`. For DOCX a section is a block of text
+under a heading (or every few paragraphs if there are no headings); for TXT it's the chunk number.
+The context blocks sent to the model use the same labels, and the spec's prompt gets one addition
+for files without pages (shown in `00-kickoff-spec.md`). Everything else in the prompt stays word for word.
 
 ### D3. DOCX tables
 

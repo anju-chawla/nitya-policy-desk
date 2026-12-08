@@ -169,7 +169,8 @@ CREATE TABLE chunks_guest      PARTITION OF chunks FOR VALUES IN (true);
 | workspace_id | uuid NOT NULL | copied from the document so search filters without a join |
 | chunk_index | int NOT NULL | order within the document |
 | content | text NOT NULL | |
-| page_start, page_end | int NULL | pages covered (PDF) |
+| page_start, page_end | int NULL | pages covered (PDF only) |
+| section | int NULL | section number for DOCX/TXT, cited as `[filename, §N]` (D2) |
 | token_count | int NOT NULL | |
 | embedding | vector(768) NOT NULL | gemini-embedding-001 at output_dimensionality=768 |
 | created_at | timestamptz NOT NULL | |
@@ -222,7 +223,7 @@ Partitions `messages_registered` (false) and `messages_guest` (true), same patte
 | conversation_id | uuid FK → conversations.id ON DELETE CASCADE NOT NULL | |
 | role | text NOT NULL CHECK in ('user','assistant') | |
 | content | text NOT NULL | |
-| citations | jsonb NOT NULL default '[]' | `[{document_id, chunk_id, filename, page}]`; filename is copied so old answers still read correctly after a document is deleted (no FK on purpose) |
+| citations | jsonb NOT NULL default '[]' | `[{document_id, chunk_id, filename, page, section}]`; filename is copied so old answers still read correctly after a document is deleted (no FK on purpose) |
 | status | text NOT NULL CHECK in ('complete','partial','error') | `partial` if the stream broke midway |
 | provider, model | text NULL | |
 | prompt_tokens, completion_tokens, latency_ms | int NULL | |

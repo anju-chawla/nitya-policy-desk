@@ -89,7 +89,7 @@ both files still download and delete correctly.
 - Parsers: pypdf (text per page), python-docx (paragraphs **and tables**, decision D3), TXT (UTF-8
   with a fallback, NUL bytes rejected).
 - Chunker: about 800 tokens with 100 overlap (tiktoken `cl100k_base` as the counter), splits on
-  paragraph and sentence boundaries, keeps `page_start` / `page_end`.
+  paragraph and sentence boundaries, keeps `page_start` / `page_end` for PDFs and a `section` number for DOCX/TXT (D2).
 - `EmbeddingClient`: `gemini-embedding-001`, `output_dimensionality=768`,
   `task_type=RETRIEVAL_DOCUMENT`, batches of up to 100, retries with backoff on 429.
 - Pipeline as a FastAPI background task: `pending → processing → ready | failed`, user-safe error
@@ -114,7 +114,7 @@ both files still download and delete correctly.
 - `LLMClient` (OpenAI SDK, different base URLs): primary Groq, fallback OpenRouter on 429 / 5xx /
   timeout **before the first token**. A failure after streaming started ends with an `error` event
   and the message is saved as `partial`.
-- The spec's system prompt, word for word (see `00-kickoff-spec.md`), plus context blocks labelled `[filename, p.X]`.
+- The spec's system prompt, word for word (see `00-kickoff-spec.md`), plus context blocks labelled `[filename, p.X]` or `[filename, §N]`.
 - Citation post-processing: keep only citations that match a retrieved chunk; send them in `done`.
 - `POST /workspaces/{ws}/chat/ask` SSE; conversation list, view, rename, delete (creator only).
 - Guest question limit (20).

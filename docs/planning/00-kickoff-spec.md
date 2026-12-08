@@ -121,6 +121,7 @@ Wait for my approval before starting Phase 1.
 |---|---|---|
 | 2026-12-08 | Workspace concept (personal / team / guest, roles, invites, shared documents, private chats) | 02 schema, 03 API, D8–D11 |
 | 2026-12-08 | Keep guest churn away from real data (`is_guest`, partitioned `chunks` and `messages`) | 02 schema, D12 |
+| 2026-12-08 | DOCX/TXT cite section numbers `[filename, §N]` (D2) | 00 prompt below, 02 `chunks`, Phase 3–4 |
 | 2026-12-08 | Pilot auth upgrade (cookie sessions + SSO) parked in scaling notes | 02 scaling notes, D5 |
 
 ## Traceability
@@ -144,7 +145,7 @@ Wait for my approval before starting Phase 1.
 | Parse with pypdf, python-docx | ✓ | Phase 3; DOCX tables included (D3) |
 | Chunk ~800 tokens, 100 overlap | ✓ | Phase 3 |
 | Store chunks with filename + page | ✓ | 02 (page on chunk, filename via document) |
-| Embed question → top-5 → SSE with `[filename, p.X]` | ✓ / ? | 03, Phase 4. Citations for DOCX/TXT, which have no pages, are open (D2) |
+| Embed question → top-5 → SSE with `[filename, p.X]` | Δ | 03, Phase 4. DOCX/TXT have no pages, so they cite `[filename, §N]` (D2, decided) |
 | List and delete own documents | Δ | Workspace model: members list, owners/admins (and guests) delete |
 | Chat history | ✓ | 02 `conversations`/`messages`, private per person |
 | Logged-in users via fastapi-users JWT | ✓ | 03; maintenance-mode note R13; pilot upgrade in scaling notes |
@@ -158,7 +159,7 @@ Wait for my approval before starting Phase 1.
 | OpenRouter `meta-llama/llama-3.3-70b-instruct:free` | ? | No longer free. Proposed `openai/gpt-oss-120b:free` |
 | `gemini-embedding-001`, 768-d, batched | ✓ | Phase 3 |
 | `vector(768)` with HNSW | Δ | HNSW on the registered partition; the guest partition uses exact search (D12) |
-| Answer system prompt (verbatim above) | ✓ / ? | Used as written; only open point is the citation form for DOCX/TXT (D2) |
+| Answer system prompt (verbatim above) | Δ | Used as written, plus one sentence for files without pages (below) |
 | All models configurable via env | ✓ | backend `.env.example` |
 | CORS restricted to Vercel domain | ✓ | 03, `CORS_ORIGINS` |
 | slowapi, stricter for guests | ✓ | 03 rate-limit table |
@@ -169,3 +170,14 @@ Wait for my approval before starting Phase 1.
 | Out of scope: OCR, billing | ✓ | CLAUDE.md, README |
 | Deliverables 1–8 | ✓ | 01–05, CLAUDE.md, both `.env.example`, README |
 | Wait for approval before Phase 1 | ✓ | CLAUDE.md "Current phase" |
+
+## System prompt as it will be used
+
+The spec's prompt, with one sentence added (in brackets here only to show the addition) for D2:
+
+```text
+Answer ONLY from the provided context. Cite each claim as [filename, p.X].
+[For sources labelled with a section instead of a page, cite them as [filename, §N].]
+If the context doesn't contain the answer, reply 'I couldn't find this in your documents.'
+Never use outside knowledge.
+```

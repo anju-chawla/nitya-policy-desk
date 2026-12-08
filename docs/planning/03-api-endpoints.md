@@ -127,13 +127,13 @@ event: meta
 data: {"conversation_id":"…","message_id":"…","provider":"groq","model":"openai/gpt-oss-120b"}
 
 event: sources
-data: {"sources":[{"chunk_id":12,"document_id":"…","filename":"leave-policy.pdf","page":4,"distance":0.21}]}
+data: {"sources":[{"chunk_id":12,"document_id":"…","filename":"leave-policy.pdf","page":4,"section":null,"distance":0.21}]}
 
 event: token
 data: {"text":"Employees get "}
 
 event: done
-data: {"citations":[{"filename":"leave-policy.pdf","page":4,"chunk_id":12,"document_id":"…"}],"usage":{"prompt_tokens":2310,"completion_tokens":182},"questions_remaining":17}
+data: {"citations":[{"filename":"leave-policy.pdf","page":4,"section":null,"chunk_id":12,"document_id":"…"}],"usage":{"prompt_tokens":2310,"completion_tokens":182},"questions_remaining":17}
 
 event: error
 data: {"code":"llm_unavailable","message":"The AI service is busy. Please try again in a minute."}
