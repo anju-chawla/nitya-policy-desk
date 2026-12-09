@@ -71,7 +71,7 @@ always has a matching row.
 ### D7. Name
 
 The repo is `nitya-policy-desk`, its README says "ask-my-docs", the spec says "ai-ask-docs".
-**Recommendation:** use **ai-ask-docs** as the product name in the UI and README, keep the repo name.
+**Decided by Anju (2026-12-09):** the product name is **Nitya Policy Docs** (technical names: `nitya-policy-docs`; database names `nitya_policy_docs`). The repo keeps the name `nitya-policy-desk`. Browser storage keys keep their old `aad.` prefix so nobody is signed out.
 Tell me if you'd rather rename the repo.
 
 ### D8. Workspace model (added 2026-12-08 at your request)
@@ -106,6 +106,16 @@ The guest chunk partition has no HNSW index at all; a guest has at most 3 files,
 is faster. The code still sees one `chunks` table, so there's a single code path for guests and users.
 Alternatives considered: a separate `guest` schema (two code paths, harder to claim) or a separate
 database (two connections, double the cost).
+
+### D13. Embedding model (decided by Anju, 2026-12-09)
+
+The spec names `gemini-embedding-001`. Google's newer `gemini-embedding-2` is stable, on the free
+tier, and replaces it (001 shuts down no earlier than 2028-05-14). Anju chose the new model.
+Same 768 numbers per vector, so the schema doesn't change. Differences handled in code:
+gemini-embedding-2 rejects `taskType`, so text gets Google's prefixes instead
+(`title: <filename> | text: ...` for documents, `task: search result | query: ...` for questions).
+Setting `EMBEDDING_MODEL=gemini-embedding-001` still works. Switching models later means
+re-embedding every chunk, because vectors from different models can't be compared.
 
 ## Risks
 

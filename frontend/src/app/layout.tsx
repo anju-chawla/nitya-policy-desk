@@ -4,7 +4,7 @@ import "./globals.css";
 import { SessionProvider } from "@/components/session/SessionProvider";
 
 export const metadata: Metadata = {
-  title: "ai-ask-docs",
+  title: "Nitya Policy Docs",
   description: "Ask your documents a question and get cited answers.",
 };
 

@@ -17,15 +17,17 @@ from sqlalchemy import text
 
 from app.core.config import Settings
 from app.main import create_app
+from app.services.ingestion.pipeline import IngestionRunner
 from app.services.storage.factory import StorageRegistry
+from tests.fakes.embeddings import FakeEmbeddings
 from tests.fakes.storage import InMemoryStorage
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5432/ai_ask_docs_test",
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/nitya_policy_docs_test",
 )
-ALLOWED_ORIGIN = "https://ai-ask-docs.example.vercel.app"
+ALLOWED_ORIGIN = "https://nitya-policy-docs.example.vercel.app"
 TEST_JWT_SECRET = "test-secret-for-pytest-only-0123456789abcdef"
 # Settings() built directly in unit tests needs a JWT secret too.
 os.environ.setdefault("JWT_SECRET", TEST_JWT_SECRET)
@@ -67,6 +69,11 @@ async def app(settings: Settings) -> AsyncIterator[FastAPI]:
     app.state.storage = StorageRegistry(
         {"gdrive": InMemoryStorage("gdrive"), "railway": InMemoryStorage("railway")},
         settings.storage_backend,
+    )
+    # No network: Gemini is replaced by deterministic fake vectors.
+    app.state.embeddings = FakeEmbeddings()
+    app.state.ingestion = IngestionRunner(
+        app.state.sessionmaker, app.state.storage, app.state.embeddings, settings
     )
     # Each test starts with empty tables.
     async with app.state.engine.begin() as conn:

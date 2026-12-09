@@ -1,7 +1,7 @@
 import { HealthStatus } from "@/components/HealthStatus";
 import { LandingActions } from "@/components/session/LandingActions";
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "ai-ask-docs";
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "Nitya Policy Docs";
 
 export default function Home() {
   return (

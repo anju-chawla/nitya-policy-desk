@@ -12,6 +12,8 @@ from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.db.session import create_engine
 from app.schemas.users import UserCreate, UserRead
+from app.services.embeddings import build_embeddings
+from app.services.ingestion.pipeline import IngestionRunner
 from app.services.storage.factory import build_storage
 
 
@@ -22,12 +24,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     engine = create_engine(settings.database_url)
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        runner: IngestionRunner = app.state.ingestion
+        await runner.recover()  # documents a restart left half-processed
         yield
+        await runner.drain()
+        if app.state.embeddings is not None:
+            await app.state.embeddings.aclose()
         await engine.dispose()
 
     app = FastAPI(
-        title="ai-ask-docs API",
+        title="Nitya Policy Docs API",
         version="0.1.0",
         lifespan=lifespan,
         docs_url=f"{settings.api_prefix}/docs",
@@ -37,6 +44,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
     app.state.storage = build_storage(settings)
+    app.state.embeddings = build_embeddings(settings)
+    app.state.ingestion = IngestionRunner(
+        app.state.sessionmaker, app.state.storage, app.state.embeddings, settings
+    )
 
     app.add_middleware(
         CORSMiddleware,

@@ -4,7 +4,7 @@ Status: **proposed, awaiting approval**. Nothing below exists yet except this `d
 `CLAUDE.md`, `README.md` and the two `.env.example` files.
 
 ```
-nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
+nitya-policy-desk/                  # repo root (product name: Nitya Policy Docs)
 ├── README.md                       # portfolio README: pitch, demo GIF, architecture, setup
 ├── CLAUDE.md                       # Claude Code project memory (stack, conventions, current phase)
 ├── docker-compose.yml              # local Postgres 16 + pgvector (image: pgvector/pgvector:pg16)
@@ -108,7 +108,7 @@ nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
     │   │   │   ├── parsers.py      # pypdf, python-docx, txt → [(page, text)]
     │   │   │   ├── chunker.py      # ~800 tokens, 100 overlap, page-aware
     │   │   │   └── pipeline.py     # parse → chunk → embed → store, status transitions
-    │   │   ├── embeddings.py       # EmbeddingClient (gemini-embedding-001, 768-d, batched)
+    │   │   ├── embeddings.py       # EmbeddingClient (gemini-embedding-2, 768-d, batched)
     │   │   ├── llm.py              # LLMClient (OpenAI-compatible, primary + fallback)
     │   │   ├── retrieval.py        # workspace-scoped top-k search (partition-pruned by is_guest)
     │   │   ├── answer.py           # prompt assembly, citation parsing/validation

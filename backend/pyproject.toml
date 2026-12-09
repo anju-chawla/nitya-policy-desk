@@ -1,7 +1,7 @@
 [project]
-name = "ai-ask-docs-backend"
+name = "nitya-policy-docs-backend"
 version = "0.1.0"
-description = "ai-ask-docs backend: FastAPI + pgvector RAG API"
+description = "Nitya Policy Docs backend: FastAPI + pgvector RAG API"
 requires-python = ">=3.11"
 dependencies = [
     "alembic>=1.20.1",
@@ -9,8 +9,10 @@ dependencies = [
     "fastapi>=0.165.2",
     "fastapi-users[sqlalchemy]>=15",
     "httpx>=0.29.0",
+    "pgvector>=0.5.1",
     "pydantic-settings>=2.16.4",
     "pypdf>=6",
+    "python-docx>=1.2.0",
     "python-multipart>=0.0.34",
     "sqlalchemy[asyncio]>=2.0.36,<2.1",
     "uvicorn[standard]>=0.56.0",

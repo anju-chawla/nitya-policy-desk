@@ -8,7 +8,7 @@ import logging
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ColumnElement, delete, func, select
+from sqlalchemy import ColumnElement, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -170,6 +170,29 @@ async def upload_document(
         raise
     await session.refresh(doc)
     return doc, duplicate_of
+
+
+async def reset_for_retry(
+    session: AsyncSession, ctx: WorkspaceContext, document_id: uuid.UUID
+) -> Document:
+    """A failed document goes back to pending so ingestion runs again."""
+    doc = await get_document(session, ctx, document_id)
+    if doc.status != "failed":
+        raise AppError("document_not_failed", "Only a failed document can be retried.", 409)
+    await session.execute(
+        update(Document)
+        .where(_scoped(ctx), Document.id == doc.id, Document.status == "failed")
+        .values(
+            status="pending",
+            error_code=None,
+            error_message=None,
+            ingest_attempts=0,
+            processed_at=None,
+        )
+    )
+    await session.commit()
+    await session.refresh(doc)
+    return doc
 
 
 async def delete_stored_file(storage: StorageRegistry, doc: Document) -> None:

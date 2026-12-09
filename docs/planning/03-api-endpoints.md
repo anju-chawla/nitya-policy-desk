@@ -32,7 +32,7 @@ them, return **404**, not 403. Inside a workspace you're in, a role that's too l
 | 401 | `unauthorized`, `guest_session_expired` |
 | 403 | `forbidden_role` |
 | 404 | `not_found` |
-| 409 | `document_not_ready`, `already_member` |
+| 409 | `document_not_ready`, `document_not_failed`, `already_member` |
 | 410 | `invite_expired`, `invite_used`, `invite_revoked` |
 | 413 | `file_too_large` |
 | 415 | `unsupported_file_type`, `content_mismatch` |
@@ -103,7 +103,12 @@ Password reset and email verification are left out of the MVP. *Recommendation.*
 | GET | `/workspaces/{ws}/documents` | Member | – | `200 {items:[document], usage:{files_used, files_limit}}`, newest first |
 | GET | `/workspaces/{ws}/documents/{id}` | Member | – | `200 {document}`; polled every 2 s while `pending`/`processing` |
 | GET | `/workspaces/{ws}/documents/{id}/file` | Member | – | `200` file stream. *Phase 7, nice to have.* |
+| POST | `/workspaces/{ws}/documents/{id}/retry` | Admin | – | `202 {document}` back to `pending`; only for `failed` documents (`409 document_not_failed` otherwise). *Added in Phase 3.* |
 | DELETE | `/workspaces/{ws}/documents/{id}` | Admin | – | `204`. Deletes from the document's own `storage_backend`, then the row. |
+
+Document `error_code` values (set by ingestion, shown with `error_message`): `no_text_extracted`,
+`parse_failed`, `encrypted_file`, `embedding_quota`, `embedding_unavailable`, `storage_unavailable`,
+`interrupted` (a restart stopped it twice), `internal_error`. The UI offers Retry for the last five.
 
 `document` = `{id, filename, mime_type, size_bytes, page_count, status, error_code, error_message, chunk_count, uploaded_by:{id, display_name}|null, created_at, processed_at}`.
 

@@ -1,11 +1,11 @@
-# CLAUDE.md: ai-ask-docs
+# CLAUDE.md: Nitya Policy Docs
 
 RAG portfolio demo: users upload PDF/DOCX/TXT files, ask questions, and get streamed answers with
 citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-chawla/nitya-policy-desk`.
 
 ## Current phase
 
-**Phase 1 signed off by Anju (2026-12-09). Phase 2 (storage, upload, list, delete) in progress.**
+**Phase 2 signed off by Anju (2026-12-09). Phase 3 (ingestion: parse, chunk, embed, store) in progress.**
 Live: API https://nitya-policy-desk-production.up.railway.app · site https://nitya-policy-desk-kappa.vercel.app (both deploy from `main`).
 Live checks run from GitHub (`.github/workflows/live-smoke.yml`; edit `.github/live-targets.json` to trigger), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
@@ -14,8 +14,8 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 |---|---|---|
 | 0 | Skeleton, health check, CI, deploy pipeline | ✅ signed off 2026-12-08 |
 | 1 | Accounts, personal/team/guest workspaces, roles, workspace switcher | ✅ signed off 2026-12-09 |
-| 2 | Storage (Drive / Railway volume), upload, list, delete, migrate script | in progress |
-| 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | not started |
+| 2 | Storage (Drive / Railway volume), upload, list, delete, migrate script | ✅ signed off 2026-12-09 (Drive only; volume deferred) |
+| 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | in progress |
 | 4 | Ask: retrieval, streamed answers, citations, private chat history | not started |
 | 5 | Team workspaces: invites, members, roles UI | not started |
 | 6 | Guest cleanup, claim-on-login, rate limiting | not started |
@@ -36,7 +36,7 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
   `STORAGE_BACKEND` picks the backend for new uploads only.
 - LLM: OpenAI-compatible `LLMClient`; primary Groq `openai/gpt-oss-120b`, fallback OpenRouter
   `openai/gpt-oss-120b:free` on 429/5xx/timeout before the first token.
-- Embeddings: Gemini `gemini-embedding-001`, 768 dimensions, batched; `vector(768)` + HNSW (cosine).
+- Embeddings: Gemini `gemini-embedding-2` (Anju, 2026-12-09; spec said 001), 768 dimensions, batched, task prefixes instead of taskType; `vector(768)` + HNSW (cosine).
 - Background work: FastAPI background tasks (ingestion), APScheduler (guest cleanup every 10 min).
 - Rate limiting: slowapi (in-memory, single replica).
 

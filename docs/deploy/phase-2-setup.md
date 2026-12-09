@@ -4,15 +4,15 @@ You never send me a secret. Values go straight into Railway.
 
 ## A. Google Cloud: let the app use Google Drive
 
-1. Go to **console.cloud.google.com** and create a project (any name, e.g. `ai-ask-docs`).
+1. Go to **console.cloud.google.com** and create a project (any name, e.g. `nitya-policy-docs`).
 2. **APIs & Services → Library** → search **Google Drive API** → **Enable**.
-3. **Google Auth Platform → Branding**: app name `ai-ask-docs`, your email as support and
+3. **Google Auth Platform → Branding**: app name `Nitya Policy Docs`, your email as support and
    developer contact. Save.
 4. **Google Auth Platform → Audience**: user type **External**, then click **Publish app** so the
    status reads **In production**.
    *Why:* while it says "Testing", Google expires the sign-in after 7 days and uploads stop working.
    Google may show an "unverified app" warning when you sign in in step B. That's expected for a
-   personal app: click **Advanced → Go to ai-ask-docs**.
+   personal app: click **Advanced → Go to Nitya Policy Docs**.
 5. **Google Auth Platform → Clients → Create client** → type **Desktop app** → Create.
    Keep the **Client ID** and **Client secret** window open (or download the JSON).
 
@@ -27,7 +27,7 @@ uv run python scripts/gdrive_auth.py
 ```
 
 It asks for the client ID and secret, opens your browser to sign in to Google, creates a
-**ai-ask-docs** folder in your Drive, and prints four lines:
+**nitya-policy-docs** folder in your Drive (setups done before the rename have an **ai-ask-docs** folder, which keeps working), and prints four lines:
 
 ```
 GDRIVE_CLIENT_ID=...

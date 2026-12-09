@@ -54,7 +54,8 @@ test("upload by drag-and-drop in a team workspace, reject a fake PDF, delete", a
     const row = page.getByTestId("document-row").filter({ hasText: fileName });
     await expect(row).toBeVisible({ timeout: 15_000 });
     await expect(row).toContainText("uploaded by E2E Docs");
-    await expect(row.getByTestId("status-badge")).toHaveText("Waiting to process");
+    // Phase 3 processes the file right away, so any post-upload state is fine here.
+    await expect(row.getByTestId("status-badge")).toHaveText(/Queued|Processing…|Ready|Failed/);
     await expect(page.getByTestId("files-usage")).toHaveText("1 of 50 files");
     await page.screenshot({ path: testInfo.outputPath("uploaded.png"), fullPage: true });
 

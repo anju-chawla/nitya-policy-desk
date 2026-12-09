@@ -5,7 +5,7 @@
     uv run python scripts/gdrive_auth.py
 
 It asks for the OAuth client ID and secret (Desktop app client from Google Cloud), signs you
-in with the drive.file scope, creates the "ai-ask-docs" folder in your Drive, and prints the
+in with the drive.file scope, creates the "nitya-policy-docs" folder in your Drive, and prints the
 four values to paste into Railway. Standard library only; nothing is sent anywhere except Google.
 
 Why the script creates the folder: with drive.file the app can only see files and folders it
@@ -62,7 +62,7 @@ def callback_server(state: str) -> tuple[http.server.HTTPServer, dict[str, str]]
             message = (
                 "Done. You can close this tab." if ok else "Sign-in failed. Check the terminal."
             )
-            self.wfile.write(f"<h2>ai-ask-docs: {message}</h2>".encode())
+            self.wfile.write(f"<h2>Nitya Policy Docs: {message}</h2>".encode())
             threading.Thread(target=self.server.shutdown, daemon=True).start()
 
         def log_message(self, *args: object) -> None:  # keep the terminal clean
@@ -78,7 +78,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--folder-name", default="ai-ask-docs")
+    parser.add_argument("--folder-name", default="nitya-policy-docs")
     args = parser.parse_args()
 
     client_id = os.environ.get("GDRIVE_CLIENT_ID") or input("OAuth client ID: ").strip()

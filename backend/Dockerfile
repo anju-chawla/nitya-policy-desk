@@ -1,4 +1,4 @@
-# ai-ask-docs backend: slim Python 3.11 image, one uvicorn worker (512 MB RAM budget).
+# Nitya Policy Docs backend: slim Python 3.11 image, one uvicorn worker (512 MB RAM budget).
 FROM python:3.11-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
