@@ -82,3 +82,47 @@ export type DocumentList = {
   items: DocumentItem[];
   usage: { files_used: number; files_limit: number };
 };
+
+export type Citation = {
+  document_id: string;
+  chunk_id: number;
+  filename: string;
+  page: number | null;
+  section: number | null;
+  snippet: string;
+};
+
+export type SourceItem = Citation & { distance: number };
+
+export type MessageStatus = "complete" | "partial" | "error";
+
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  citations: Citation[];
+  status: MessageStatus;
+  created_at: string;
+};
+
+export type ConversationSummary = { id: string; title: string; updated_at: string };
+
+export type ConversationList = { items: ConversationSummary[]; next_cursor: string | null };
+
+export type ConversationDetail = ConversationSummary & { messages: ChatMessage[] };
+
+// Server-sent events from POST /workspaces/{ws}/chat/ask, in order: meta, sources, token…, done | error.
+export type AskMeta = {
+  conversation_id: string;
+  message_id: string;
+  provider: string | null;
+  model: string | null;
+};
+export type AskDone = {
+  citations: Citation[];
+  usage: { prompt_tokens: number | null; completion_tokens: number | null };
+  provider: string | null;
+  model: string | null;
+  questions_remaining: number | null;
+};
+export type AskError = { code: string; message: string };

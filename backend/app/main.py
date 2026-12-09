@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api.routes import documents, guest, health, users, workspaces
+from app.api.routes import chat, documents, guest, health, users, workspaces
 from app.core.auth import auth_backend, fastapi_users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
@@ -14,6 +14,7 @@ from app.db.session import create_engine
 from app.schemas.users import UserCreate, UserRead
 from app.services.embeddings import build_embeddings
 from app.services.ingestion.pipeline import IngestionRunner
+from app.services.llm import build_llm
 from app.services.storage.factory import build_storage
 
 
@@ -31,6 +32,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await runner.drain()
         if app.state.embeddings is not None:
             await app.state.embeddings.aclose()
+        if app.state.llm is not None:
+            await app.state.llm.aclose()
         await engine.dispose()
 
     app = FastAPI(
@@ -45,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
     app.state.storage = build_storage(settings)
     app.state.embeddings = build_embeddings(settings)
+    app.state.llm = build_llm(settings)
     app.state.ingestion = IngestionRunner(
         app.state.sessionmaker, app.state.storage, app.state.embeddings, settings
     )
@@ -71,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(users.router, prefix=prefix)
     app.include_router(workspaces.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
+    app.include_router(chat.router, prefix=prefix)
     app.include_router(guest.router, prefix=prefix)
     return app
 

@@ -58,6 +58,22 @@ class Settings(BaseSettings):
     chunk_size_tokens: int = 800
     chunk_overlap_tokens: int = 100
 
+    # LLM (OpenAI-compatible). Fallback is used on 429/5xx/timeout before the first token.
+    llm_primary_provider: str = "groq"
+    llm_primary_base_url: str = "https://api.groq.com/openai/v1"
+    llm_primary_api_key: str | None = None
+    llm_primary_model: str = "openai/gpt-oss-120b"
+    llm_fallback_provider: str = "openrouter"
+    llm_fallback_base_url: str = "https://openrouter.ai/api/v1"
+    llm_fallback_api_key: str | None = None
+    llm_fallback_model: str = "openai/gpt-oss-120b:free"
+    openrouter_site_url: str | None = None
+    openrouter_app_name: str | None = "Nitya Policy Docs"
+    llm_temperature: float = 0.1
+    llm_max_tokens: int = 2048  # gpt-oss counts its hidden reasoning here too
+    llm_timeout_seconds: float = 30.0
+    retrieval_top_k: int = 5
+
     @field_validator("database_url")
     @classmethod
     def use_asyncpg_driver(cls, value: str) -> str:

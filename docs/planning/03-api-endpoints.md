@@ -144,6 +144,8 @@ event: error
 data: {"code":"llm_unavailable","message":"The AI service is busy. Please try again in a minute."}
 ```
 
+- Citations and sources also carry `snippet` (the first 600 characters of the chunk) so the UI can show
+  what a citation points at, even in old chats. *Added in Phase 4.*
 - A `: ping` comment is sent every 15 s; headers `Cache-Control: no-cache`, `X-Accel-Buffering: no`.
 - With no `ready` document, the server replies with the fixed "I couldn't find this in your
   documents." text and makes no LLM call.

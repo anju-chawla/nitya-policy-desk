@@ -4,10 +4,15 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useSession } from "@/components/session/SessionProvider";
+import { ChatPanel } from "@/components/chat/ChatPanel";
 import { DocumentsPanel } from "@/components/documents/DocumentsPanel";
 import { AppHeader } from "@/components/workspace/AppHeader";
 
-const ROLE_LABEL = { owner: "Owner", admin: "Admin", member: "Member" } as const;
+const ROLE_LABEL = {
+  owner: "Owner",
+  admin: "Admin",
+  member: "Member",
+} as const;
 
 export function WorkspaceHome() {
   const { session } = useSession();
@@ -25,7 +30,9 @@ export function WorkspaceHome() {
   let details: string;
   let canUpload: boolean;
   if (session.status === "user") {
-    const ws = session.workspaces.find((w) => w.id === session.currentWorkspaceId);
+    const ws = session.workspaces.find(
+      (w) => w.id === session.currentWorkspaceId,
+    );
     title = ws?.name ?? "Workspace";
     details = ws
       ? `${ws.kind === "team" ? "Team" : "Personal"} workspace · ${ROLE_LABEL[ws.role]} · ${ws.member_count} member${ws.member_count === 1 ? "" : "s"}`
@@ -42,7 +49,10 @@ export function WorkspaceHome() {
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-6 py-10">
-        <h1 data-testid="current-workspace" className="text-2xl font-semibold tracking-tight">
+        <h1
+          data-testid="current-workspace"
+          className="text-2xl font-semibold tracking-tight"
+        >
           {title}
         </h1>
         <p className="text-zinc-600">{details}</p>
@@ -51,6 +61,14 @@ export function WorkspaceHome() {
           workspaceId={session.currentWorkspaceId}
           canUpload={canUpload}
           isGuest={session.status === "guest"}
+        />
+        <ChatPanel
+          key={`chat-${session.currentWorkspaceId}`}
+          workspaceId={session.currentWorkspaceId}
+          isGuest={session.status === "guest"}
+          questionLimit={
+            session.status === "guest" ? session.guest.limits.questions : null
+          }
         />
       </main>
     </>

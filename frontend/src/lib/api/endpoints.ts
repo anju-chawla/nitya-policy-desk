@@ -2,6 +2,9 @@
 
 import { apiFetch, apiUpload } from "@/lib/api/client";
 import type {
+  ConversationDetail,
+  ConversationList,
+  ConversationSummary,
   DocumentItem,
   DocumentList,
   GuestSessionCreated,
@@ -60,3 +63,19 @@ export const retryDocument = (workspaceId: string, documentId: string) =>
   });
 export const deleteDocument = (workspaceId: string, documentId: string) =>
   apiFetch<null>(`/workspaces/${workspaceId}/documents/${documentId}`, { method: "DELETE" });
+
+export const listConversations = (workspaceId: string, cursor?: string | null) =>
+  apiFetch<ConversationList>(
+    `/workspaces/${workspaceId}/conversations?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+  );
+export const getConversation = (workspaceId: string, conversationId: string) =>
+  apiFetch<ConversationDetail>(`/workspaces/${workspaceId}/conversations/${conversationId}`);
+export const renameConversation = (workspaceId: string, conversationId: string, title: string) =>
+  apiFetch<ConversationSummary>(`/workspaces/${workspaceId}/conversations/${conversationId}`, {
+    method: "PATCH",
+    ...json({ title }),
+  });
+export const deleteConversation = (workspaceId: string, conversationId: string) =>
+  apiFetch<null>(`/workspaces/${workspaceId}/conversations/${conversationId}`, {
+    method: "DELETE",
+  });

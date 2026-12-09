@@ -14,8 +14,10 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.db.session import get_session
 from app.models import GuestSession, User, Workspace, WorkspaceMember
+from app.services.embeddings import EmbeddingClient
 from app.services.guest import get_live_guest
 from app.services.ingestion.pipeline import IngestionRunner
+from app.services.llm import LLMClient
 from app.services.storage.factory import StorageRegistry
 from app.services.workspaces import ROLE_RANK
 
@@ -151,3 +153,17 @@ def get_ingestion(request: Request) -> IngestionRunner:
 
 
 IngestionDep = Annotated[IngestionRunner, Depends(get_ingestion)]
+
+
+def get_llm(request: Request) -> LLMClient | None:
+    llm: LLMClient | None = request.app.state.llm
+    return llm
+
+
+def get_embeddings(request: Request) -> EmbeddingClient | None:
+    embeddings: EmbeddingClient | None = request.app.state.embeddings
+    return embeddings
+
+
+LLMDep = Annotated[LLMClient | None, Depends(get_llm)]
+EmbeddingsDep = Annotated[EmbeddingClient | None, Depends(get_embeddings)]

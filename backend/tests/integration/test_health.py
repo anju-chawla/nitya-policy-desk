@@ -34,6 +34,7 @@ async def test_health_503_when_database_unreachable() -> None:
         "storage_backend": "gdrive",
         "storage_configured": ["railway"],  # no GDRIVE_* variables in this test
         "embeddings_configured": False,  # no GEMINI_API_KEY in this test
+        "llm_providers": [],  # no LLM keys in this test
     }
 
 

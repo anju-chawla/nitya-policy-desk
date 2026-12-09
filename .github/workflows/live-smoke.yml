@@ -62,6 +62,10 @@ jobs:
         run: |
           args=(--base-url "$BASE_URL" --phase "$PHASE")
           if [ -n "$FRONTEND_URL" ]; then args+=(--frontend-url "$FRONTEND_URL"); fi
+          # Golden set (Phase 4+): runs when its source document is in the repo.
+          if [ "$PHASE" -ge 4 ] && [ -f docs/test-logs/golden/white-paper.pdf ]; then
+            args+=(--golden docs/test-logs/golden-set.json)
+          fi
           python backend/scripts/smoke_test.py "${args[@]}"
 
   browser:
