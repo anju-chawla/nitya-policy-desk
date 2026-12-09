@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     llm_fallback_provider: str = "openrouter"
     llm_fallback_base_url: str = "https://openrouter.ai/api/v1"
     llm_fallback_api_key: str | None = None
-    llm_fallback_model: str = "openai/gpt-oss-120b:free"
+    llm_fallback_model: str = "google/gemma-4-31b-it:free"
     openrouter_site_url: str | None = None
     openrouter_app_name: str | None = "Nitya Policy Docs"
     llm_temperature: float = 0.1

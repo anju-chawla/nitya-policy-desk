@@ -23,6 +23,7 @@ import os
 import secrets
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -553,6 +554,18 @@ def ask_stream(
     return events, first
 
 
+_LOOKALIKES = str.maketrans(
+    {c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"}
+    | {c: " " for c in "\u00a0\u202f\u2007"}
+)
+
+
+def _plain(text: str) -> str:
+    """Lower case, look-alike hyphens and spaces made plain, markdown bold/italics dropped."""
+    text = unicodedata.normalize("NFKC", text).translate(_LOOKALIKES).replace("*", "")
+    return " ".join(text.lower().split())
+
+
 def ask_paced(
     url: str, headers: dict[str, str], question: str, tries: int = 4
 ) -> tuple[list[tuple[str, dict[str, object]]], float | None, int]:
@@ -668,8 +681,8 @@ def phase4(ctx: Ctx) -> None:
                 ok_answer = NO_ANSWER in answer
                 ok_cite = not cites
             else:
-                text = answer.lower()
-                ok_answer = all(any(k.lower() in text for k in group) for group in item["expect"])
+                text = _plain(answer)
+                ok_answer = all(any(_plain(k) in text for k in group) for group in item["expect"])
                 ok_cite = any(p in item["pages"] for p in pages)
             right += ok_answer
             cited += ok_cite
@@ -683,7 +696,7 @@ def phase4(ctx: Ctx) -> None:
                     "first_token_s": round(first, 1) if first is not None else None,
                     "provider": done.get("provider"),
                     "waited_s": waited,
-                    "answer": answer[:300]
+                    "answer": answer[: 300 if ok_answer else 1500]
                     or f"ERROR {error.get('code')}: {error.get('message')} {error.get('attempts')}",
                 }
             )

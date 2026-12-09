@@ -117,6 +117,14 @@ gemini-embedding-2 rejects `taskType`, so text gets Google's prefixes instead
 Setting `EMBEDDING_MODEL=gemini-embedding-001` still works. Switching models later means
 re-embedding every chunk, because vectors from different models can't be compared.
 
+### D14. Fallback LLM (decided by Anju, 2026-12-09)
+
+OpenRouter retired the free `openai/gpt-oss-120b:free` in November 2026 (requests return 404), so
+the fallback is now the free `google/gemma-4-31b-it:free`. The primary stays Groq
+`openai/gpt-oss-120b`. Groq's free tier allows about 8K tokens a minute, roughly one question with
+full context, so the fallback matters. When every provider is rate limited, asks return
+`llm_rate_limited` with `retry_after`. Set `LLM_FALLBACK_MODEL` to change it; free ids keep changing.
+
 ## Risks
 
 | # | Risk | Impact | Mitigation |
