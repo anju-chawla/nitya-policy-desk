@@ -85,4 +85,4 @@ Screenshots (local run): [personal](phase-1/personal-workspace-local.png) · [te
 - [x] Automated tests pass locally (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
 - [x] Manual checklist done (Anju, 5/5 pass)
-- [ ] **Approved to start Phase 2** (Anju, date): ______
+- [x] **Approved to start Phase 2** (Anju, 2026-12-09 12:21 IST): "Phase 1 signed off"
