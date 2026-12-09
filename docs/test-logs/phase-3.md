@@ -113,4 +113,4 @@ Screenshots: live ones are in the run's `playwright-results` artifact.
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
 - [x] Manual checklist done (Anju, 5/5 pass)
-- [ ] **Approved to start Phase 4** (Anju, date): ______
+- [x] **Approved to start Phase 4** (Anju, 2026-12-09 16:18 IST): "Phase 3 signed off"
