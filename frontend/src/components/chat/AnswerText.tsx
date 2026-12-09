@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import type { Citation } from "@/types/api";
 
@@ -63,6 +63,23 @@ function split(content: string, citations: Citation[]): Part[] {
   return parts;
 }
 
+// The model writes markdown bold (**text**). Show it as <strong>, built as React elements,
+// never as HTML. Anything else (an unclosed ** while streaming, single *) stays as typed.
+const BOLD = /\*\*([^*\n]+?)\*\*/g;
+
+export function withBold(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(BOLD)) {
+    const index = match.index ?? 0;
+    if (index > last) out.push(text.slice(last, index));
+    out.push(<strong key={index}>{match[1]}</strong>);
+    last = index + match[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 export function AnswerText({
   content,
   citations,
@@ -79,7 +96,7 @@ export function AnswerText({
       <p className="whitespace-pre-wrap leading-relaxed">
         {parts.map((part, i) =>
           part.kind === "text" ? (
-            <span key={i}>{part.text}</span>
+            <span key={i}>{withBold(part.text)}</span>
           ) : (
             <button
               key={i}
