@@ -10,13 +10,16 @@ Phase 1 creates a throwaway account (smoke+<random>@example.com) and deletes it 
 Phase 2 uploads to whichever STORAGE_BACKEND is live, then deletes what it uploaded.
 Phase 3 uploads a text PDF and a scanned (text-free) PDF and waits for processing. With
 --long-pdf it times that file instead of a generated 40-page one (memory: Railway Metrics).
-Later phases add their checks here (ask, ...).
+Phase 4 asks a known question and checks the streamed answer has a citation, and that an
+unrelated question gets the fixed "couldn't find" reply. --golden runs the golden set
+(docs/test-logs/golden-set.json) and prints a results table.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import secrets
 import sys
 import time
@@ -42,6 +45,8 @@ class Ctx:
     frontend: str | None
     min_pgvector: tuple[int, ...]
     long_pdf: str | None = None
+    golden: str | None = None
+    golden_rows: list[dict[str, object]] = field(default_factory=list)
     results: list[Result] = field(default_factory=list)
 
 
@@ -511,7 +516,179 @@ def phase3(ctx: Ctx) -> None:
     check(ctx, 3, "Delete the test account", cleanup)
 
 
-PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3]
+# ---------------------------------------------------------------- Phase 4
+
+NO_ANSWER = "I couldn't find this in your documents."
+
+
+def ask_stream(
+    url: str, headers: dict[str, str], question: str, timeout: float = 120
+) -> tuple[list[tuple[str, dict[str, object]]], float | None]:
+    """POST a question and read the SSE stream. Returns the events and time to first token."""
+    data = json.dumps({"question": question}).encode()
+    req = urllib.request.Request(  # noqa: S310
+        url,
+        data=data,
+        method="POST",
+        headers={**headers, "Content-Type": "application/json", "Accept": "text/event-stream"},
+    )
+    start = time.monotonic()
+    first: float | None = None
+    events: list[tuple[str, dict[str, object]]] = []
+    try:
+        resp = urllib.request.urlopen(req, timeout=timeout)  # noqa: S310
+    except urllib.error.HTTPError as err:
+        raise AssertionError(f"HTTP {err.code}: {err.read()[:300]!r}") from err
+    with resp:
+        event = ""
+        for raw in resp:
+            line = raw.decode().rstrip("\r\n")
+            if line.startswith("event:"):
+                event = line[6:].strip()
+            elif line.startswith("data:"):
+                payload = json.loads(line[5:].strip())
+                if event == "token" and first is None:
+                    first = time.monotonic() - start
+                events.append((event, payload))
+    return events, first
+
+
+def answer_of(events: list[tuple[str, dict[str, object]]]) -> str:
+    return "".join(str(d["text"]) for e, d in events if e == "token")
+
+
+def phase4(ctx: Ctx) -> None:
+    tag = secrets.token_hex(4)
+    email = f"smoke+{tag}@example.com"
+    password = f"smoke-{secrets.token_urlsafe(12)}"
+    state: dict[str, str] = {}
+
+    def auth() -> dict[str, str]:
+        return {"Authorization": f"Bearer {state['token']}"}
+
+    def ask_url() -> str:
+        return f"{ctx.api}/workspaces/{state['ws']}/chat/ask"
+
+    def llm_ready() -> str:
+        _, _, body = request("GET", f"{ctx.api}/health")
+        providers = json.loads(body).get("llm_providers") or []
+        assert providers, "no LLM API key is set"
+        return f"providers in order: {providers}"
+
+    def setup() -> str:
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/register", json_body={"email": email, "password": password}
+        )
+        state["ws"] = str(expect(status, body, 201)["personal_workspace_id"])
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": password}
+        )
+        state["token"] = str(expect(status, body, 200)["access_token"])
+        docs = f"{ctx.api}/workspaces/{state['ws']}/documents"
+        pdf = text_pdf(
+            [
+                ["Leave policy.", "Employees get 20 days of paid leave per year."],
+                ["Travel policy.", "Book economy class for flights under six hours."],
+            ]
+        )
+        status, _, body = request("POST", docs, auth(), file=("smoke-handbook.pdf", pdf))
+        doc_id = str(expect(status, body, 202)["id"])
+        doc = wait_until_done(f"{docs}/{doc_id}", auth(), 120)
+        assert doc["status"] == "ready", why(doc)
+        return f"{email}, handbook ready"
+
+    def known_question() -> str:
+        question = "How many days of paid leave do employees get?"
+        events, first = ask_stream(ask_url(), auth(), question)
+        names = [e for e, _ in events]
+        assert names[:2] == ["meta", "sources"], names[:3]
+        assert names[-1] == "done", f"ended with {events[-1]}"
+        answer = answer_of(events)
+        citations = events[-1][1]["citations"]
+        assert "20" in answer, answer
+        assert isinstance(citations, list) and citations, f"no valid citation in: {answer}"
+        pages = sorted({c["page"] for c in citations})  # type: ignore[index]
+        provider = events[-1][1].get("provider")
+        ttft = f"{first:.1f}" if first is not None else "?"
+        return f"{provider}, first token {ttft} s, cites p.{pages}: {answer[:80]}"
+
+    def unknown_question() -> str:
+        events, _ = ask_stream(ask_url(), auth(), "What's the capital of France?")
+        answer = answer_of(events).strip()
+        assert events[-1][0] == "done", events[-1]
+        assert NO_ANSWER in answer, answer
+        return "fixed reply"
+
+    def history() -> str:
+        status, _, body = request(
+            "GET", f"{ctx.api}/workspaces/{state['ws']}/conversations", auth()
+        )
+        items = expect(status, body, 200)["items"]
+        assert isinstance(items, list) and len(items) == 2, items
+        return "2 conversations saved"
+
+    def golden() -> str:
+        if not ctx.golden:
+            return "skipped (no --golden given)"
+        with open(ctx.golden, encoding="utf-8") as f:
+            spec = json.load(f)
+        source = os.path.join(os.path.dirname(ctx.golden), spec["file"])
+        with open(source, "rb") as f:
+            data = f.read()
+        docs = f"{ctx.api}/workspaces/{state['ws']}/documents"
+        status, _, body = request("POST", docs, auth(), file=(spec["filename"], data))
+        doc_id = str(expect(status, body, 202)["id"])
+        doc = wait_until_done(f"{docs}/{doc_id}", auth(), 900)
+        assert doc["status"] == "ready", why(doc)
+        right = cited = 0
+        for item in spec["questions"]:
+            events, first = ask_stream(ask_url(), auth(), item["question"])
+            answer = answer_of(events)
+            done = events[-1][1] if events and events[-1][0] == "done" else {}
+            cites = done.get("citations") or []
+            pages = sorted({c["page"] for c in cites if c.get("page")})  # type: ignore[union-attr]
+            if item.get("unanswerable"):
+                ok_answer = NO_ANSWER in answer
+                ok_cite = not cites
+            else:
+                text = answer.lower()
+                ok_answer = all(any(k.lower() in text for k in group) for group in item["expect"])
+                ok_cite = any(p in item["pages"] for p in pages)
+            right += ok_answer
+            cited += ok_cite
+            ctx.golden_rows.append(
+                {
+                    "id": item["id"],
+                    "question": item["question"],
+                    "answer_ok": ok_answer,
+                    "citation_ok": ok_cite,
+                    "pages": pages,
+                    "first_token_s": round(first, 1) if first is not None else None,
+                    "answer": answer[:300],
+                }
+            )
+        total = len(spec["questions"])
+        summary = f"answers {right}/{total}, citations {cited}/{total}"
+        assert right == total and cited == total, summary
+        return summary
+
+    def cleanup() -> str:
+        if "token" not in state:
+            return "nothing to clean up"
+        status, _, body = request("DELETE", f"{ctx.api}/users/me", auth())
+        expect(status, body, 204)
+        return "test account, files, chunks and chats deleted"
+
+    check(ctx, 4, "LLM is configured", llm_ready)
+    check(ctx, 4, "Create test account with a ready PDF", setup)
+    check(ctx, 4, "Known question streams a cited answer", known_question)
+    check(ctx, 4, "Unrelated question gets the fixed reply", unknown_question)
+    check(ctx, 4, "Both chats are saved", history)
+    check(ctx, 4, "Golden set", golden)
+    check(ctx, 4, "Delete the test account", cleanup)
+
+
+PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3, phase4]
 
 
 def main() -> int:
@@ -521,6 +698,7 @@ def main() -> int:
     parser.add_argument("--phase", type=int, default=len(PHASES) - 1)
     parser.add_argument("--min-pgvector", default="0.8.0")
     parser.add_argument("--long-pdf", help="a 30+ page PDF to time (Phase 3 memory check)")
+    parser.add_argument("--golden", help="golden set JSON, e.g. docs/test-logs/golden-set.json")
     parser.add_argument("--json", action="store_true", help="print results as JSON")
     args = parser.parse_args()
 
@@ -531,6 +709,7 @@ def main() -> int:
         frontend=args.frontend_url,
         min_pgvector=version_tuple(args.min_pgvector),
         long_pdf=args.long_pdf,
+        golden=args.golden,
     )
     for run in PHASES[: args.phase + 1]:
         run(ctx)
@@ -542,6 +721,13 @@ def main() -> int:
         for r in ctx.results:
             print(f"{'PASS' if r.ok else 'FAIL'}  [P{r.phase}] {r.name}  ({r.ms} ms)  {r.detail}")
         print(f"\n{len(ctx.results) - len(failed)} passed, {len(failed)} failed")
+        if ctx.golden_rows:
+            print("\nGolden set:")
+            for row in ctx.golden_rows:
+                a = "✓" if row["answer_ok"] else "✗"
+                c = "✓" if row["citation_ok"] else "✗"
+                print(f"  {row['id']}: answer {a}, cite {c}, pages {row['pages']}, ", end="")
+                print(f"{row['first_token_s']} s: {row['answer']}")
     return 1 if failed else 0
 
 

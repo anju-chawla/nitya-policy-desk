@@ -60,7 +60,7 @@ export async function apiFetch<T>(
   throw new ApiError(response.status, "http_error", `Request failed (${response.status})`);
 }
 
-function toApiError(status: number, body: unknown): ApiError {
+export function toApiError(status: number, body: unknown): ApiError {
   if (isApiErrorBody(body)) {
     return new ApiError(status, body.error.code, body.error.message, body.error.retry_after);
   }
