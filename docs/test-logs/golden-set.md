@@ -1,4 +1,4 @@
-# Golden set (draft, for Anju to confirm)
+# Golden set
 
 Questions with known answers, checked live at the end of Phase 4 and every phase after.
 Source: the AI governance white paper Anju supplied ("Strengthening AI Governance through
@@ -7,7 +7,7 @@ Techno-Legal Framework", Office of the PSA, January 2026; the 5.8 MB compressed 
 Page numbers are the **PDF page numbers** (what citations show as `p.X`). The numbers printed on
 the pages are about 9 lower, because the cover and front matter aren't numbered.
 
-Status: ☐ draft. Anju to confirm, edit or replace before the Phase 4 live run.
+Status: ✅ verified by Anju, 2026-12-09 18:15 IST (questions 3 and 4 use her wording).
 
 | # | Question | Expected answer (key facts) | Expected citation |
 |---|---|---|---|
