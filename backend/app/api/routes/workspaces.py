@@ -6,6 +6,7 @@ from app.api.deps import (
     CurrentUser,
     SessionDep,
     SettingsDep,
+    StorageDep,
     WorkspaceContext,
     WorkspaceCtx,
     require_role,
@@ -97,10 +98,10 @@ async def rename_workspace(
 
 
 @router.delete("/{workspace_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def remove_workspace(ctx: OwnerUser, session: SessionDep) -> None:
+async def remove_workspace(ctx: OwnerUser, session: SessionDep, storage: StorageDep) -> None:
     if ctx.kind != "team":
         raise AppError("personal_workspace_locked", "Your personal workspace can't be deleted.")
-    await delete_workspace(session, ctx.workspace_id)
+    await delete_workspace(session, storage, ctx.workspace_id)
     await session.commit()
 
 

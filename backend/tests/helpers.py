@@ -66,3 +66,18 @@ async def add_member(app: Any, workspace_id: str, user_id: str, role: str) -> No
             )
         )
         await s.commit()
+
+
+async def upload(
+    client: AsyncClient,
+    workspace_id: str,
+    headers: dict[str, str],
+    filename: str,
+    data: bytes,
+    content_type: str = "application/octet-stream",
+) -> Any:
+    return await client.post(
+        f"/api/v1/workspaces/{workspace_id}/documents",
+        headers=headers,
+        files={"file": (filename, data, content_type)},
+    )

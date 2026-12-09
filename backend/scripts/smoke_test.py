@@ -7,7 +7,8 @@ Usage:
 
 Runs the checks for every phase up to --phase and exits non-zero if any fail.
 Phase 1 creates a throwaway account (smoke+<random>@example.com) and deletes it again.
-Later phases add their checks here (upload, ask, ...).
+Phase 2 uploads to whichever STORAGE_BACKEND is live, then deletes what it uploaded.
+Later phases add their checks here (ingestion, ask, ...).
 """
 
 from __future__ import annotations
@@ -48,10 +49,24 @@ def request(
     *,
     json_body: object | None = None,
     form: dict[str, str] | None = None,
+    file: tuple[str, bytes] | None = None,
 ) -> tuple[int, dict[str, str], bytes]:
     headers = dict(headers or {})
     data: bytes | None = None
-    if json_body is not None:
+    if file is not None:
+        boundary = f"smoke{secrets.token_hex(8)}"
+        name, content = file
+        data = (
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="file"; filename="{name}"\r\n'
+                "Content-Type: application/octet-stream\r\n\r\n"
+            ).encode()
+            + content
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
+        headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+    elif json_body is not None:
         data = json.dumps(json_body).encode()
         headers["Content-Type"] = "application/json"
     elif form is not None:
@@ -233,7 +248,131 @@ def phase1(ctx: Ctx) -> None:
     check(ctx, 1, "Delete the test account", delete_account)
 
 
-PHASES: list[Callable[[Ctx], None]] = [phase0, phase1]
+# ---------------------------------------------------------------- Phase 2
+
+
+def tiny_pdf(text: str = "Smoke test policy") -> bytes:
+    """A valid one-page PDF built by hand (correct xref offsets), standard library only."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for i, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{i} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
+    for off in offsets:
+        out += f"{off:010d} 00000 n \n".encode()
+    out += (
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    )
+    return bytes(out)
+
+
+def phase2(ctx: Ctx) -> None:
+    tag = secrets.token_hex(4)
+    email = f"smoke+{tag}@example.com"
+    password = f"smoke-{secrets.token_urlsafe(12)}"
+    state: dict[str, str] = {}
+
+    def auth() -> dict[str, str]:
+        return {"Authorization": f"Bearer {state['token']}"}
+
+    def storage_ready() -> str:
+        _, _, body = request("GET", f"{ctx.api}/health")
+        data = json.loads(body)
+        active, configured = data["storage_backend"], data.get("storage_configured", [])
+        assert active in configured, f"STORAGE_BACKEND={active} but only {configured} configured"
+        return f"active {active}, configured {configured}"
+
+    def setup() -> str:
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/register", json_body={"email": email, "password": password}
+        )
+        state["ws"] = str(expect(status, body, 201)["personal_workspace_id"])
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": password}
+        )
+        state["token"] = str(expect(status, body, 200)["access_token"])
+        return email
+
+    def upload_and_list() -> str:
+        docs = f"{ctx.api}/workspaces/{state['ws']}/documents"
+        status, _, body = request("POST", docs, auth(), file=("smoke-policy.pdf", tiny_pdf()))
+        pdf = expect(status, body, 202)
+        assert pdf["page_count"] == 1 and pdf["status"] == "pending", pdf
+        text = b"Employees get 20 days of paid leave.\n"
+        status, _, body = request("POST", docs, auth(), file=("smoke-faq.txt", text))
+        expect(status, body, 202)
+        status, _, body = request("GET", docs, auth())
+        listing = expect(status, body, 200)
+        names = [d["filename"] for d in listing["items"]]  # type: ignore[index]
+        assert names == ["smoke-faq.txt", "smoke-policy.pdf"], names
+        state["ids"] = ",".join(d["id"] for d in listing["items"])  # type: ignore[index]
+        return f"2 files stored, usage {listing['usage']}"
+
+    def rejects_bad_files() -> str:
+        docs = f"{ctx.api}/workspaces/{state['ws']}/documents"
+        exe = b"MZ\x90\x00" + b"\x00" * 200
+        status, _, body = request("POST", docs, auth(), file=("test.pdf", exe))
+        assert json.loads(body)["error"]["code"] == "content_mismatch" and status == 415, body
+        big = b"a" * (10 * 1024 * 1024 + 1)
+        status, _, body = request("POST", docs, auth(), file=("big.txt", big))
+        assert status == 413, f"HTTP {status}"
+        return "renamed .exe → 415, 10 MB + 1 byte → 413"
+
+    def delete_files() -> str:
+        docs = f"{ctx.api}/workspaces/{state['ws']}/documents"
+        for doc_id in state["ids"].split(","):
+            status, _, body = request("DELETE", f"{docs}/{doc_id}", auth())
+            expect(status, body, 204)
+        status, _, body = request("GET", docs, auth())
+        assert expect(status, body, 200)["items"] == []
+        return "both files deleted from storage and the list"
+
+    def guest_limit() -> str:
+        status, _, body = request("POST", f"{ctx.api}/guest/sessions")
+        guest = expect(status, body, 201)
+        headers = {"X-Guest-Session-Id": str(guest["guest_session_id"])}
+        docs = f"{ctx.api}/workspaces/{guest['workspace_id']}/documents"
+        ids = []
+        for i in range(3):
+            status, _, body = request(
+                "POST", docs, headers, file=(f"g{i}.txt", f"guest {i}".encode())
+            )
+            ids.append(str(expect(status, body, 202)["id"]))
+        status, _, body = request("POST", docs, headers, file=("g4.txt", b"one too many"))
+        assert status == 403 and json.loads(body)["error"]["code"] == "guest_file_limit", body
+        for doc_id in ids:
+            status, _, body = request("DELETE", f"{docs}/{doc_id}", headers)
+            expect(status, body, 204)
+        return "3 uploads ok, 4th → guest_file_limit; cleaned up"
+
+    def cleanup() -> str:
+        if "token" not in state:
+            return "nothing to clean up"
+        status, _, body = request("DELETE", f"{ctx.api}/users/me", auth())
+        expect(status, body, 204)
+        return "test account (and any leftover files) deleted"
+
+    check(ctx, 2, "Active storage backend is configured", storage_ready)
+    check(ctx, 2, "Create test account", setup)
+    check(ctx, 2, "Upload PDF + TXT and list them", upload_and_list)
+    check(ctx, 2, "Fake PDF and oversized file are rejected", rejects_bad_files)
+    check(ctx, 2, "Delete removes the files", delete_files)
+    check(ctx, 2, "Guest upload limit", guest_limit)
+    check(ctx, 2, "Delete the test account", cleanup)
+
+
+PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2]
 
 
 def main() -> int:

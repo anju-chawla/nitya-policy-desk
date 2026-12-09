@@ -22,7 +22,15 @@ class Settings(BaseSettings):
     # Required: no default, so the app refuses to start without it.
     database_url: str = Field(min_length=1)
 
+    # File storage. STORAGE_BACKEND picks the backend for NEW uploads only; existing files are
+    # always read and deleted through their own documents.storage_backend.
     storage_backend: Literal["gdrive", "railway"] = "gdrive"
+    storage_path: str = "/data/uploads"
+    gdrive_client_id: str | None = None
+    gdrive_client_secret: str | None = None
+    gdrive_refresh_token: str | None = None
+    gdrive_folder_id: str | None = None
+    max_upload_mb: int = 10
 
     # Auth (fastapi-users, JWT bearer). Required: the app refuses to start without it.
     jwt_secret: str = Field(min_length=32)
@@ -46,6 +54,21 @@ class Settings(BaseSettings):
             if value.startswith(prefix):
                 return "postgresql+asyncpg://" + value[len(prefix) :]
         return value
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def gdrive_configured(self) -> bool:
+        return all(
+            (
+                self.gdrive_client_id,
+                self.gdrive_client_secret,
+                self.gdrive_refresh_token,
+                self.gdrive_folder_id,
+            )
+        )
 
     @property
     def cors_origin_list(self) -> list[str]:

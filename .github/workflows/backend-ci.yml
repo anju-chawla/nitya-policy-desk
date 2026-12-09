@@ -38,3 +38,36 @@ jobs:
         run: uv run mypy
       - name: Tests
         run: uv run pytest
+
+  # Build the production image and boot it exactly as Railway does (migrations + uvicorn),
+  # so a dependency that only exists in the dev environment fails here, not in production.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ai_ask_docs
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t ai-ask-docs-backend backend
+      - name: Boot image and check /health
+        run: |
+          docker run -d --name api --network host \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ai_ask_docs \
+            -e JWT_SECRET=ci-only-secret-0123456789abcdef0123456789 \
+            -e STORAGE_BACKEND=railway -e STORAGE_PATH=/tmp/uploads -e PORT=8000 \
+            ai-ask-docs-backend
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/api/v1/health; then echo; exit 0; fi
+            sleep 2
+          done
+          echo "API did not become healthy:"; docker logs api; exit 1

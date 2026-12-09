@@ -5,13 +5,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api.routes import guest, health, users, workspaces
+from app.api.routes import documents, guest, health, users, workspaces
 from app.core.auth import auth_backend, fastapi_users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.db.session import create_engine
 from app.schemas.users import UserCreate, UserRead
+from app.services.storage.factory import build_storage
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+    app.state.storage = build_storage(settings)
 
     app.add_middleware(
         CORSMiddleware,
@@ -57,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(users.router, prefix=prefix)
     app.include_router(workspaces.router, prefix=prefix)
+    app.include_router(documents.router, prefix=prefix)
     app.include_router(guest.router, prefix=prefix)
     return app
 

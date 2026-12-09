@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, StorageDep
 from app.core.auth import UserManager, get_user_manager
 from app.schemas.users import UserMe, UserUpdateMe
 from app.services.workspaces import delete_account, personal_workspace_id
@@ -51,5 +51,5 @@ async def update_me(
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_me(session: SessionDep, user: CurrentUser) -> None:
-    await delete_account(session, user.id)
+async def delete_me(session: SessionDep, storage: StorageDep, user: CurrentUser) -> None:
+    await delete_account(session, storage, user.id)

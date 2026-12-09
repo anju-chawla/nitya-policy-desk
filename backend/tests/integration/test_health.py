@@ -32,6 +32,7 @@ async def test_health_503_when_database_unreachable() -> None:
         "db": "error",
         "pgvector": None,
         "storage_backend": "gdrive",
+        "storage_configured": ["railway"],  # no GDRIVE_* variables in this test
     }
 
 

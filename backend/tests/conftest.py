@@ -17,6 +17,8 @@ from sqlalchemy import text
 
 from app.core.config import Settings
 from app.main import create_app
+from app.services.storage.factory import StorageRegistry
+from tests.fakes.storage import InMemoryStorage
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 TEST_DATABASE_URL = os.environ.get(
@@ -61,6 +63,11 @@ def settings(migrated_db: str) -> Settings:
 @pytest.fixture
 async def app(settings: Settings) -> AsyncIterator[FastAPI]:
     app = create_app(settings)
+    # No real Drive or volume in tests: both backends are in-memory fakes.
+    app.state.storage = StorageRegistry(
+        {"gdrive": InMemoryStorage("gdrive"), "railway": InMemoryStorage("railway")},
+        settings.storage_backend,
+    )
     # Each test starts with empty tables.
     async with app.state.engine.begin() as conn:
         await conn.execute(text("TRUNCATE users, workspaces RESTART IDENTITY CASCADE"))

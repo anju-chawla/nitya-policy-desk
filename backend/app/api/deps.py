@@ -15,6 +15,7 @@ from app.core.errors import AppError
 from app.db.session import get_session
 from app.models import GuestSession, User, Workspace, WorkspaceMember
 from app.services.guest import get_live_guest
+from app.services.storage.factory import StorageRegistry
 from app.services.workspaces import ROLE_RANK
 
 NOT_FOUND = AppError("not_found", "Not found.", status=404)
@@ -133,3 +134,11 @@ def require_role(
         return ctx
 
     return check
+
+
+def get_storage(request: Request) -> StorageRegistry:
+    registry: StorageRegistry = request.app.state.storage
+    return registry
+
+
+StorageDep = Annotated[StorageRegistry, Depends(get_storage)]
