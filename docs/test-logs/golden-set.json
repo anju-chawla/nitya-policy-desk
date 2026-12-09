@@ -5,7 +5,7 @@
   "questions": [
     {"id": "1", "question": "Who chairs the AI Governance Group (AIGG)?", "expect": [["Principal Scientific"]], "pages": [29]},
     {"id": "2", "question": "In which ministry would the Technology and Policy Expert Committee (TPEC) sit?", "expect": [["MeitY", "Electronics and Information Technology"]], "pages": [30]},
-    {"id": "3", "question": "What are the key functions of the AI Safety Institute?", "expect": [["safety tools", "Research"], ["high-risk", "High-Risk"], ["capacity", "training"]], "pages": [30]},
+    {"id": "3", "question": "What are the key functions of the AI Safety Institute?", "expect": [["safety tools"], ["high-risk"], ["frameworks", "toolkits"], ["voluntary compliance"], ["capacity building", "training"], ["global engagement"]], "pages": [30]},
     {"id": "4", "question": "How many proposals were selected in MeitY's 2024 Responsible AI call, and which one did IIT Jodhpur lead?", "expect": [["eight", "8"], ["unlearning"]], "pages": [24]},
     {"id": "5", "question": "What are the four ways techno-legal governance can strengthen India's AI governance framework?", "expect": [["enforcement"], ["accountab"], ["compliance"], ["future"]], "pages": [13]},
     {"id": "6", "question": "What do Nishpaksh and ParakhAI do?", "expect": [["fairness"], ["participatory", "algorithm"]], "pages": [24, 25]},

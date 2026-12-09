@@ -13,7 +13,7 @@ Status: ☐ draft. Anju to confirm, edit or replace before the Phase 4 live run.
 |---|---|---|---|
 | 1 | Who chairs the AI Governance Group (AIGG)? | The Principal Scientific Adviser to the Government of India | p.29 |
 | 2 | In which ministry would the Technology and Policy Expert Committee (TPEC) sit? | MeitY (the nodal ministry) | p.30 |
-| 3 | What are the key functions of the AI Safety Institute? | R&D of safety tools; evaluating high-risk systems; safety frameworks and toolkits; promoting voluntary compliance; capacity building and training; global engagement | p.30 |
+| 3 | What are the key functions of the AI Safety Institute? | Research and Development of Safety Tools; Evaluation of High-Risk Systems; Development of Safety Frameworks and Toolkits; Promoting Voluntary Compliance; Capacity Building and Training; Global Engagement (wording confirmed by Anju) | p.30 |
 | 4 | How many proposals were selected in MeitY's 2024 "Responsible AI" call, and which one did IIT Jodhpur lead? | Eight; Machine Unlearning (lets models "forget" specific data) | p.24 |
 | 5 | What are the four ways techno-legal governance can strengthen India's AI governance framework? | Scale and consistency of enforcement; measurable accountability (logs, attestations, audit trails); inclusive low-cost compliance using DPI; future-readiness | p.13 |
 | 6 | What do Nishpaksh and ParakhAI do? | AI auditing toolkits: Nishpaksh for fairness auditing, ParakhAI for participatory algorithm auditing | p.25 (also p.24) |
