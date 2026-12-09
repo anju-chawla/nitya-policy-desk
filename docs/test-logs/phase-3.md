@@ -96,7 +96,7 @@ Screenshots: live ones are in the run's `playwright-results` artifact.
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
 | 1 | Upload a policy PDF | Badge goes **Queued / Processing… → Ready** within about a minute | ✅ pass | Anju, 2026-12-09 16:13 IST |
-| 2 | Upload the scanned PDF | **Failed** with "No readable text (scanned documents aren't supported)." and no Retry button | ☐ pass ☐ fail | |
+| 2 | Upload the scanned PDF | **Failed** with "No readable text (scanned documents aren't supported)." and no Retry button | ✅ pass | Anju, 2026-12-09 16:13 IST |
 | 3 | Upload a DOCX | It reaches **Ready** | ☐ pass ☐ fail | |
 | 4 | Exit check: create a team workspace, upload the compressed 42-page white paper, then open Railway → backend service → **Metrics** | It reaches **Ready**; memory stays below 512 MB | ☐ pass ☐ fail | |
 | 5 | Page title in the browser tab | "Nitya Policy Docs" | ☐ pass ☐ fail | rename |
