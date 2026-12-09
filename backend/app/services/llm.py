@@ -32,6 +32,7 @@ class LLMError(Exception):
         status: int | None = None,
         retry_after: float | None = None,
         attempts: list[str] | None = None,
+        reason: str | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
@@ -41,6 +42,16 @@ class LLMError(Exception):
         self.status = status  # the provider's HTTP status, when it answered
         self.retry_after = retry_after  # seconds, from a 429's Retry-After
         self.attempts = attempts or []  # "groq: 429", "openrouter: timeout" (no secrets)
+        self.reason = reason  # the provider's own short error message, for a rejected request
+
+
+def _reason(body: str) -> str | None:
+    """The provider's error.message (OpenAI-style JSON), shortened. Never the request or key."""
+    try:
+        message = json.loads(body).get("error", {}).get("message")
+    except (ValueError, AttributeError):
+        return None
+    return " ".join(str(message).split())[:120] if message else None
 
 
 def _retry_after(value: str | None) -> float | None:
@@ -153,6 +164,7 @@ class OpenAICompatProvider:
                         retry_after=_retry_after(response.headers.get("retry-after"))
                         if status == 429
                         else None,
+                        reason=_reason(response.text) if status != 429 else None,
                     )
                 result.provider, result.model = self.name, self.model
                 async for line in response.aiter_lines():
@@ -211,7 +223,8 @@ class LLMClient:
                     yield text
                 return
             except LLMError as exc:
-                attempts.append(f"{provider.name}: {exc.status or 'no response'}")
+                attempt = f"{provider.name}: {exc.status or 'no response'}"
+                attempts.append(f"{attempt} ({exc.reason})" if exc.reason else attempt)
                 exc.attempts = list(attempts)
                 if started or exc.started:
                     exc.started = True

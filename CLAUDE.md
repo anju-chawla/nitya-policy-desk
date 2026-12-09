@@ -35,7 +35,9 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 - Storage: `StorageService` (save/get/delete) with `GoogleDriveStorage` and `RailwayVolumeStorage`;
   `STORAGE_BACKEND` picks the backend for new uploads only.
 - LLM: OpenAI-compatible `LLMClient`; primary Groq `openai/gpt-oss-120b`, fallback OpenRouter
-  `openai/gpt-oss-120b:free` on 429/5xx/timeout before the first token.
+  `google/gemma-4-31b-it:free` (Anju, 2026-12-09: the free gpt-oss-120b was retired) on 429/5xx/timeout
+  before the first token. Groq's free tier is ~8K tokens/min (about one question with context):
+  when every provider is rate limited, asks fail with `llm_rate_limited` + `retry_after`.
 - Embeddings: Gemini `gemini-embedding-2` (Anju, 2026-12-09; spec said 001), 768 dimensions, batched, task prefixes instead of taskType; `vector(768)` + HNSW (cosine).
 - Background work: FastAPI background tasks (ingestion), APScheduler (guest cleanup every 10 min).
 - Rate limiting: slowapi (in-memory, single replica).
