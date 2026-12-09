@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useSession } from "@/components/session/SessionProvider";
+import { DocumentsPanel } from "@/components/documents/DocumentsPanel";
 import { AppHeader } from "@/components/workspace/AppHeader";
 
 const ROLE_LABEL = { owner: "Owner", admin: "Admin", member: "Member" } as const;
@@ -22,16 +23,19 @@ export function WorkspaceHome() {
 
   let title: string;
   let details: string;
+  let canUpload: boolean;
   if (session.status === "user") {
     const ws = session.workspaces.find((w) => w.id === session.currentWorkspaceId);
     title = ws?.name ?? "Workspace";
     details = ws
       ? `${ws.kind === "team" ? "Team" : "Personal"} workspace · ${ROLE_LABEL[ws.role]} · ${ws.member_count} member${ws.member_count === 1 ? "" : "s"}`
       : "";
+    canUpload = ws?.role === "owner" || ws?.role === "admin";
   } else {
     const { guest } = session;
     title = "Guest workspace";
     details = `Up to ${guest.limits.files} files and ${guest.limits.questions} questions. Deleted 15 minutes after you leave.`;
+    canUpload = true;
   }
 
   return (
@@ -42,9 +46,12 @@ export function WorkspaceHome() {
           {title}
         </h1>
         <p className="text-zinc-600">{details}</p>
-        <div className="rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center text-zinc-500">
-          Document upload arrives in the next phase.
-        </div>
+        <DocumentsPanel
+          key={session.currentWorkspaceId}
+          workspaceId={session.currentWorkspaceId}
+          canUpload={canUpload}
+          isGuest={session.status === "guest"}
+        />
       </main>
     </>
   );

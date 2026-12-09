@@ -58,3 +58,26 @@ export type GuestSessionInfo = {
   limits: GuestLimits;
   last_seen_at: string;
 };
+
+export type DocumentStatus = "pending" | "processing" | "ready" | "failed";
+
+export type DocumentItem = {
+  id: string;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  page_count: number | null;
+  status: DocumentStatus;
+  error_code: string | null;
+  error_message: string | null;
+  chunk_count: number;
+  uploaded_by: { id: string; display_name: string | null } | null;
+  created_at: string;
+  processed_at: string | null;
+  duplicate_of: string | null;
+};
+
+export type DocumentList = {
+  items: DocumentItem[];
+  usage: { files_used: number; files_limit: number };
+};

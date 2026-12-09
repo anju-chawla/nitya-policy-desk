@@ -1,7 +1,9 @@
 // Typed wrappers for backend routes. Everything goes through apiFetch (client.ts).
 
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, apiUpload } from "@/lib/api/client";
 import type {
+  DocumentItem,
+  DocumentList,
   GuestSessionCreated,
   GuestSessionInfo,
   TokenResponse,
@@ -44,3 +46,13 @@ export const startGuestSession = () =>
   apiFetch<GuestSessionCreated>("/guest/sessions", { method: "POST" });
 export const getGuestSession = () => apiFetch<GuestSessionInfo>("/guest/sessions/me");
 export const guestHeartbeat = () => apiFetch<null>("/guest/heartbeat", { method: "POST" });
+
+export const listDocuments = (workspaceId: string) =>
+  apiFetch<DocumentList>(`/workspaces/${workspaceId}/documents`);
+export const uploadDocument = (
+  workspaceId: string,
+  file: File,
+  onProgress?: (fraction: number) => void,
+) => apiUpload<DocumentItem>(`/workspaces/${workspaceId}/documents`, file, onProgress);
+export const deleteDocument = (workspaceId: string, documentId: string) =>
+  apiFetch<null>(`/workspaces/${workspaceId}/documents/${documentId}`, { method: "DELETE" });

@@ -45,8 +45,7 @@ export async function apiFetch<T>(
     throw new ApiError(0, "network_error", "Can't reach the API. Is the backend running?");
   }
 
-  const body: unknown =
-    response.status === 204 ? null : await response.json().catch(() => null);
+  const body: unknown = response.status === 204 ? null : await response.json().catch(() => null);
   if (response.ok || acceptStatuses.includes(response.status)) {
     return body as T;
   }
@@ -59,4 +58,48 @@ export async function apiFetch<T>(
     );
   }
   throw new ApiError(response.status, "http_error", `Request failed (${response.status})`);
+}
+
+function toApiError(status: number, body: unknown): ApiError {
+  if (isApiErrorBody(body)) {
+    return new ApiError(status, body.error.code, body.error.message, body.error.retry_after);
+  }
+  return new ApiError(status, "http_error", `Request failed (${status})`);
+}
+
+/**
+ * Upload one file as multipart/form-data with progress (fetch can't report upload progress).
+ * Goes straight from the browser to the API: Vercel functions cap bodies at 4.5 MB.
+ */
+export function apiUpload<T>(
+  path: string,
+  file: File,
+  onProgress?: (fraction: number) => void,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_BASE_URL}${path}`);
+    xhr.setRequestHeader("Accept", "application/json");
+    for (const [name, value] of Object.entries(identityHeaders())) {
+      xhr.setRequestHeader(name, value);
+    }
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) onProgress(event.loaded / event.total);
+    };
+    xhr.onerror = () =>
+      reject(new ApiError(0, "network_error", "Can't reach the API. Check your connection."));
+    xhr.onload = () => {
+      let body: unknown = null;
+      try {
+        body = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        body = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body as T);
+      else reject(toApiError(xhr.status, body));
+    };
+    const form = new FormData();
+    form.append("file", file);
+    xhr.send(form);
+  });
 }
