@@ -125,4 +125,9 @@ export type AskDone = {
   model: string | null;
   questions_remaining: number | null;
 };
-export type AskError = { code: string; message: string };
+export type AskError = {
+  code: string;
+  message: string;
+  retry_after?: number | null;
+  attempts?: string[];
+};

@@ -143,3 +143,32 @@ async def test_both_down() -> None:
     with pytest.raises(LLMError) as err:
         await collect(LLMClient([provider("groq", down), provider("openrouter", down)]))
     assert err.value.retryable
+
+
+async def test_both_rate_limited_tells_when_to_retry() -> None:
+    groq = provider("groq", lambda r: httpx.Response(429, headers={"retry-after": "7.2"}))
+    openrouter = provider("openrouter", lambda r: httpx.Response(429))
+    with pytest.raises(LLMError) as err:
+        await collect(LLMClient([groq, openrouter]))
+    assert err.value.code == "llm_rate_limited"
+    assert err.value.retry_after == 7
+    assert "7 seconds" in err.value.message
+    assert err.value.attempts == ["groq: 429", "openrouter: 429"]
+
+
+async def test_rate_limit_then_other_failure_reports_each_attempt() -> None:
+    groq = provider("groq", lambda r: httpx.Response(429, headers={"retry-after": "30"}))
+    openrouter = provider("openrouter", lambda r: httpx.Response(503))
+    with pytest.raises(LLMError) as err:
+        await collect(LLMClient([groq, openrouter]))
+    assert err.value.code == "llm_unavailable"
+    assert err.value.attempts == ["groq: 429", "openrouter: 503"]
+
+
+async def test_non_retryable_failure_lists_attempts() -> None:
+    groq = provider("groq", lambda r: httpx.Response(429))
+    openrouter = provider("openrouter", lambda r: httpx.Response(404, text="no endpoints"))
+    with pytest.raises(LLMError) as err:
+        await collect(LLMClient([groq, openrouter]))
+    assert err.value.status == 404
+    assert err.value.attempts == ["groq: 429", "openrouter: 404"]

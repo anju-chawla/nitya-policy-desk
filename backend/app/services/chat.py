@@ -376,7 +376,17 @@ async def stream_answer(
             raise
         except LLMError as exc:
             status = "partial" if parts else "error"
-            await queue.put(sse("error", {"code": exc.code, "message": exc.message}))
+            await queue.put(
+                sse(
+                    "error",
+                    {
+                        "code": exc.code,
+                        "message": exc.message,
+                        "retry_after": exc.retry_after,
+                        "attempts": exc.attempts,
+                    },
+                )
+            )
         except Exception:
             log.exception("ask stream failed")
             status = "partial" if parts else "error"

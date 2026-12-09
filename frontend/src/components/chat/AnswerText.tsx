@@ -4,13 +4,21 @@ import { useState } from "react";
 
 import type { Citation } from "@/types/api";
 
-// [file, p.4] / [file, p.4-5] / [file, §3]. Model output is only ever rendered as React text,
-// never as HTML.
+// [file, p.4] / [file, p.4-5] / [file, §3]; gpt-oss sometimes uses \u3010…\u3011 brackets.
+// Model output is only ever rendered as React text, never as HTML.
 const CITATION =
-  /\[([^[\]\n]+?),\s*(?:p\.?\s*(\d+)(?:\s*[-–]\s*\d+)?|§\s*(\d+))\s*\]/g;
+  /[[\u3010]([^[\]\u3010\u3011\n]+?),\s*(?:p\.?\s*(\d+)(?:\s*[-\u2010-\u2015]\s*\d+)?|§\s*(\d+))\s*[\]\u3011]/g;
 
+// Same normalisation as the backend: look-alike hyphens and no-break spaces.
 function norm(name: string): string {
-  return name.trim().toLowerCase().split(/\s+/).join(" ");
+  return name
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
+    .replace(/[\u00a0\u202f\u2007]/g, " ")
+    .trim()
+    .replace(/^[*`'"]+|[*`'"]+$/g, "")
+    .toLowerCase()
+    .split(/\s+/)
+    .join(" ");
 }
 
 function findCitation(

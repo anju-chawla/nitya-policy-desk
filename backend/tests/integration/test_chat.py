@@ -155,13 +155,33 @@ async def test_both_providers_down(client: AsyncClient, app: FastAPI) -> None:
     events = parse_sse((await ask(client, ws, h, "Leave?")).text)
     assert events[-1] == (
         "error",
-        {"code": "llm_unavailable", "message": "The AI service is busy."},
+        {
+            "code": "llm_unavailable",
+            "message": "The AI service is busy.",
+            "retry_after": None,
+            "attempts": ["groq: no response", "openrouter: no response"],
+        },
     )
     conv_id = events[0][1]["conversation_id"]
     detail = (
         await client.get(f"/api/v1/workspaces/{ws}/conversations/{conv_id}", headers=h)
     ).json()
     assert detail["messages"][-1]["status"] == "error"
+
+
+async def test_both_rate_limited_says_when_to_retry(client: AsyncClient, app: FastAPI) -> None:
+    user, h = await new_user(client)
+    ws = user["personal_workspace_id"]
+    await ready_doc(client, ws, h)
+    groq, fallback = providers(app)
+    groq.fail_before = LLMError(
+        "llm_unavailable", "busy", retryable=True, status=429, retry_after=12
+    )
+    fallback.fail_before = LLMError("llm_unavailable", "busy", retryable=True, status=429)
+    events = parse_sse((await ask(client, ws, h, "Leave?")).text)
+    name, data = events[-1]
+    assert name == "error" and data["code"] == "llm_rate_limited"
+    assert data["retry_after"] == 12 and data["attempts"] == ["groq: 429", "openrouter: 429"]
 
 
 async def test_failure_mid_stream_saves_partial(client: AsyncClient, app: FastAPI) -> None:
