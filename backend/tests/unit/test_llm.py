@@ -176,3 +176,13 @@ async def test_outage_without_rate_limit_lists_attempts() -> None:
         await collect(LLMClient([groq, openrouter]))
     assert err.value.code == "llm_unavailable" and err.value.status == 404
     assert err.value.attempts == ["groq: 503", "openrouter: 404"]
+
+
+async def test_rejection_reason_is_in_the_log_message(caplog: pytest.LogCaptureFixture) -> None:
+    body = '{"error":{"message":"No endpoints found matching your data policy"}}'
+    openrouter = provider("openrouter", lambda r: httpx.Response(404, text=body))
+    with pytest.raises(LLMError):
+        await collect(LLMClient([openrouter]))
+    assert "provider=openrouter status=404" in caplog.text
+    assert "No endpoints found matching your data policy" in caplog.text
+    assert "openrouter-key" not in caplog.text

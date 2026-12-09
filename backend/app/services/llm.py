@@ -137,13 +137,12 @@ class OpenAICompatProvider:
                 if response.status_code != 200:
                     await response.aread()
                     status = response.status_code
+                    # The log format prints only the message, so the details go in it.
                     log.warning(
-                        "llm request rejected",
-                        extra={
-                            "provider": self.name,
-                            "status": status,
-                            "body": response.text[:300],
-                        },
+                        "llm request rejected: provider=%s status=%s body=%s",
+                        self.name,
+                        status,
+                        response.text[:300].replace("\n", " "),
                     )
                     retryable = status == 429 or status >= 500
                     raise LLMError(
@@ -178,7 +177,7 @@ class OpenAICompatProvider:
                             started = True
                             yield text
         except (httpx.TimeoutException, httpx.TransportError) as exc:
-            log.warning("llm connection failed", extra={"provider": self.name, "error": repr(exc)})
+            log.warning("llm connection failed: provider=%s error=%r", self.name, exc)
             raise LLMError("llm_unavailable", BUSY, retryable=not started, started=started) from exc
         except json.JSONDecodeError as exc:
             raise LLMError("llm_unavailable", BUSY, retryable=not started, started=started) from exc
@@ -220,7 +219,7 @@ class LLMClient:
                 failures.append(exc)
                 if not exc.retryable:
                     break  # our request is wrong (4xx): another provider won't help
-                log.warning("llm falling back", extra={"from": provider.name, "status": exc.status})
+                log.warning("llm falling back: from=%s status=%s", provider.name, exc.status)
         raise _all_failed(failures, attempts)
 
     async def aclose(self) -> None:
