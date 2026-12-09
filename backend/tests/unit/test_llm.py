@@ -156,19 +156,33 @@ async def test_both_rate_limited_tells_when_to_retry() -> None:
     assert err.value.attempts == ["groq: 429", "openrouter: 429"]
 
 
-async def test_rate_limit_then_other_failure_reports_each_attempt() -> None:
+@pytest.mark.parametrize("fallback_status", [503, 404])
+async def test_primary_rate_limited_and_fallback_broken_is_still_rate_limited(
+    fallback_status: int,
+) -> None:
+    # Seen live: Groq 429 (per-minute tokens), OpenRouter 404. Asking again soon will work.
     groq = provider("groq", lambda r: httpx.Response(429, headers={"retry-after": "30"}))
-    openrouter = provider("openrouter", lambda r: httpx.Response(503))
+    openrouter = provider("openrouter", lambda r: httpx.Response(fallback_status))
     with pytest.raises(LLMError) as err:
         await collect(LLMClient([groq, openrouter]))
-    assert err.value.code == "llm_unavailable"
-    assert err.value.attempts == ["groq: 429", "openrouter: 503"]
+    assert err.value.code == "llm_rate_limited" and err.value.retry_after == 30
+    assert err.value.attempts == ["groq: 429", f"openrouter: {fallback_status}"]
 
 
-async def test_non_retryable_failure_lists_attempts() -> None:
-    groq = provider("groq", lambda r: httpx.Response(429))
+async def test_outage_without_rate_limit_lists_attempts() -> None:
+    groq = provider("groq", lambda r: httpx.Response(503))
     openrouter = provider("openrouter", lambda r: httpx.Response(404, text="no endpoints"))
     with pytest.raises(LLMError) as err:
         await collect(LLMClient([groq, openrouter]))
-    assert err.value.status == 404
-    assert err.value.attempts == ["groq: 429", "openrouter: 404"]
+    assert err.value.code == "llm_unavailable" and err.value.status == 404
+    assert err.value.attempts == ["groq: 503", "openrouter: 404"]
+
+
+async def test_rejection_reason_is_in_the_log_message(caplog: pytest.LogCaptureFixture) -> None:
+    body = '{"error":{"message":"No endpoints found matching your data policy"}}'
+    openrouter = provider("openrouter", lambda r: httpx.Response(404, text=body))
+    with pytest.raises(LLMError):
+        await collect(LLMClient([openrouter]))
+    assert "provider=openrouter status=404" in caplog.text
+    assert "No endpoints found matching your data policy" in caplog.text
+    assert "openrouter-key" not in caplog.text

@@ -222,6 +222,7 @@ class IngestionRunner:
                     "content": drafts[i].content,
                     "page_start": drafts[i].page_start,
                     "page_end": drafts[i].page_end,
+                    "page_breaks": drafts[i].page_breaks,
                     "section": drafts[i].section,
                     "token_count": drafts[i].token_count,
                     "embedding": vector,

@@ -2,7 +2,7 @@
 
 - Splits on sentence ends and line breaks, so chunks rarely cut a sentence in half. A single
   sentence longer than a chunk is split on words.
-- PDF chunks may span pages (page_start..page_end).
+- PDF chunks may span pages (page_start..page_end); page_breaks says where each page starts.
 - DOCX chunks never cross a section, so every chunk can be cited as one §N.
 - TXT has no pages or headings: each chunk is its own section (§ = chunk number, decision D2).
 """
@@ -27,6 +27,8 @@ class ChunkDraft:
     page_start: int | None
     page_end: int | None
     section: int | None
+    # [offset, page] for each page that starts after the first one (multi-page PDF chunks).
+    page_breaks: list[list[int]] | None = None
 
 
 @dataclass(frozen=True)
@@ -77,6 +79,15 @@ def chunk_blocks(
             return
         content = " ".join(p.text for p in current)
         pages = [p.page for p in current if p.page is not None]
+        breaks: list[list[int]] = []
+        offset = 0
+        last_page = current[0].page
+        for p in current:
+            if p.page is not None and last_page is not None and p.page != last_page:
+                breaks.append([offset, p.page])
+            if p.page is not None:
+                last_page = p.page
+            offset += len(p.text) + 1  # the joining space
         index = len(drafts)
         drafts.append(
             ChunkDraft(
@@ -86,6 +97,7 @@ def chunk_blocks(
                 page_start=min(pages) if pages else None,
                 page_end=max(pages) if pages else None,
                 section=index + 1 if txt else current[0].section,
+                page_breaks=breaks or None,
             )
         )
 

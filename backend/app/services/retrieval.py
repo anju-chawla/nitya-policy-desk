@@ -26,10 +26,26 @@ class Source:
     page_end: int | None
     section: int | None
     distance: float
+    page_breaks: list[list[int]] | None = None  # [offset, page] where a new page starts
 
     @property
     def page(self) -> int | None:
         return self.page_start
+
+    def segments(self) -> list[tuple[int | None, str]]:
+        """The content split at page changes: [(page, text), ...]. One item for most chunks."""
+        if not self.page_breaks:
+            return [(self.page_start, self.content)]
+        parts: list[tuple[int | None, str]] = []
+        start, page = 0, self.page_start
+        for offset, next_page in self.page_breaks:
+            parts.append((page, self.content[start:offset].strip()))
+            start, page = offset, next_page
+        parts.append((page, self.content[start:].strip()))
+        return [(pg, text) for pg, text in parts if text]
+
+    def cite_label(self, page: int | None) -> str:
+        return f"[{self.filename}, p.{page}]" if page is not None else self.label
 
     @property
     def label(self) -> str:
@@ -79,6 +95,7 @@ async def search(
             page_end=chunk.page_end,
             section=chunk.section,
             distance=float(dist),
+            page_breaks=chunk.page_breaks,
         )
         for chunk, filename, dist in rows
     ]
