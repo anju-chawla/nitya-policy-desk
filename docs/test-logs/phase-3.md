@@ -87,7 +87,7 @@ Regression: all Phase 0–2 tests re-ran locally and live: ✅. Two Phase 2 expe
 | Parse + chunk Anju's 42-page PDF (local) | 90 MB, 2.4 s, 22 chunks | 512 MB |
 | Live: 1-page PDF to ready | 4.7 s | about a minute |
 | Live: generated 40-page PDF to ready | 11 s (52 chunks) | – |
-| Live peak memory on Railway | ☐ Anju reads it in Railway Metrics (manual check 4) | 512 MB |
+| Live peak memory on Railway | below 512 MB (Anju, Railway Metrics, manual check 4) | 512 MB |
 
 Screenshots: live ones are in the run's `playwright-results` artifact.
 
@@ -98,7 +98,7 @@ Screenshots: live ones are in the run's `playwright-results` artifact.
 | 1 | Upload a policy PDF | Badge goes **Queued / Processing… → Ready** within about a minute | ✅ pass | Anju, 2026-12-09 16:13 IST |
 | 2 | Upload the scanned PDF | **Failed** with "No readable text (scanned documents aren't supported)." and no Retry button | ✅ pass | Anju, 2026-12-09 16:13 IST |
 | 3 | Upload a DOCX | It reaches **Ready** | ✅ pass | Anju, 2026-12-09 16:14 IST |
-| 4 | Exit check: create a team workspace, upload the compressed 42-page white paper, then open Railway → backend service → **Metrics** | It reaches **Ready**; memory stays below 512 MB | ☐ pass ☐ fail | |
+| 4 | Exit check: create a team workspace, upload the compressed 42-page white paper, then open Railway → backend service → **Metrics** | It reaches **Ready**; memory stays below 512 MB | ✅ pass | Anju, 2026-12-09 16:16 IST |
 | 5 | Page title in the browser tab | "Nitya Policy Docs" | ☐ pass ☐ fail | rename |
 
 ## 4. Known issues / follow-ups
