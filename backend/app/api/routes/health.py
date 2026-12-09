@@ -19,6 +19,7 @@ class HealthResponse(BaseModel):
     storage_backend: str
     storage_configured: list[str]  # backends the server can reach (gdrive needs GDRIVE_*)
     embeddings_configured: bool  # GEMINI_API_KEY is set, so uploads can become searchable
+    llm_providers: list[str]  # LLM providers with an API key, in the order they're tried
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -54,4 +55,7 @@ async def health(
         storage_backend=request.app.state.settings.storage_backend,
         storage_configured=sorted(request.app.state.storage.backends),
         embeddings_configured=request.app.state.embeddings is not None,
+        llm_providers=(
+            [p.name for p in request.app.state.llm.providers] if request.app.state.llm else []
+        ),
     )
