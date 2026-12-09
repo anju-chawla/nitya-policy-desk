@@ -48,7 +48,8 @@ jobs:
   smoke:
     needs: targets
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The golden set waits out the LLM free tier's per-minute token limit between questions.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -553,6 +553,22 @@ def ask_stream(
     return events, first
 
 
+def ask_paced(
+    url: str, headers: dict[str, str], question: str, tries: int = 4
+) -> tuple[list[tuple[str, dict[str, object]]], float | None, int]:
+    """Ask, waiting out free-tier rate limits (llm_rate_limited + retry_after) between tries."""
+    waited = 0
+    for attempt in range(tries):
+        events, first = ask_stream(url, headers, question)
+        last = events[-1] if events else ("", {})
+        if last[0] != "error" or last[1].get("code") != "llm_rate_limited" or attempt == tries - 1:
+            break
+        pause = min(65, int(last[1].get("retry_after") or 30) + 2)  # type: ignore[call-overload]
+        time.sleep(pause)
+        waited += pause
+    return events, first, waited
+
+
 def answer_of(events: list[tuple[str, dict[str, object]]]) -> str:
     return "".join(str(d["text"]) for e, d in events if e == "token")
 
@@ -642,9 +658,10 @@ def phase4(ctx: Ctx) -> None:
         assert doc["status"] == "ready", why(doc)
         right = cited = 0
         for item in spec["questions"]:
-            events, first = ask_stream(ask_url(), auth(), item["question"])
+            events, first, waited = ask_paced(ask_url(), auth(), item["question"])
             answer = answer_of(events)
             done = events[-1][1] if events and events[-1][0] == "done" else {}
+            error = events[-1][1] if events and events[-1][0] == "error" else {}
             cites = done.get("citations") or []
             pages = sorted({c["page"] for c in cites if c.get("page")})  # type: ignore[union-attr]
             if item.get("unanswerable"):
@@ -664,7 +681,10 @@ def phase4(ctx: Ctx) -> None:
                     "citation_ok": ok_cite,
                     "pages": pages,
                     "first_token_s": round(first, 1) if first is not None else None,
-                    "answer": answer[:300],
+                    "provider": done.get("provider"),
+                    "waited_s": waited,
+                    "answer": answer[:300]
+                    or f"ERROR {error.get('code')}: {error.get('message')} {error.get('attempts')}",
                 }
             )
         total = len(spec["questions"])
@@ -727,7 +747,8 @@ def main() -> int:
                 a = "✓" if row["answer_ok"] else "✗"
                 c = "✓" if row["citation_ok"] else "✗"
                 print(f"  {row['id']}: answer {a}, cite {c}, pages {row['pages']}, ", end="")
-                print(f"{row['first_token_s']} s: {row['answer']}")
+                extra = f", waited {row['waited_s']} s" if row.get("waited_s") else ""
+                print(f"{row['provider']}, {row['first_token_s']} s{extra}: {row['answer']}")
     return 1 if failed else 0
 
 

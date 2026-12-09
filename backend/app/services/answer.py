@@ -46,12 +46,21 @@ def build_messages(
     return messages
 
 
-# [file name, p.4], [file name, p. 4-5], [file name, §3]
-_CITATION = re.compile(r"\[([^\[\]\n]+?),\s*(?:p\.?\s*(\d+)(?:\s*[-\u2013]\s*\d+)?|§\s*(\d+))\s*\]")
+# [file name, p.4], [file name, p. 4-5], [file name, §3].
+# gpt-oss sometimes uses U+3010/U+3011 brackets instead of [ ].
+_CITATION = re.compile(
+    r"[\[\u3010]([^\[\]\u3010\u3011\n]+?),\s*"
+    r"(?:p\.?\s*(\d+)(?:\s*[-\u2010-\u2015]\s*\d+)?|§\s*(\d+))\s*[\]\u3011]"
+)
+# Models swap hyphens and spaces for look-alikes (U+2011, no-break spaces).
+_LOOKALIKES = str.maketrans(
+    {c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"}
+    | {c: " " for c in "\u00a0\u202f\u2007"}
+)
 
 
 def _norm(name: str) -> str:
-    return " ".join(name.strip().strip("*`'\"").lower().split())
+    return " ".join(name.translate(_LOOKALIKES).strip().strip("*`'\"").lower().split())
 
 
 def validate_citations(answer: str, sources: list[Source]) -> list[dict[str, Any]]:

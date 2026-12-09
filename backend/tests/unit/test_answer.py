@@ -89,3 +89,18 @@ def test_duplicate_citations_counted_once() -> None:
 def test_page_ranges_and_no_citations() -> None:
     assert [c["chunk_id"] for c in validate_citations("[leave-policy.pdf, p.7-8]", SOURCES)] == [2]
     assert validate_citations(NO_ANSWER, SOURCES) == []
+
+
+def test_gpt_oss_brackets_and_lookalike_hyphens_are_accepted() -> None:
+    # Seen live from gpt-oss-120b: U+3010/U+3011 brackets, U+2011 in the name, no-break spaces.
+    answer = (
+        "Chaired by the PSA\u3010leave\u2011policy.pdf, p.4\u3011. "
+        "Housed in MeitY [leave-policy.pdf,\u00a0p.\u00a08]."
+    )
+    cites = validate_citations(answer, SOURCES)
+    assert [c["chunk_id"] for c in cites] == [1, 2]
+    assert cites[0]["filename"] == "leave-policy.pdf"  # always the real name
+
+
+def test_mixed_brackets_need_a_real_source() -> None:
+    assert validate_citations("\u3010made\u2011up.pdf, p.4\u3011", SOURCES) == []

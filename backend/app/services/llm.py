@@ -23,13 +23,32 @@ log = logging.getLogger(__name__)
 
 class LLMError(Exception):
     def __init__(
-        self, code: str, message: str, *, retryable: bool = False, started: bool = False
+        self,
+        code: str,
+        message: str,
+        *,
+        retryable: bool = False,
+        started: bool = False,
+        status: int | None = None,
+        retry_after: float | None = None,
+        attempts: list[str] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.retryable = retryable  # worth trying the fallback
         self.started = started  # tokens were already streamed
+        self.status = status  # the provider's HTTP status, when it answered
+        self.retry_after = retry_after  # seconds, from a 429's Retry-After
+        self.attempts = attempts or []  # "groq: 429", "openrouter: timeout" (no secrets)
+
+
+def _retry_after(value: str | None) -> float | None:
+    try:
+        seconds = float(value) if value else None
+    except ValueError:
+        return None
+    return seconds if seconds is not None and seconds >= 0 else None
 
 
 @dataclass
@@ -131,6 +150,10 @@ class OpenAICompatProvider:
                         "llm_unavailable",
                         BUSY if retryable else "The AI service rejected the request.",
                         retryable=retryable,
+                        status=status,
+                        retry_after=_retry_after(response.headers.get("retry-after"))
+                        if status == 429
+                        else None,
                     )
                 result.provider, result.model = self.name, self.model
                 async for line in response.aiter_lines():
@@ -179,7 +202,8 @@ class LLMClient:
     async def stream(
         self, messages: Sequence[dict[str, str]], result: StreamResult
     ) -> AsyncIterator[str]:
-        last: LLMError | None = None
+        failures: list[LLMError] = []
+        attempts: list[str] = []
         for provider in self.providers:
             started = False
             try:
@@ -188,19 +212,37 @@ class LLMClient:
                     yield text
                 return
             except LLMError as exc:
+                attempts.append(f"{provider.name}: {exc.status or 'no response'}")
+                exc.attempts = list(attempts)
                 if started or exc.started or not exc.retryable:
                     exc.started = exc.started or started
                     raise
-                log.warning("llm falling back", extra={"from": provider.name})
-                last = exc
-        assert last is not None
-        raise last
+                log.warning("llm falling back", extra={"from": provider.name, "status": exc.status})
+                failures.append(exc)
+        raise _all_failed(failures, attempts)
 
     async def aclose(self) -> None:
         for provider in self.providers:
             close = getattr(provider, "aclose", None)
             if close is not None:
                 await close()
+
+
+def _all_failed(failures: list[LLMError], attempts: list[str]) -> LLMError:
+    """Every provider failed before streaming. All rate-limited → tell the user when to retry."""
+    if failures and all(f.status == 429 for f in failures):
+        hints = [f.retry_after for f in failures if f.retry_after]
+        wait = max(1, min(60, round(min(hints)))) if hints else 30
+        return LLMError(
+            "llm_rate_limited",
+            f"The AI service is at its free-tier limit. Try again in {wait} seconds.",
+            retryable=True,
+            retry_after=wait,
+            attempts=attempts,
+        )
+    last = failures[-1]
+    last.attempts = attempts
+    return last
 
 
 def build_llm(settings: Settings) -> LLMClient | None:
