@@ -103,4 +103,4 @@ Screenshots: local in [phase-2/](phase-2/); live in the run's `playwright-result
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
 - [x] Manual checklist done (Anju, 5/5 pass; check 6 deferred)
-- [ ] **Approved to start Phase 3** (Anju, date): ______
+- [x] **Approved to start Phase 3** (Anju, 2026-12-09 15:10 IST): "Phase 2 signed off."
