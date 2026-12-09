@@ -46,6 +46,18 @@ class Settings(BaseSettings):
     workspace_max_members: int = 100
     user_max_team_workspaces: int = 3
 
+    # Embeddings (Google Gemini API) and chunking. Without GEMINI_API_KEY uploads still work,
+    # but documents fail with embedding_unavailable instead of becoming searchable.
+    gemini_api_key: str | None = None
+    embedding_model: str = "gemini-embedding-2"  # Anju, 2026-12-09 (spec said 001)
+    embedding_dim: int = 768  # fixed by migration 0004; changing it means re-embedding everything
+    embedding_batch_size: int = 100
+    # Free tier allows about 30k tokens a minute, so a batch stays well under that.
+    embedding_batch_max_tokens: int = 20000
+    embedding_timeout_seconds: float = 30.0
+    chunk_size_tokens: int = 800
+    chunk_overlap_tokens: int = 100
+
     @field_validator("database_url")
     @classmethod
     def use_asyncpg_driver(cls, value: str) -> str:

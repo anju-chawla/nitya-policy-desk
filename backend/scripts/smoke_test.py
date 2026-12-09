@@ -3,12 +3,14 @@
 
 Usage:
     python scripts/smoke_test.py --base-url https://<api>.up.railway.app --phase 0 \
-        [--frontend-url https://<site>.vercel.app] [--json]
+        [--frontend-url https://<site>.vercel.app] [--long-pdf path/to/30-pages.pdf] [--json]
 
 Runs the checks for every phase up to --phase and exits non-zero if any fail.
 Phase 1 creates a throwaway account (smoke+<random>@example.com) and deletes it again.
 Phase 2 uploads to whichever STORAGE_BACKEND is live, then deletes what it uploaded.
-Later phases add their checks here (ingestion, ask, ...).
+Phase 3 uploads a text PDF and a scanned (text-free) PDF and waits for processing. With
+--long-pdf it also times a big file (Anju reads memory in Railway's Metrics meanwhile).
+Later phases add their checks here (ask, ...).
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ class Ctx:
     api: str  # e.g. https://x.up.railway.app/api/v1
     frontend: str | None
     min_pgvector: tuple[int, ...]
+    long_pdf: str | None = None
     results: list[Result] = field(default_factory=list)
 
 
@@ -372,7 +375,124 @@ def phase2(ctx: Ctx) -> None:
     check(ctx, 2, "Delete the test account", cleanup)
 
 
-PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2]
+# ---------------------------------------------------------------- Phase 3
+
+
+def blank_pdf() -> bytes:
+    """A valid one-page PDF with no text at all, like a scanned page."""
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << >> >>",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for i, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{i} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
+    for off in offsets:
+        out += f"{off:010d} 00000 n \n".encode()
+    out += (
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    )
+    return bytes(out)
+
+
+def wait_until_done(url: str, headers: dict[str, str], timeout: float) -> dict[str, object]:
+    """Poll a document until it leaves pending/processing."""
+    deadline = time.monotonic() + timeout
+    while True:
+        status, _, body = request("GET", url, headers)
+        doc = expect(status, body, 200)
+        if doc["status"] not in ("pending", "processing"):
+            return doc
+        if time.monotonic() > deadline:
+            raise AssertionError(f"still {doc['status']} after {timeout:.0f} s")
+        time.sleep(2)
+
+
+def why(doc: dict[str, object]) -> str:
+    return f"{doc['status']}: {doc['error_code']} {doc['error_message']}"
+
+
+def phase3(ctx: Ctx) -> None:
+    tag = secrets.token_hex(4)
+    email = f"smoke+{tag}@example.com"
+    password = f"smoke-{secrets.token_urlsafe(12)}"
+    state: dict[str, str] = {}
+
+    def auth() -> dict[str, str]:
+        return {"Authorization": f"Bearer {state['token']}"}
+
+    def docs() -> str:
+        return f"{ctx.api}/workspaces/{state['ws']}/documents"
+
+    def embeddings_ready() -> str:
+        _, _, body = request("GET", f"{ctx.api}/health")
+        assert json.loads(body).get("embeddings_configured") is True, "GEMINI_API_KEY isn't set"
+        return "GEMINI_API_KEY is set"
+
+    def setup() -> str:
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/register", json_body={"email": email, "password": password}
+        )
+        state["ws"] = str(expect(status, body, 201)["personal_workspace_id"])
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": password}
+        )
+        state["token"] = str(expect(status, body, 200)["access_token"])
+        return email
+
+    def pdf_becomes_ready() -> str:
+        pdf = tiny_pdf("Smoke test policy. Employees get 20 days of paid leave per year.")
+        status, _, body = request("POST", docs(), auth(), file=("smoke-policy.pdf", pdf))
+        doc_id = str(expect(status, body, 202)["id"])
+        start = time.monotonic()
+        doc = wait_until_done(f"{docs()}/{doc_id}", auth(), 120)
+        assert doc["status"] == "ready", why(doc)
+        assert int(str(doc["chunk_count"])) > 0, doc
+        return f"ready in {time.monotonic() - start:.1f} s, {doc['chunk_count']} chunk(s)"
+
+    def scanned_fails() -> str:
+        status, _, body = request("POST", docs(), auth(), file=("smoke-scan.pdf", blank_pdf()))
+        doc_id = str(expect(status, body, 202)["id"])
+        doc = wait_until_done(f"{docs()}/{doc_id}", auth(), 60)
+        assert (doc["status"], doc["error_code"]) == ("failed", "no_text_extracted"), doc
+        return f"failed/no_text_extracted: {doc['error_message']}"
+
+    def long_pdf() -> str:
+        if not ctx.long_pdf:
+            return "skipped (no --long-pdf given)"
+        with open(ctx.long_pdf, "rb") as f:
+            data = f.read()
+        status, _, body = request("POST", docs(), auth(), file=("smoke-long.pdf", data))
+        doc_id = str(expect(status, body, 202)["id"])
+        start = time.monotonic()
+        doc = wait_until_done(f"{docs()}/{doc_id}", auth(), 900)
+        assert doc["status"] == "ready", why(doc)
+        return (
+            f"{doc['page_count']} pages → {doc['chunk_count']} chunks, "
+            f"ready in {time.monotonic() - start:.0f} s"
+        )
+
+    def cleanup() -> str:
+        if "token" not in state:
+            return "nothing to clean up"
+        status, _, body = request("DELETE", f"{ctx.api}/users/me", auth())
+        expect(status, body, 204)
+        return "test account, files and chunks deleted"
+
+    check(ctx, 3, "Embeddings are configured", embeddings_ready)
+    check(ctx, 3, "Create test account", setup)
+    check(ctx, 3, "Text PDF is processed to ready", pdf_becomes_ready)
+    check(ctx, 3, "Scanned PDF fails with no_text_extracted", scanned_fails)
+    check(ctx, 3, "Long PDF is processed (memory check)", long_pdf)
+    check(ctx, 3, "Delete the test account", cleanup)
+
+
+PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3]
 
 
 def main() -> int:
@@ -381,6 +501,7 @@ def main() -> int:
     parser.add_argument("--frontend-url", help="deployed frontend URL")
     parser.add_argument("--phase", type=int, default=len(PHASES) - 1)
     parser.add_argument("--min-pgvector", default="0.8.0")
+    parser.add_argument("--long-pdf", help="a 30+ page PDF to time (Phase 3 memory check)")
     parser.add_argument("--json", action="store_true", help="print results as JSON")
     args = parser.parse_args()
 
@@ -390,6 +511,7 @@ def main() -> int:
         api=args.base_url.rstrip("/") + "/api/v1",
         frontend=args.frontend_url,
         min_pgvector=version_tuple(args.min_pgvector),
+        long_pdf=args.long_pdf,
     )
     for run in PHASES[: args.phase + 1]:
         run(ctx)

@@ -15,6 +15,7 @@ from app.core.errors import AppError
 from app.db.session import get_session
 from app.models import GuestSession, User, Workspace, WorkspaceMember
 from app.services.guest import get_live_guest
+from app.services.ingestion.pipeline import IngestionRunner
 from app.services.storage.factory import StorageRegistry
 from app.services.workspaces import ROLE_RANK
 
@@ -142,3 +143,11 @@ def get_storage(request: Request) -> StorageRegistry:
 
 
 StorageDep = Annotated[StorageRegistry, Depends(get_storage)]
+
+
+def get_ingestion(request: Request) -> IngestionRunner:
+    runner: IngestionRunner = request.app.state.ingestion
+    return runner
+
+
+IngestionDep = Annotated[IngestionRunner, Depends(get_ingestion)]

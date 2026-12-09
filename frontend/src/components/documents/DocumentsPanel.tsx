@@ -2,11 +2,28 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { formatSize, MAX_UPLOAD_MB, precheck } from "@/components/documents/format";
+import {
+  formatSize,
+  MAX_UPLOAD_MB,
+  precheck,
+} from "@/components/documents/format";
 import { StatusBadge } from "@/components/documents/StatusBadge";
 import { ApiError } from "@/lib/api/client";
 import * as api from "@/lib/api/endpoints";
 import type { DocumentItem, DocumentList } from "@/types/api";
+
+// While any document is queued or processing, the list is refreshed this often.
+const POLL_MS = Number(process.env.NEXT_PUBLIC_DOCUMENT_POLL_MS ?? 2000);
+
+// Failures that can succeed on a second try (quota, outages, restarts). A scanned or broken
+// file fails the same way every time, so it gets no Retry button.
+const RETRYABLE = new Set([
+  "embedding_quota",
+  "embedding_unavailable",
+  "storage_unavailable",
+  "interrupted",
+  "internal_error",
+]);
 
 type Upload = {
   key: string;
@@ -23,7 +40,9 @@ type Props = {
 };
 
 function errorMessage(err: unknown): string {
-  return err instanceof ApiError ? err.message : "Something went wrong. Please try again.";
+  return err instanceof ApiError
+    ? err.message
+    : "Something went wrong. Please try again.";
 }
 
 export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
@@ -34,6 +53,7 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
   const [dragging, setDragging] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
@@ -60,8 +80,19 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
     };
   }, [workspaceId]);
 
+  const inFlight = list?.items.some(
+    (d) => d.status === "pending" || d.status === "processing",
+  );
+  useEffect(() => {
+    if (!inFlight) return;
+    const timer = window.setInterval(() => void refresh(), POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [inFlight, refresh]);
+
   function patchUpload(key: string, patch: Partial<Upload>) {
-    setUploads((prev) => prev.map((u) => (u.key === key ? { ...u, ...patch } : u)));
+    setUploads((prev) =>
+      prev.map((u) => (u.key === key ? { ...u, ...patch } : u)),
+    );
   }
 
   async function uploadOne(file: File) {
@@ -80,7 +111,9 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
       );
       setUploads((prev) => prev.filter((u) => u.key !== key));
       if (doc.duplicate_of) {
-        setNotice(`"${doc.filename}" looks identical to a file that's already here.`);
+        setNotice(
+          `"${doc.filename}" looks identical to a file that's already here.`,
+        );
       }
       await refresh();
     } catch (err) {
@@ -111,13 +144,28 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
     }
   }
 
+  async function onRetry(doc: DocumentItem) {
+    setRetryingId(doc.id);
+    try {
+      await api.retryDocument(workspaceId, doc.id);
+      await refresh();
+    } catch (err) {
+      setNotice(errorMessage(err));
+    } finally {
+      setRetryingId(null);
+    }
+  }
+
   function uploaderLabel(doc: DocumentItem): string {
     if (doc.uploaded_by) return doc.uploaded_by.display_name ?? "A member";
     return isGuest ? "You (guest)" : "A former member";
   }
 
   return (
-    <section className="flex flex-col gap-4" aria-labelledby="documents-heading">
+    <section
+      className="flex flex-col gap-4"
+      aria-labelledby="documents-heading"
+    >
       <div className="flex items-baseline justify-between">
         <h2 id="documents-heading" className="text-lg font-semibold">
           Documents
@@ -143,11 +191,17 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
             onFiles(e.dataTransfer.files);
           }}
           className={`rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-            dragging ? "border-zinc-900 bg-zinc-100" : "border-zinc-300 bg-white"
+            dragging
+              ? "border-zinc-900 bg-zinc-100"
+              : "border-zinc-300 bg-white"
           }`}
         >
-          <p className="text-zinc-700">Drag and drop PDF, Word (.docx) or text files here</p>
-          <p className="mt-1 text-sm text-zinc-500">Up to {MAX_UPLOAD_MB} MB each</p>
+          <p className="text-zinc-700">
+            Drag and drop PDF, Word (.docx) or text files here
+          </p>
+          <p className="mt-1 text-sm text-zinc-500">
+            Up to {MAX_UPLOAD_MB} MB each
+          </p>
           <button
             type="button"
             onClick={() => input.current?.click()}
@@ -170,7 +224,8 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
         </div>
       ) : (
         <p className="rounded-lg border border-zinc-200 bg-white p-4 text-sm text-zinc-600">
-          Only owners and admins can upload or delete documents in this workspace.
+          Only owners and admins can upload or delete documents in this
+          workspace.
         </p>
       )}
 
@@ -188,7 +243,9 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
               data-testid="upload-row"
               className="flex items-center gap-3 rounded-md border border-zinc-200 bg-white px-4 py-3"
             >
-              <span className="min-w-0 flex-1 truncate font-medium">{u.name}</span>
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {u.name}
+              </span>
               {u.state === "uploading" ? (
                 <div
                   className="h-2 w-32 overflow-hidden rounded-full bg-zinc-200"
@@ -212,7 +269,9 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
               {u.state !== "uploading" && (
                 <button
                   type="button"
-                  onClick={() => setUploads((prev) => prev.filter((x) => x.key !== u.key))}
+                  onClick={() =>
+                    setUploads((prev) => prev.filter((x) => x.key !== u.key))
+                  }
                   className="text-sm text-zinc-500 underline"
                 >
                   Dismiss
@@ -257,10 +316,28 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
                   {new Date(doc.created_at).toLocaleString()}
                 </p>
                 {doc.status === "failed" && doc.error_message && (
-                  <p className="text-xs text-red-700">{doc.error_message}</p>
+                  <p
+                    data-testid="document-error"
+                    className="text-xs text-red-700"
+                  >
+                    {doc.error_message}
+                  </p>
                 )}
               </div>
               <StatusBadge state={doc.status} />
+              {canUpload &&
+                doc.status === "failed" &&
+                RETRYABLE.has(doc.error_code ?? "") && (
+                  <button
+                    type="button"
+                    aria-label={`Retry ${doc.filename}`}
+                    disabled={retryingId === doc.id}
+                    onClick={() => void onRetry(doc)}
+                    className="rounded-md border border-zinc-300 px-2 py-1 text-sm font-medium disabled:opacity-60"
+                  >
+                    {retryingId === doc.id ? "Retrying…" : "Retry"}
+                  </button>
+                )}
               {canUpload &&
                 (confirmId === doc.id ? (
                   <span className="flex items-center gap-2 text-sm">

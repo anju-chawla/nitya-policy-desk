@@ -54,5 +54,9 @@ export const uploadDocument = (
   file: File,
   onProgress?: (fraction: number) => void,
 ) => apiUpload<DocumentItem>(`/workspaces/${workspaceId}/documents`, file, onProgress);
+export const retryDocument = (workspaceId: string, documentId: string) =>
+  apiFetch<DocumentItem>(`/workspaces/${workspaceId}/documents/${documentId}/retry`, {
+    method: "POST",
+  });
 export const deleteDocument = (workspaceId: string, documentId: string) =>
   apiFetch<null>(`/workspaces/${workspaceId}/documents/${documentId}`, { method: "DELETE" });

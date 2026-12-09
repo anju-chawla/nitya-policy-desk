@@ -108,7 +108,7 @@ nitya-policy-desk/                  # repo root (product name: Nitya Policy Docs
     │   │   │   ├── parsers.py      # pypdf, python-docx, txt → [(page, text)]
     │   │   │   ├── chunker.py      # ~800 tokens, 100 overlap, page-aware
     │   │   │   └── pipeline.py     # parse → chunk → embed → store, status transitions
-    │   │   ├── embeddings.py       # EmbeddingClient (gemini-embedding-001, 768-d, batched)
+    │   │   ├── embeddings.py       # EmbeddingClient (gemini-embedding-2, 768-d, batched)
     │   │   ├── llm.py              # LLMClient (OpenAI-compatible, primary + fallback)
     │   │   ├── retrieval.py        # workspace-scoped top-k search (partition-pruned by is_guest)
     │   │   ├── answer.py           # prompt assembly, citation parsing/validation

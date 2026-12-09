@@ -172,7 +172,7 @@ CREATE TABLE chunks_guest      PARTITION OF chunks FOR VALUES IN (true);
 | page_start, page_end | int NULL | pages covered (PDF only) |
 | section | int NULL | section number for DOCX/TXT, cited as `[filename, §N]` (D2) |
 | token_count | int NOT NULL | |
-| embedding | vector(768) NOT NULL | gemini-embedding-001 at output_dimensionality=768 |
+| embedding | vector(768) NOT NULL | gemini-embedding-2 at outputDimensionality=768 (was 001 in the spec) |
 | created_at | timestamptz NOT NULL | |
 
 PK `(id, is_guest)` (Postgres requires the partition key in the primary key).

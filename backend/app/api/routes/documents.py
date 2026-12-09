@@ -1,9 +1,10 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, UploadFile, status
 
 from app.api.deps import (
+    IngestionDep,
     SessionDep,
     SettingsDep,
     StorageDep,
@@ -18,6 +19,7 @@ from app.services.documents import (
     files_limit,
     get_document,
     list_documents,
+    reset_for_retry,
     to_out,
     upload_document,
 )
@@ -35,12 +37,15 @@ async def upload(
     session: SessionDep,
     settings: SettingsDep,
     storage: StorageDep,
+    ingestion: IngestionDep,
+    background: BackgroundTasks,
 ) -> DocumentOut:
     # Read at most limit+1 bytes: enough to tell "too large" without buffering a huge body.
     data = await file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
         raise AppError("file_too_large", f"Files can be at most {settings.max_upload_mb} MB.", 413)
     doc, duplicate_of = await upload_document(session, settings, storage, ctx, file.filename, data)
+    background.add_task(ingestion.run, doc.id)  # parse, chunk, embed after the response
     return (await to_out(session, [doc], duplicate_of))[0]
 
 
@@ -56,6 +61,21 @@ async def list_all(ctx: WorkspaceCtx, session: SessionDep, settings: SettingsDep
 @router.get("/{document_id}", response_model=DocumentOut)
 async def detail(ctx: WorkspaceCtx, document_id: uuid.UUID, session: SessionDep) -> DocumentOut:
     return (await to_out(session, [await get_document(session, ctx, document_id)]))[0]
+
+
+@router.post(
+    "/{document_id}/retry", response_model=DocumentOut, status_code=status.HTTP_202_ACCEPTED
+)
+async def retry(
+    ctx: Uploader,
+    document_id: uuid.UUID,
+    session: SessionDep,
+    ingestion: IngestionDep,
+    background: BackgroundTasks,
+) -> DocumentOut:
+    doc = await reset_for_retry(session, ctx, document_id)
+    background.add_task(ingestion.run, doc.id)
+    return (await to_out(session, [doc]))[0]
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

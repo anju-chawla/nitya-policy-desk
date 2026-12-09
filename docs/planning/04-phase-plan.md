@@ -166,7 +166,7 @@ both files still download and delete correctly.
 
 **Build:** migration `0004` (`chunks` partitioned into `chunks_registered` with HNSW and
 `chunks_guest` without); parsers (pypdf, python-docx with tables, TXT); chunker (~800 tokens, 100
-overlap, pages for PDF and `section` for DOCX/TXT); `EmbeddingClient` (gemini-embedding-001,
+overlap, pages for PDF and `section` for DOCX/TXT); `EmbeddingClient` (gemini-embedding-2,
 768-d, batches of 100, retry on 429); background pipeline with statuses and error codes; restart
 recovery; status polling and retry button in the UI.
 

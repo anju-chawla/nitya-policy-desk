@@ -36,7 +36,7 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
   `STORAGE_BACKEND` picks the backend for new uploads only.
 - LLM: OpenAI-compatible `LLMClient`; primary Groq `openai/gpt-oss-120b`, fallback OpenRouter
   `openai/gpt-oss-120b:free` on 429/5xx/timeout before the first token.
-- Embeddings: Gemini `gemini-embedding-001`, 768 dimensions, batched; `vector(768)` + HNSW (cosine).
+- Embeddings: Gemini `gemini-embedding-2` (Anju, 2026-12-09; spec said 001), 768 dimensions, batched, task prefixes instead of taskType; `vector(768)` + HNSW (cosine).
 - Background work: FastAPI background tasks (ingestion), APScheduler (guest cleanup every 10 min).
 - Rate limiting: slowapi (in-memory, single replica).
 

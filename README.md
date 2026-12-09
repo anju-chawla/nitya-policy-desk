@@ -60,7 +60,7 @@ flowchart LR
 | Database | Postgres 16 + pgvector (HNSW, cosine, 768 dimensions) |
 | Auth | fastapi-users (JWT bearer); workspaces with roles; guest sessions via header |
 | LLM | Groq `openai/gpt-oss-120b`, fallback OpenRouter `openai/gpt-oss-120b:free` |
-| Embeddings | Google `gemini-embedding-001` (768-d) |
+| Embeddings | Google `gemini-embedding-2` (768-d) |
 | Storage | Google Drive (OAuth, `drive.file`) or Railway volume |
 | Ops | slowapi rate limiting, APScheduler, pytest, GitHub Actions |
 

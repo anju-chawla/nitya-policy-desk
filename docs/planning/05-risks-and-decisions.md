@@ -107,6 +107,16 @@ is faster. The code still sees one `chunks` table, so there's a single code path
 Alternatives considered: a separate `guest` schema (two code paths, harder to claim) or a separate
 database (two connections, double the cost).
 
+### D13. Embedding model (decided by Anju, 2026-12-09)
+
+The spec names `gemini-embedding-001`. Google's newer `gemini-embedding-2` is stable, on the free
+tier, and replaces it (001 shuts down no earlier than 2028-05-14). Anju chose the new model.
+Same 768 numbers per vector, so the schema doesn't change. Differences handled in code:
+gemini-embedding-2 rejects `taskType`, so text gets Google's prefixes instead
+(`title: <filename> | text: ...` for documents, `task: search result | query: ...` for questions).
+Setting `EMBEDDING_MODEL=gemini-embedding-001` still works. Switching models later means
+re-embedding every chunk, because vectors from different models can't be compared.
+
 ## Risks
 
 | # | Risk | Impact | Mitigation |
