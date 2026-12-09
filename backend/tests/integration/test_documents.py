@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app.models import Document
 from tests.helpers import add_member, error_code, new_guest, new_user, upload
-from tests.samples import EXE, TXT, docx_bytes, pdf_bytes
+from tests.samples import EXE, TXT, docx_bytes, pdf_bytes, text_pdf_bytes
 
 
 def stores(app: FastAPI) -> tuple[dict[str, bytes], dict[str, bytes]]:
@@ -197,3 +197,16 @@ async def test_document_ids_do_not_leak_across_workspaces(client: AsyncClient) -
         f"/api/v1/workspaces/{b['personal_workspace_id']}/documents/{doc['id']}", headers=bh
     )
     assert resp.status_code == 404
+
+
+async def test_file_endpoint_returns_the_original_bytes(client: AsyncClient) -> None:
+    user, h = await new_user(client)
+    ws = user["personal_workspace_id"]
+    pdf = text_pdf_bytes(["Leave policy. Employees get 20 days."])
+    doc_id = (await upload(client, ws, h, "Leave policy.pdf", pdf)).json()["id"]
+    resp = await client.get(f"/api/v1/workspaces/{ws}/documents/{doc_id}/file", headers=h)
+    assert resp.status_code == 200
+    assert resp.content == pdf
+    assert resp.headers["content-type"] == "application/pdf"
+    assert resp.headers["content-disposition"].startswith("inline;")
+    assert "Leave%20policy.pdf" in resp.headers["content-disposition"]

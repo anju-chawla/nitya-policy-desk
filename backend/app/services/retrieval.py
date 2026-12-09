@@ -27,6 +27,7 @@ class Source:
     section: int | None
     distance: float
     page_breaks: list[list[int]] | None = None  # [offset, page] where a new page starts
+    section_title: str | None = None  # DOCX heading, when the section has one
 
     @property
     def page(self) -> int | None:
@@ -96,6 +97,7 @@ async def search(
             section=chunk.section,
             distance=float(dist),
             page_breaks=chunk.page_breaks,
+            section_title=chunk.section_title,
         )
         for chunk, filename, dist in rows
     ]

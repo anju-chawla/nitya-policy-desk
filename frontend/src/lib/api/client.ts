@@ -60,6 +60,23 @@ export async function apiFetch<T>(
   throw new ApiError(response.status, "http_error", `Request failed (${response.status})`);
 }
 
+/** A file from the API (e.g. a stored PDF), with the same identity headers as apiFetch. */
+export async function apiFetchBlob(path: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: { ...identityHeaders() },
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "network_error", "Can't reach the API. Is the backend running?");
+  }
+  if (!response.ok) {
+    throw toApiError(response.status, await response.json().catch(() => null));
+  }
+  return response.blob();
+}
+
 export function toApiError(status: number, body: unknown): ApiError {
   if (isApiErrorBody(body)) {
     return new ApiError(status, body.error.code, body.error.message, body.error.retry_after);

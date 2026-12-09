@@ -43,6 +43,7 @@ class Chunk(Base):
     page_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
     page_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
     section: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    section_title: Mapped[str | None] = mapped_column(Text, nullable=True)  # migration 0008
     # [[offset, page], ...] where a new page starts inside the content (migration 0007).
     page_breaks: Mapped[list[list[int]] | None] = mapped_column(JSONB, nullable=True)
     token_count: Mapped[int] = mapped_column(Integer, nullable=False)

@@ -128,6 +128,7 @@ Wait for my approval before starting Phase 1.
 | 2026-12-08 | LLMs: Groq and OpenRouter `gpt-oss-120b` replace the retired Llama models | 05, `.env.example` |
 | 2026-12-08 | Every phase lists inputs needed, automated tests, a manual checklist; full regression + live smoke after each phase; signed test log per phase | 04 phase plan, `docs/test-logs/`, CLAUDE.md |
 | 2026-12-08 | Pilot auth upgrade (cookie sessions + SSO) parked in scaling notes | 02 scaling notes, D5 |
+| 2026-12-09 | Answer-style rules added after the spec's prompt (plain English, numbered steps, bold limits, keep conditions, no invented portals), Markdown rendered safely in the chat (D15) | 00 prompt below, `app/services/answer.py`, `AnswerText.tsx` |
 
 ## Traceability
 
@@ -185,4 +186,15 @@ Answer ONLY from the provided context. Cite each claim as [filename, p.X].
 [For sources labelled with a section instead of a page, cite them as [filename, §N].]
 If the context doesn't contain the answer, reply 'I couldn't find this in your documents.'
 Never use outside knowledge.
+```
+
+Followed by Anju's answer-style rules (D15, 2026-12-09), which shape wording and layout only:
+
+```text
+Write in plain English for an employee. Start with one short sentence that answers the question.
+When the employee asks what to do, follow it with numbered steps (1., 2., 3.). Bold key
+deadlines, limits and approvers with **double asterisks**. Keep every condition in the context
+that affects the answer: who or where it applies to, deadlines, limits, required approvals and
+exceptions. Don't name a portal, form, email address or place to submit a request unless the
+context names it. Put each citation at the end of the sentence or step it supports.
 ```

@@ -1,7 +1,8 @@
 import uuid
 from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, BackgroundTasks, Depends, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Response, UploadFile, status
 
 from app.api.deps import (
     IngestionDep,
@@ -19,6 +20,7 @@ from app.services.documents import (
     files_limit,
     get_document,
     list_documents,
+    read_document_file,
     reset_for_retry,
     to_out,
     upload_document,
@@ -61,6 +63,23 @@ async def list_all(ctx: WorkspaceCtx, session: SessionDep, settings: SettingsDep
 @router.get("/{document_id}", response_model=DocumentOut)
 async def detail(ctx: WorkspaceCtx, document_id: uuid.UUID, session: SessionDep) -> DocumentOut:
     return (await to_out(session, [await get_document(session, ctx, document_id)]))[0]
+
+
+@router.get("/{document_id}/file")
+async def file(
+    ctx: WorkspaceCtx, document_id: uuid.UUID, session: SessionDep, storage: StorageDep
+) -> Response:
+    """The original file, for viewing a cited page (any member of the workspace)."""
+    doc, data = await read_document_file(session, storage, ctx, document_id)
+    return Response(
+        content=data,
+        media_type=doc.mime_type,
+        headers={
+            "Content-Disposition": f"inline; filename*=UTF-8''{quote(doc.filename)}",
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.post(

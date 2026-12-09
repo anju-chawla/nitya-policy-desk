@@ -1,0 +1,102 @@
+# Phase 4 test log: Ask with streamed, cited answers
+
+| | |
+|---|---|
+| Date (IST) | 2026-12-09 20:20 |
+| Branch / commit | `main` @ `a75fb1d` (PRs #5, #6, #7, #8) |
+| Backend URL | https://nitya-policy-desk-production.up.railway.app |
+| Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
+| Storage backend during test | gdrive |
+| Overall result | ✅ PASS (automated + live); manual checks pending |
+
+## 1. Inputs received from Anju
+
+| Needed | Received? | Notes |
+|---|---|---|
+| Groq API key (`LLM_PRIMARY_API_KEY`) in Railway | ✅ | set by Anju (value never shared) |
+| OpenRouter API key (`LLM_FALLBACK_API_KEY`) in Railway | ✅ | set by Anju (value never shared); $1/month budget guardrail |
+| Fallback model | ✅ | `LLM_FALLBACK_MODEL=google/gemma-4-31b-it:free` set by Anju (decision D14) |
+| Golden set questions | ✅ | 10 answerable + 2 unanswerable from her white paper, verified by Anju ([golden-set.md](golden-set.md)); the PDF is committed as `golden/white-paper.pdf` with her OK |
+
+## 2. Automated tests (run by Claude)
+
+| Suite | Command | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| Backend unit + integration (all phases) | `uv run pytest` | 303 | 0 | 0 | 86 s |
+| Lint / format / types | `ruff check`, `ruff format --check`, `mypy app` | ✅ | 0 | – | – |
+| Frontend lint / typecheck / build | `npm run lint && npm run typecheck && npm run build` | ✅ | 0 | – | – |
+| CI on GitHub | [backend-ci on main](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48326129402) | ✅ | 0 | – | – |
+| Live smoke (phases 0–4) | `smoke_test.py --phase 4 --golden …` ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48326809464)) | 31 | 0 | 0 | 5.8 min |
+| Browser e2e (live) | `npx playwright test` (same run) | 8 | 0 | 0 | 1.5 min |
+| Golden set (live) | `smoke_test.py --golden` | 12/12 answers, 12/12 citations | 0 | 0 | 5.2 min |
+
+New tests added this phase:
+- `tests/unit/test_llm.py`: streaming and usage; fallback on 429/5xx/timeout; no fallback on 400; no switch after the first token; `llm_rate_limited` with `retry_after` when Groq is rate limited (even if the fallback is broken); provider reasons in `attempts` and in the log, never the key.
+- `tests/unit/test_answer.py`: fixed system prompt; context wrapped as data; history capped; invented citations dropped; `【…】` brackets and look-alike hyphens accepted; multi-page chunks labelled page by page with the right snippet.
+- `tests/unit/test_chunker.py`: `page_breaks` mark where each page starts.
+- `tests/integration/test_chat.py`: SSE order and pings, fixed no-answer reply, fallback, both providers down, rate-limited, partial save mid-stream, guest 21st question → `guest_question_limit`, privacy between members, partition pruning.
+- `tests/integration/test_access_matrix_chat.py`: every conversation/ask route for owner, admin, member, non-member, guest and other guest.
+- `e2e/phase4-ask.spec.ts`: ask, watch the answer stream, open a citation chip.
+
+Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
+
+### Golden set (live, real models)
+
+| # | Question (short) | Answer | Citation | Page | Provider |
+|---|---|---|---|---|---|
+| 1 | Who chairs the AIGG? | ✅ | ✅ | p.29 | groq |
+| 2 | Where is TPEC housed? | ✅ | ✅ | p.30 | groq |
+| 3 | Key functions of the AI Safety Institute | ✅ | ✅ | p.30 | groq |
+| 4 | Responsible AI proposals / IIT Jodhpur project | ✅ | ✅ | p.24 | groq |
+| 5 | How techno-legal governance strengthens the framework | ✅ | ✅ | p.13 | groq |
+| 6 | Nishpaksh and ParakhAI | ✅ | ✅ | p.25 | groq |
+| 7 | DPI parts for embedding AI governance | ✅ | ✅ | p.27 | groq |
+| 8 | IT Act sections covering limited deepfakes | ✅ | ✅ | p.11 | groq |
+| 9 | AI users vs AI subjects | ✅ | ✅ | p.34 | groq |
+| 10 | What RAG stands for | ✅ | ✅ | p.22 | groq |
+| U1 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
+| U2 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
+
+### Failures found and fixed
+
+| Test | What failed | Cause | Fix (commit) |
+|---|---|---|---|
+| Golden set (run 1) | 3/12 answers, 2/12 citations | gpt-oss writes `【file, p.27】` and U+2011 hyphens, so real citations were dropped; Groq free tier (~8K tokens/min) returned 429 | Accept those forms; `llm_rate_limited` + `retry_after`; golden run waits out the limit (PR #6) |
+| Golden set (run 2) | 4/12 answers, pages off by 1–2 | Chunks span 2–3 pages but were labelled with their first page only | `chunks.page_breaks` (migration 0007), page-by-page labels in the prompt (PR #7) |
+| Golden set (run 2) | Fallback always 404 | OpenRouter retired `openai/gpt-oss-120b:free` in Nov 2026 | Fallback switched to `google/gemma-4-31b-it:free` (PR #8, decision D14) |
+| Railway logs | "llm request rejected" had no detail | Log format prints only the message, details were in `extra` | Details now in the message (PR #7) |
+| Golden set (run 3) | 9/12 answers | Matcher missed "Digi Locker"/"High-Risk" written with look-alike space/hyphen characters | Matcher normalises look-alikes and markdown (PR #8) |
+
+### Measurements
+
+| Metric | Value | Limit |
+|---|---|---|
+| Time to first token (live, Groq) | 0.8–3.5 s | – |
+| `/health` response time | 638 ms (cold) | – |
+| Back-to-back questions | ~20–25 s wait per question on Groq's free tier | – |
+| 40-page PDF ingestion (regression) | ready in 5 s, 52 chunks | – |
+
+## 3. Manual checklist (Anju)
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 1 | Upload the white paper, ask one golden question | The answer streams word by word with `[file, p.X]` | ✅ pass | Anju, 2026-12-09 20:25 IST |
+| 2 | Click a citation chip | The snippet shown really contains the answer | ❌ fail | Anju, 2026-12-09 20:25 IST: citation wrong on a golden question (investigating) |
+| 3 | Ask "What's the capital of France?" | **"I couldn't find this in your documents."** | ✅ pass | Anju, 2026-12-09 20:25 IST |
+| 4 | Refresh the page | The conversation is in the sidebar with the full history | ✅ pass | Anju, 2026-12-09 20:23 IST |
+| 5 | Log in as a second account in the same team workspace | You **can't** see the first account's chat | ⏭ deferred to Phase 5 | Invites (the only way to add a second member) arrive in Phase 5. Covered meanwhile by the automated privacy test (`test_chat.py`: member B can't list or open member A's chats). |
+
+## 4. Known issues / follow-ups
+
+- Groq's free tier allows about one full question per ~20 s. A user who asks quickly gets "The AI service is at its free-tier limit. Try again in N seconds." unless the fallback answers.
+- The Gemma fallback hasn't been exercised live yet (Groq answered every golden question in the final run). If it fails, `attempts` in the error now names the reason.
+- Manual check 2 (2026-12-09 20:28 IST): after re-uploading, the citation is correct (p.29), but the snippet showed the first 600 characters of the page and cut off before the answer. Fix: the snippet is now centred on the sentence that matches the answer (local commit, ships with the next PR).
+- Answers showed markdown `**bold**` as literal asterisks. Fix: bold is rendered as React `<strong>` (no raw HTML), in the same local commit set.
+- Documents uploaded before PR #7 have no page breaks, so their citations still use a chunk's first page. Re-upload them to get exact pages.
+
+## 5. Sign-off
+
+- [x] Automated tests pass (Claude)
+- [x] Live smoke + browser tests + golden set pass on the deployed URLs (Claude)
+- [ ] Manual checklist done (Anju)
+- [ ] **Approved to start Phase 5** (Anju, date): ______

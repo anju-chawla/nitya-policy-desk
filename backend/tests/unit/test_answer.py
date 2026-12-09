@@ -2,6 +2,8 @@ import uuid
 
 from app.services.answer import (
     NO_ANSWER,
+    SPEC_PROMPT,
+    STYLE_RULES,
     SYSTEM_PROMPT,
     build_messages,
     validate_citations,
@@ -37,13 +39,18 @@ SOURCES = [
 
 
 def test_system_prompt_is_the_spec_plus_the_section_sentence() -> None:
-    assert SYSTEM_PROMPT == (
+    assert SPEC_PROMPT == (
         "Answer ONLY from the provided context. Cite each claim as [filename, p.X]. "
         "For sources labelled with a section instead of a page, cite them as [filename, §N]. "
         "If the context doesn't contain the answer, reply "
         "'I couldn't find this in your documents.' Never use outside knowledge."
     )
     assert NO_ANSWER == "I couldn't find this in your documents."
+    # The spec's grounding rules come first; Anju's style rules (D15) follow.
+    assert SYSTEM_PROMPT.startswith(SPEC_PROMPT + "\n\n")
+    for rule in ("numbered steps", "Bold key deadlines", "required approvals", "portal"):
+        assert rule in STYLE_RULES
+    assert SYSTEM_PROMPT.endswith(STYLE_RULES)
 
 
 def test_messages_label_sources_and_wrap_context() -> None:
@@ -126,3 +133,32 @@ def test_multi_page_chunk_is_labelled_page_by_page() -> None:
     assert "Source [wp.pdf, p.29]:\nTPEC is housed in MeitY." in user
     (cite,) = validate_citations("Chaired by the PSA [wp.pdf, p.28].", [s])
     assert cite["page"] == 28 and cite["snippet"] == "AIGG is chaired by the PSA."
+
+
+def test_snippet_is_centred_on_the_sentence_the_answer_cites() -> None:
+    # Seen live: the answer was past the first 600 characters of the cited page.
+    filler = "Background text about something unrelated to the question at hand. " * 15
+    content = filler + "The AIGG is chaired by the Principal Scientific Advisor. " + filler
+    s = src(5, "wp.pdf", page=29)
+    s = Source(**{**s.__dict__, "content": content})
+    (cite,) = validate_citations(
+        "It is chaired by the Principal Scientific Advisor [wp.pdf, p.29].", [s]
+    )
+    assert "chaired by the Principal Scientific Advisor" in cite["snippet"]
+    assert cite["snippet"].startswith("…") and len(cite["snippet"]) <= 601
+
+
+def test_snippet_without_a_match_is_the_start_of_the_page() -> None:
+    content = "Opening words. " + "More text here. " * 60
+    s = Source(**{**src(6, "wp.pdf", page=3).__dict__, "content": content})
+    (cite,) = validate_citations("Nothing in common [wp.pdf, p.3].", [s])
+    assert cite["snippet"].startswith("Opening words.")
+
+
+def test_citation_carries_a_readable_title_and_section_heading() -> None:
+    s = Source(
+        **{**src(7, "Remote_Work policy.docx", section=2).__dict__, "section_title": "Remote"}
+    )
+    (cite,) = validate_citations("Allowed [Remote_Work policy.docx, §2].", [s])
+    assert cite["title"] == "Remote Work policy"
+    assert cite["section_title"] == "Remote"

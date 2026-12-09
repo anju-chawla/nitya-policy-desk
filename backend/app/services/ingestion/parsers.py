@@ -25,6 +25,7 @@ class Block:
     text: str
     page: int | None = None  # 1-based page number (PDF)
     section: int | None = None  # 1-based section number (DOCX); TXT gets it from the chunker
+    section_title: str | None = None  # the DOCX heading that starts the section, if any
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,7 @@ def parse_docx(data: bytes) -> Parsed:
     blocks: list[Block] = []
     section = 0
     paragraphs_in_section = 0
+    title: str | None = None
     for text, heading in items:
         text = clean(text)
         if not text:
@@ -130,8 +132,9 @@ def parse_docx(data: bytes) -> Parsed:
         if starts_section:
             section += 1
             paragraphs_in_section = 0
+            title = text[:200] if heading else None
         paragraphs_in_section += 1
-        blocks.append(Block(text=text, section=section))
+        blocks.append(Block(text=text, section=section, section_title=title))
     return Parsed(blocks=blocks, page_count=None)
 
 

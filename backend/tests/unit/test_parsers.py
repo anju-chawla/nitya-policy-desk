@@ -48,6 +48,7 @@ def test_docx_headings_start_sections() -> None:
         (2, "Travel"),
         (2, "Book economy class for flights under six hours."),
     ]
+    assert [b.section_title for b in blocks] == ["Leave", "Leave", "Leave", "Travel", "Travel"]
 
 
 def test_docx_without_headings_groups_paragraphs() -> None:

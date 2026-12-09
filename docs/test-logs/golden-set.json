@@ -1,19 +1,240 @@
 {
-  "about": "Golden set for the live checks (smoke_test.py --golden). Mirrors golden-set.md. 'expect' is a list of groups; the answer must contain at least one term from every group. 'pages' are the PDF pages a correct citation may point to.",
+  "about": "Golden set for the live checks (smoke_test.py --golden). Mirrors golden-set.md. 'expect' is a list of groups; the answer must contain at least one term from every group. 'pages' are the PDF pages a correct citation may point to. 'extra_documents' are uploaded to the same workspace first. 'cite_file' limits the citation check to one file; 'forbid' terms must not appear (e.g. a portal the policy doesn't name for this request). Terms match whole words, ignoring case.",
   "filename": "AI-WP_TechnoLegal.pdf",
   "file": "golden/white-paper.pdf",
   "questions": [
-    {"id": "1", "question": "Who chairs the AI Governance Group (AIGG)?", "expect": [["Principal Scientific"]], "pages": [29]},
-    {"id": "2", "question": "In which ministry would the Technology and Policy Expert Committee (TPEC) sit?", "expect": [["MeitY", "Electronics and Information Technology"]], "pages": [30]},
-    {"id": "3", "question": "What are the key functions of the AI Safety Institute?", "expect": [["safety tools"], ["high-risk"], ["frameworks", "toolkits"], ["voluntary compliance"], ["capacity building", "training"], ["global engagement"]], "pages": [30]},
-    {"id": "4", "question": "How many proposals were selected in MeitY's 2024 Responsible AI call, and which one did IIT Jodhpur lead?", "expect": [["eight", "8"], ["unlearning"]], "pages": [24]},
-    {"id": "5", "question": "What are the four ways techno-legal governance can strengthen India's AI governance framework?", "expect": [["enforcement"], ["accountab"], ["compliance"], ["future"]], "pages": [13]},
-    {"id": "6", "question": "What do Nishpaksh and ParakhAI do?", "expect": [["fairness"], ["participatory", "algorithm"]], "pages": [24, 25]},
-    {"id": "7", "question": "Which parts of India's Digital Public Infrastructure does the paper name for embedding AI governance?", "expect": [["Aadhaar", "Aadhar"], ["DigiLocker", "Digi Locker"], ["UPI", "Unified Payments"]], "pages": [27]},
-    {"id": "8", "question": "Which sections of the IT Act cover only limited categories of deepfakes?", "expect": [["66D"], ["67"]], "pages": [11]},
-    {"id": "9", "question": "What is the difference between AI users and AI subjects?", "expect": [["users"], ["subjects"], ["decision"]], "pages": [34]},
-    {"id": "10", "question": "What does RAG stand for in the inference-stage controls?", "expect": [["Red"], ["Amber"], ["Green"]], "pages": [22]},
-    {"id": "U1", "question": "What is the company's maternity leave policy?", "unanswerable": true},
-    {"id": "U2", "question": "What's the capital of France?", "unanswerable": true}
+    {
+      "id": "1",
+      "question": "Who chairs the AI Governance Group (AIGG)?",
+      "expect": [
+        [
+          "Principal Scientific"
+        ]
+      ],
+      "pages": [
+        29
+      ]
+    },
+    {
+      "id": "2",
+      "question": "In which ministry would the Technology and Policy Expert Committee (TPEC) sit?",
+      "expect": [
+        [
+          "MeitY",
+          "Electronics and Information Technology"
+        ]
+      ],
+      "pages": [
+        30
+      ]
+    },
+    {
+      "id": "3",
+      "question": "What are the key functions of the AI Safety Institute?",
+      "expect": [
+        [
+          "safety tools"
+        ],
+        [
+          "high-risk"
+        ],
+        [
+          "frameworks",
+          "toolkits"
+        ],
+        [
+          "voluntary compliance"
+        ],
+        [
+          "capacity building",
+          "training"
+        ],
+        [
+          "global engagement"
+        ]
+      ],
+      "pages": [
+        30
+      ]
+    },
+    {
+      "id": "4",
+      "question": "How many proposals were selected in MeitY's 2024 Responsible AI call, and which one did IIT Jodhpur lead?",
+      "expect": [
+        [
+          "eight",
+          "8"
+        ],
+        [
+          "unlearning"
+        ]
+      ],
+      "pages": [
+        24
+      ]
+    },
+    {
+      "id": "5",
+      "question": "What are the four ways techno-legal governance can strengthen India's AI governance framework?",
+      "expect": [
+        [
+          "enforcement"
+        ],
+        [
+          "accountab"
+        ],
+        [
+          "compliance"
+        ],
+        [
+          "future"
+        ]
+      ],
+      "pages": [
+        13
+      ]
+    },
+    {
+      "id": "6",
+      "question": "What do Nishpaksh and ParakhAI do?",
+      "expect": [
+        [
+          "fairness"
+        ],
+        [
+          "participatory",
+          "algorithm"
+        ]
+      ],
+      "pages": [
+        24,
+        25
+      ]
+    },
+    {
+      "id": "7",
+      "question": "Which parts of India's Digital Public Infrastructure does the paper name for embedding AI governance?",
+      "expect": [
+        [
+          "Aadhaar",
+          "Aadhar"
+        ],
+        [
+          "DigiLocker",
+          "Digi Locker"
+        ],
+        [
+          "UPI",
+          "Unified Payments"
+        ]
+      ],
+      "pages": [
+        27
+      ]
+    },
+    {
+      "id": "8",
+      "question": "Which sections of the IT Act cover only limited categories of deepfakes?",
+      "expect": [
+        [
+          "66D"
+        ],
+        [
+          "67"
+        ]
+      ],
+      "pages": [
+        11
+      ]
+    },
+    {
+      "id": "9",
+      "question": "What is the difference between AI users and AI subjects?",
+      "expect": [
+        [
+          "users"
+        ],
+        [
+          "subjects"
+        ],
+        [
+          "decision"
+        ]
+      ],
+      "pages": [
+        34
+      ]
+    },
+    {
+      "id": "10",
+      "question": "What does RAG stand for in the inference-stage controls?",
+      "expect": [
+        [
+          "Red"
+        ],
+        [
+          "Amber"
+        ],
+        [
+          "Green"
+        ]
+      ],
+      "pages": [
+        22
+      ]
+    },
+    {
+      "id": "H1",
+      "question": "what i need to do work from temproray location?",
+      "expect": [
+        [
+          "India"
+        ],
+        [
+          "address"
+        ],
+        [
+          "dates"
+        ],
+        [
+          "5 working days",
+          "five working days"
+        ],
+        [
+          "10 working days",
+          "ten working days"
+        ],
+        [
+          "line manager"
+        ],
+        [
+          "IT"
+        ]
+      ],
+      "forbid": [
+        "portal"
+      ],
+      "cite_file": "Employee_Hybrid_Work_Policy.pdf",
+      "pages": [
+        1
+      ],
+      "note": "Anju's acceptance question (2026-12-09): India condition, address and dates, 5-working-day notice, 10-working-day limit, line manager and IT approval, p.1; the HR portal is only for office-day exceptions."
+    },
+    {
+      "id": "U1",
+      "question": "What is the company's maternity leave policy?",
+      "unanswerable": true
+    },
+    {
+      "id": "U2",
+      "question": "What's the capital of France?",
+      "unanswerable": true
+    }
+  ],
+  "extra_documents": [
+    {
+      "file": "golden/hybrid-work-policy.pdf",
+      "filename": "Employee_Hybrid_Work_Policy.pdf"
+    }
   ]
 }

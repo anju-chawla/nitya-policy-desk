@@ -29,6 +29,7 @@ class ChunkDraft:
     section: int | None
     # [offset, page] for each page that starts after the first one (multi-page PDF chunks).
     page_breaks: list[list[int]] | None = None
+    section_title: str | None = None  # DOCX heading of the chunk's section
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ class _Piece:
     tokens: int
     page: int | None
     section: int | None
+    section_title: str | None = None
 
 
 def _split_long(text: str, max_tokens: int) -> Iterator[str]:
@@ -63,7 +65,9 @@ def _pieces(blocks: list[Block], max_tokens: int) -> Iterator[_Piece]:
                 else [sentence]
             )
             for part in parts:
-                yield _Piece(part, estimate_tokens(part), block.page, block.section)
+                yield _Piece(
+                    part, estimate_tokens(part), block.page, block.section, block.section_title
+                )
 
 
 def chunk_blocks(
@@ -98,6 +102,7 @@ def chunk_blocks(
                 page_end=max(pages) if pages else None,
                 section=index + 1 if txt else current[0].section,
                 page_breaks=breaks or None,
+                section_title=None if txt else current[0].section_title,
             )
         )
 

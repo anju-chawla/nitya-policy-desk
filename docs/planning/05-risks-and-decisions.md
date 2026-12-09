@@ -125,6 +125,16 @@ the fallback is now the free `google/gemma-4-31b-it:free`. The primary stays Gro
 full context, so the fallback matters. When every provider is rate limited, asks return
 `llm_rate_limited` with `retry_after`. Set `LLM_FALLBACK_MODEL` to change it; free ids keep changing.
 
+### D15. Answer style and display (decided by Anju, 2026-12-09)
+
+Anju's rules for employee answers are appended to the spec's system prompt (the spec's grounding
+sentences stay first and unchanged): plain English, a short opening sentence, numbered steps for
+"what do I do" questions, bold deadlines/limits/approvers, keep scope/deadline/limit/approval/
+exception conditions, never name a submission channel the policy doesn't name. The chat renders a
+small, safe Markdown subset (bold, numbered and bulleted lists, paragraphs) as React elements,
+never as HTML. Citation chips show the document title, page and (for DOCX) the section heading,
+and open the cited page of the PDF.
+
 ## Risks
 
 | # | Risk | Impact | Mitigation |

@@ -42,6 +42,14 @@ TEAM: dict[str, dict[str, int]] = {
         "guest": 404,
         "anonymous": 401,
     },
+    "file": {
+        "owner": 200,
+        "admin": 200,
+        "member": 200,
+        "non_member": 404,
+        "guest": 404,
+        "anonymous": 401,
+    },
     "retry": {
         "owner": 202,
         "admin": 202,
@@ -63,6 +71,7 @@ GUEST: dict[str, dict[str, int]] = {
     "upload": {"own_guest": 202, "other_guest": 404, "user": 404, "anonymous": 401},
     "list": {"own_guest": 200, "other_guest": 404, "user": 404, "anonymous": 401},
     "detail": {"own_guest": 200, "other_guest": 404, "user": 404, "anonymous": 401},
+    "file": {"own_guest": 200, "other_guest": 404, "user": 404, "anonymous": 401},
     "retry": {"own_guest": 202, "other_guest": 404, "user": 404, "anonymous": 401},
     "delete": {"own_guest": 204, "other_guest": 404, "user": 404, "anonymous": 401},
 }
@@ -85,6 +94,8 @@ async def _call(client: AsyncClient, op: str, ws: str, doc_id: str, headers: dic
         return await client.get(base, headers=headers)
     if op == "detail":
         return await client.get(f"{base}/{doc_id}", headers=headers)
+    if op == "file":
+        return await client.get(f"{base}/{doc_id}/file", headers=headers)
     if op == "retry":
         return await client.post(f"{base}/{doc_id}/retry", headers=headers)
     return await client.delete(f"{base}/{doc_id}", headers=headers)
