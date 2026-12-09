@@ -67,3 +67,18 @@ def test_very_long_sentence_is_split_on_words() -> None:
     assert len(chunks) > 1
     assert all(c.token_count <= 800 for c in chunks)
     assert all(not c.content.startswith(" ") and "wor d" not in c.content for c in chunks)
+
+
+def test_page_breaks_mark_where_each_page_starts() -> None:
+    blocks = [Block(text=f"Page {p} first. Page {p} second.", page=p) for p in (4, 5, 7)]
+    (chunk,) = chunk_blocks(blocks, 800, 100)
+    assert (chunk.page_start, chunk.page_end) == (4, 7)
+    assert chunk.page_breaks is not None
+    for offset, page in chunk.page_breaks:
+        assert chunk.content[offset:].startswith(f"Page {page} first.")
+    assert [page for _, page in chunk.page_breaks] == [5, 7]
+
+
+def test_single_page_and_docx_chunks_have_no_page_breaks() -> None:
+    assert chunk_blocks([Block(text="One page only.", page=2)])[0].page_breaks is None
+    assert chunk_blocks([Block(text="No pages.", section=1)])[0].page_breaks is None

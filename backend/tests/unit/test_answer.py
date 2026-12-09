@@ -104,3 +104,25 @@ def test_gpt_oss_brackets_and_lookalike_hyphens_are_accepted() -> None:
 
 def test_mixed_brackets_need_a_real_source() -> None:
     assert validate_citations("\u3010made\u2011up.pdf, p.4\u3011", SOURCES) == []
+
+
+def test_multi_page_chunk_is_labelled_page_by_page() -> None:
+    # Seen live: a chunk spanning p.27-29 was labelled p.27, so the answer cited p.27 for p.29.
+    content = "Intro on 27. AIGG is chaired by the PSA. TPEC is housed in MeitY."
+    s = Source(
+        chunk_id=9,
+        document_id=uuid.uuid4(),
+        filename="wp.pdf",
+        content=content,
+        page_start=27,
+        page_end=29,
+        section=None,
+        distance=0.1,
+        page_breaks=[[content.index("AIGG"), 28], [content.index("TPEC"), 29]],
+    )
+    user = build_messages("Who chairs AIGG?", [s], [])[-1]["content"]
+    assert "Source [wp.pdf, p.27]:\nIntro on 27." in user
+    assert "Source [wp.pdf, p.28]:\nAIGG is chaired by the PSA." in user
+    assert "Source [wp.pdf, p.29]:\nTPEC is housed in MeitY." in user
+    (cite,) = validate_citations("Chaired by the PSA [wp.pdf, p.28].", [s])
+    assert cite["page"] == 28 and cite["snippet"] == "AIGG is chaired by the PSA."

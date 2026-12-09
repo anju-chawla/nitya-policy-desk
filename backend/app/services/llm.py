@@ -214,11 +214,13 @@ class LLMClient:
             except LLMError as exc:
                 attempts.append(f"{provider.name}: {exc.status or 'no response'}")
                 exc.attempts = list(attempts)
-                if started or exc.started or not exc.retryable:
-                    exc.started = exc.started or started
+                if started or exc.started:
+                    exc.started = True
                     raise
-                log.warning("llm falling back", extra={"from": provider.name, "status": exc.status})
                 failures.append(exc)
+                if not exc.retryable:
+                    break  # our request is wrong (4xx): another provider won't help
+                log.warning("llm falling back", extra={"from": provider.name, "status": exc.status})
         raise _all_failed(failures, attempts)
 
     async def aclose(self) -> None:
@@ -229,8 +231,11 @@ class LLMClient:
 
 
 def _all_failed(failures: list[LLMError], attempts: list[str]) -> LLMError:
-    """Every provider failed before streaming. All rate-limited → tell the user when to retry."""
-    if failures and all(f.status == 429 for f in failures):
+    """Every provider failed before streaming.
+
+    If any of them was only rate-limited, asking again shortly will work, so say when.
+    """
+    if any(f.status == 429 for f in failures):
         hints = [f.retry_after for f in failures if f.retry_after]
         wait = max(1, min(60, round(min(hints)))) if hints else 30
         return LLMError(
