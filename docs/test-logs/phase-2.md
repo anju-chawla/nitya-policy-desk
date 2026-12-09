@@ -15,7 +15,7 @@
 |---|---|---|
 | Google Cloud project, Drive API, OAuth client (Desktop app), consent screen In production | ✅ | 2026-12-09 |
 | `gdrive_auth.py` run on Anju's computer; 4 `GDRIVE_*` values in Railway | ✅ | 2026-12-09 13:58 IST; values never shared |
-| Railway volume at `/data/uploads` (+ `RAILWAY_RUN_UID=0`) | ☐ | needed for the exit check (switch to `railway`) |
+| Railway volume at `/data/uploads` (+ `RAILWAY_RUN_UID=0`) | ⏸ deferred | Anju, 2026-12-09 14:03 IST: "let's not use this now". Drive is the only live backend |
 | 2–3 real policy files | ☐ | optional; tests use generated files |
 
 ## 2. Automated tests (run by Claude)
@@ -88,7 +88,7 @@ Screenshots: local in [phase-2/](phase-2/); live in the run's `playwright-result
 | 3 | Rename any non-PDF file to `test.pdf` and upload it | Clear "isn't a real PDF" error | ☐ pass ☐ fail | |
 | 4 | Delete the PDF | Gone from the list **and** from the Drive folder | ☐ pass ☐ fail | |
 | 5 | As a guest (incognito), upload 3 files, then a 4th | "Guests can upload 3 files" message | ☐ pass ☐ fail | |
-| 6 | **Exit check:** upload a file (Drive); set `STORAGE_BACKEND=railway` (volume + `RAILWAY_RUN_UID=0` attached), wait for the redeploy, upload another; delete both | Both delete cleanly; the first disappears from Drive | ☐ pass ☐ fail | then set `STORAGE_BACKEND` back to `gdrive` |
+| 6 | ~~Exit check: switch `STORAGE_BACKEND` to `railway` and back~~ | – | ⏸ deferred | No volume for now (Anju). Switching behaviour is covered automatically by `test_delete_uses_the_documents_own_backend` and `test_migrate_storage.py`; run this live when a volume is added |
 
 ## 4. Known issues / follow-ups
 
@@ -96,6 +96,7 @@ Screenshots: local in [phase-2/](phase-2/); live in the run's `playwright-result
 - Files in Drive are named by document id, not the original filename (the app shows the real name).
 - Documents stay "Waiting to process" until Phase 3 (ingestion).
 - Railway's source branch should be `main` (it deployed the PR branch once).
+- Railway volume deferred: the live switch to `railway` storage (exit check) is untested on Railway until a volume is attached.
 
 ## 5. Sign-off
 
