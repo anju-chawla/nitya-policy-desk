@@ -135,6 +135,10 @@ small, safe Markdown subset (bold, numbered and bulleted lists, paragraphs) as R
 never as HTML. Citation chips show the document title, page and (for DOCX) the section heading,
 and open the cited page of the PDF.
 
+Refined after the first live run (2026-12-09): steps come only from the context and only for
+"what do I do" / "how do I" questions. On a definition question the model had added made-up
+"what to do" steps.
+
 ## Risks
 
 | # | Risk | Impact | Mitigation |

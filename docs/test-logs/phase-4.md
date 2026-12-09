@@ -22,7 +22,7 @@
 
 | Suite | Command | Passed | Failed | Skipped | Time |
 |---|---|---|---|---|---|
-| Backend unit + integration (all phases) | `uv run pytest` | 303 | 0 | 0 | 86 s |
+| Backend unit + integration (all phases) | `uv run pytest` | 318 | 0 | 0 | 86 s |
 | Lint / format / types | `ruff check`, `ruff format --check`, `mypy app` | ✅ | 0 | – | – |
 | Frontend lint / typecheck / build | `npm run lint && npm run typecheck && npm run build` | ✅ | 0 | – | – |
 | CI on GitHub | [backend-ci on main](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48326129402) | ✅ | 0 | – | – |
@@ -54,6 +54,7 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | 8 | IT Act sections covering limited deepfakes | ✅ | ✅ | p.11 | groq |
 | 9 | AI users vs AI subjects | ✅ | ✅ | p.34 | groq |
 | 10 | What RAG stands for | ✅ | ✅ | p.22 | groq |
+| H1 | "what i need to do work from temproray location?" (Anju's hybrid-work policy) | ✅ run 5 | ✅ | p.1 | groq |
 | U1 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
 | U2 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
 
@@ -66,6 +67,9 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | Golden set (run 2) | Fallback always 404 | OpenRouter retired `openai/gpt-oss-120b:free` in Nov 2026 | Fallback switched to `google/gemma-4-31b-it:free` (PR #8, decision D14) |
 | Railway logs | "llm request rejected" had no detail | Log format prints only the message, details were in `extra` | Details now in the message (PR #7) |
 | Golden set (run 3) | 9/12 answers | Matcher missed "Digi Locker"/"High-Risk" written with look-alike space/hyphen characters | Matcher normalises look-alikes and markdown (PR #8) |
+| Golden set (run 5, after PR #9) | 11/13 answers, 13/13 citations; H1 ✅ | Q5 and Q9 answers were right, but PR #9 made the matcher require whole words, so stems "accountab" and "decision" no longer matched "accountability"/"decisions" | Matcher matches at the start of a word again (PR 10) |
+| Golden set (run 5) | Q9 answer added made-up "What to do" steps | The new style rule's "numbered steps" was applied to a definition question | Rule now says steps come only from the context, and only for "what do I do / how do I" questions (PR 10, D15 note) |
+| Browser (run 5) | Phase 3 upload stayed "Queued" past 90 s; register test passed on retry | The API ingests one document at a time; the smoke job's 40-page PDFs ran at the same moment | The browser job now runs after the smoke job (PR 10) |
 
 ### Measurements
 
