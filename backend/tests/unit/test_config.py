@@ -51,3 +51,21 @@ def test_settings_read_from_environment(monkeypatch: pytest.MonkeyPatch) -> None
     s = Settings(_env_file=None)  # type: ignore[call-arg]
     assert s.database_url.startswith("postgresql+asyncpg://env:pw@db")
     assert s.storage_backend == "railway"
+
+
+def test_gdrive_needs_all_four_variables() -> None:
+    from app.core.config import Settings
+    from app.services.storage.factory import build_storage
+
+    base = {"database_url": "postgresql://x/y", "jwt_secret": "s" * 32, "_env_file": None}
+    partial = Settings(**base, gdrive_client_id="id", gdrive_client_secret="secret")  # type: ignore[arg-type]
+    assert not partial.gdrive_configured
+    assert sorted(build_storage(partial).backends) == ["railway"]
+    full = Settings(
+        **base,  # type: ignore[arg-type]
+        gdrive_client_id="id",
+        gdrive_client_secret="secret",
+        gdrive_refresh_token="refresh",
+        gdrive_folder_id="folder",
+    )
+    assert sorted(build_storage(full).backends) == ["gdrive", "railway"]

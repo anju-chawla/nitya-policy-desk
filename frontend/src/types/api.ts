@@ -5,6 +5,7 @@ export type Health = {
   db: "ok" | "error";
   pgvector: string | null;
   storage_backend: string;
+  storage_configured: string[];
 };
 
 export type ApiErrorBody = {

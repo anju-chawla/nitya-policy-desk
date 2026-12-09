@@ -17,6 +17,7 @@ class HealthResponse(BaseModel):
     db: Literal["ok", "error"]
     pgvector: str | None
     storage_backend: str
+    storage_configured: list[str]  # backends the server can reach (gdrive needs GDRIVE_*)
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -50,4 +51,5 @@ async def health(
         db=db_state,
         pgvector=pgvector,
         storage_backend=request.app.state.settings.storage_backend,
+        storage_configured=sorted(request.app.state.storage.backends),
     )
