@@ -84,12 +84,14 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | 2 | Click a citation chip | The snippet shown really contains the answer | ❌ fail | Anju, 2026-12-09 20:25 IST: citation wrong on a golden question (investigating) |
 | 3 | Ask "What's the capital of France?" | **"I couldn't find this in your documents."** | ✅ pass | Anju, 2026-12-09 20:25 IST |
 | 4 | Refresh the page | The conversation is in the sidebar with the full history | ✅ pass | Anju, 2026-12-09 20:23 IST |
-| 5 | Log in as a second account in the same team workspace | You **can't** see the first account's chat | ☐ pass ☐ fail | |
+| 5 | Log in as a second account in the same team workspace | You **can't** see the first account's chat | ⏭ deferred to Phase 5 | Invites (the only way to add a second member) arrive in Phase 5. Covered meanwhile by the automated privacy test (`test_chat.py`: member B can't list or open member A's chats). |
 
 ## 4. Known issues / follow-ups
 
 - Groq's free tier allows about one full question per ~20 s. A user who asks quickly gets "The AI service is at its free-tier limit. Try again in N seconds." unless the fallback answers.
 - The Gemma fallback hasn't been exercised live yet (Groq answered every golden question in the final run). If it fails, `attempts` in the error now names the reason.
+- Manual check 2 (2026-12-09 20:28 IST): after re-uploading, the citation is correct (p.29), but the snippet showed the first 600 characters of the page and cut off before the answer. Fix: the snippet is now centred on the sentence that matches the answer (local commit, ships with the next PR).
+- Answers showed markdown `**bold**` as literal asterisks. Fix: bold is rendered as React `<strong>` (no raw HTML), in the same local commit set.
 - Documents uploaded before PR #7 have no page breaks, so their citations still use a chunk's first page. Re-upload them to get exact pages.
 
 ## 5. Sign-off

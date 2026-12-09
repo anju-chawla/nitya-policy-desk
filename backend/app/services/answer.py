@@ -23,6 +23,8 @@ SYSTEM_PROMPT = (
 # How much earlier conversation goes to the model (follow-up questions).
 HISTORY_MESSAGES = 4
 SNIPPET_CHARS = 600
+SNIPPET_LEAD_CHARS = 150  # context shown before the matching sentence
+CLAIM_CHARS = 300  # answer text before a citation, used to find the matching sentence
 
 
 def build_messages(
@@ -87,25 +89,56 @@ def validate_citations(answer: str, sources: list[Source]) -> list[dict[str, Any
                 continue
             if s.chunk_id not in seen:
                 seen.add(s.chunk_id)
-                found.append(citation_of(s, page))
+                claim = answer[max(0, match.start() - CLAIM_CHARS) : match.start()]
+                found.append(citation_of(s, page, claim))
             break
     return found
 
 
-def citation_of(s: Source, page: int | None = None) -> dict[str, Any]:
+def citation_of(s: Source, page: int | None = None, claim: str = "") -> dict[str, Any]:
     return {
         "document_id": str(s.document_id),
         "chunk_id": s.chunk_id,
         "filename": s.filename,
         "page": page if page is not None else s.page_start,
         "section": s.section,
-        "snippet": _snippet(s, page),
+        "snippet": _snippet(s, page, claim),
     }
 
 
-def _snippet(s: Source, page: int | None) -> str:
-    """The cited page's part of the chunk, when the chunk spans pages."""
-    for seg_page, text in s.segments():
+_WORD = re.compile(r"[a-z0-9]{4,}")
+_SENTENCE_START = re.compile(r"(?:^|(?<=[.!?:;\u2022])\s+)(?=\S)")
+
+
+def _words(text: str) -> set[str]:
+    return set(_WORD.findall(text.translate(_LOOKALIKES).lower()))
+
+
+def _snippet(s: Source, page: int | None, claim: str = "") -> str:
+    """A piece of the cited page's text, centred on the sentence that best matches the claim.
+
+    `claim` is the answer text just before the citation. Without it (or with no overlap), the
+    snippet is the start of the page's text.
+    """
+    text = s.content
+    for seg_page, seg_text in s.segments():
         if page is not None and seg_page == page:
-            return text[:SNIPPET_CHARS]
-    return s.content[:SNIPPET_CHARS]
+            text = seg_text
+            break
+    if len(text) <= SNIPPET_CHARS or not claim:
+        return text[:SNIPPET_CHARS]
+    wanted = _words(claim)
+    best_at, best_score = 0, 0
+    for m in _SENTENCE_START.finditer(text):
+        sentence = text[m.start() : m.start() + 300]
+        score = len(wanted & _words(sentence.split(". ")[0]))
+        if score > best_score:
+            best_at, best_score = m.start(), score
+    if best_score == 0:
+        return text[:SNIPPET_CHARS]
+    start = max(0, best_at - SNIPPET_LEAD_CHARS)
+    if start > 0:
+        space = text.find(" ", start)
+        start = space + 1 if 0 <= space < best_at else best_at
+    piece = text[start : start + SNIPPET_CHARS]
+    return ("\u2026" + piece) if start > 0 else piece

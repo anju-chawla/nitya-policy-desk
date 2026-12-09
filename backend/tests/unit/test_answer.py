@@ -126,3 +126,23 @@ def test_multi_page_chunk_is_labelled_page_by_page() -> None:
     assert "Source [wp.pdf, p.29]:\nTPEC is housed in MeitY." in user
     (cite,) = validate_citations("Chaired by the PSA [wp.pdf, p.28].", [s])
     assert cite["page"] == 28 and cite["snippet"] == "AIGG is chaired by the PSA."
+
+
+def test_snippet_is_centred_on_the_sentence_the_answer_cites() -> None:
+    # Seen live: the answer was past the first 600 characters of the cited page.
+    filler = "Background text about something unrelated to the question at hand. " * 15
+    content = filler + "The AIGG is chaired by the Principal Scientific Advisor. " + filler
+    s = src(5, "wp.pdf", page=29)
+    s = Source(**{**s.__dict__, "content": content})
+    (cite,) = validate_citations(
+        "It is chaired by the Principal Scientific Advisor [wp.pdf, p.29].", [s]
+    )
+    assert "chaired by the Principal Scientific Advisor" in cite["snippet"]
+    assert cite["snippet"].startswith("…") and len(cite["snippet"]) <= 601
+
+
+def test_snippet_without_a_match_is_the_start_of_the_page() -> None:
+    content = "Opening words. " + "More text here. " * 60
+    s = Source(**{**src(6, "wp.pdf", page=3).__dict__, "content": content})
+    (cite,) = validate_citations("Nothing in common [wp.pdf, p.3].", [s])
+    assert cite["snippet"].startswith("Opening words.")
