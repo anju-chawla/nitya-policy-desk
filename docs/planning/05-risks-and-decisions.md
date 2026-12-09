@@ -137,7 +137,9 @@ and open the cited page of the PDF.
 
 Refined after the first live run (2026-12-09): steps come only from the context and only for
 "what do I do" / "how do I" questions. On a definition question the model had added made-up
-"what to do" steps.
+"what to do" steps. A later run dropped "in India" from the temporary-location answer, so the
+rule now asks for conditions in the policy's own words, including country, location or role, and
+never dropped to shorten a step.
 
 ## Risks
 
