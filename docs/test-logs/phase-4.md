@@ -82,7 +82,7 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 |---|---|---|---|---|
 | 1 | Upload the white paper, ask one golden question | The answer streams word by word with `[file, p.X]` | ✅ pass | Anju, 2026-12-09 20:25 IST |
 | 2 | Click a citation chip | The snippet shown really contains the answer | ❌ fail | Anju, 2026-12-09 20:25 IST: citation wrong on a golden question (investigating) |
-| 3 | Ask "What's the capital of France?" | **"I couldn't find this in your documents."** | ☐ pass ☐ fail | |
+| 3 | Ask "What's the capital of France?" | **"I couldn't find this in your documents."** | ✅ pass | Anju, 2026-12-09 20:25 IST |
 | 4 | Refresh the page | The conversation is in the sidebar with the full history | ✅ pass | Anju, 2026-12-09 20:23 IST |
 | 5 | Log in as a second account in the same team workspace | You **can't** see the first account's chat | ☐ pass ☐ fail | |
 
