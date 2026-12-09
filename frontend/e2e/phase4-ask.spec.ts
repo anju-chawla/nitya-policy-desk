@@ -36,7 +36,10 @@ test("ask a question and get a cited, streamed answer", async ({
   const answer = page.getByTestId("assistant-message").last();
   await expect(answer).toContainText("20", { timeout: 60_000 });
   const chip = answer.getByTestId("citation-chip").first();
-  await expect(chip).toContainText("leave-policy.txt", { timeout: 60_000 });
+  // The chip shows the policy title (no extension) and the section.
+  await expect(chip).toContainText("leave-policy, §", { timeout: 60_000 });
+  // Markdown bold is shown as bold, never as literal asterisks.
+  await expect(answer).not.toContainText("**");
   await chip.click();
   await expect(answer.getByTestId("citation-snippet")).toContainText(
     "20 days of paid leave",

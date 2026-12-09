@@ -90,6 +90,8 @@ export type Citation = {
   page: number | null;
   section: number | null;
   snippet: string;
+  title?: string; // readable policy title (older saved answers don't have it)
+  section_title?: string | null; // DOCX heading, when the section has one
 };
 
 export type SourceItem = Citation & { distance: number };

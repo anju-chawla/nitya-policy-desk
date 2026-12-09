@@ -1,6 +1,6 @@
 // Typed wrappers for backend routes. Everything goes through apiFetch (client.ts).
 
-import { apiFetch, apiUpload } from "@/lib/api/client";
+import { apiFetch, apiFetchBlob, apiUpload } from "@/lib/api/client";
 import type {
   ConversationDetail,
   ConversationList,
@@ -61,6 +61,8 @@ export const retryDocument = (workspaceId: string, documentId: string) =>
   apiFetch<DocumentItem>(`/workspaces/${workspaceId}/documents/${documentId}/retry`, {
     method: "POST",
   });
+export const getDocumentFile = (workspaceId: string, documentId: string) =>
+  apiFetchBlob(`/workspaces/${workspaceId}/documents/${documentId}/file`);
 export const deleteDocument = (workspaceId: string, documentId: string) =>
   apiFetch<null>(`/workspaces/${workspaceId}/documents/${documentId}`, { method: "DELETE" });
 

@@ -242,7 +242,11 @@ export function ChatPanel({ workspaceId, isGuest, questionLimit }: Props) {
                       Searching your documents…
                     </p>
                   ) : (
-                    <AnswerText content={t.content} citations={t.citations} />
+                    <AnswerText
+                      content={t.content}
+                      citations={t.citations}
+                      workspaceId={workspaceId}
+                    />
                   )}
                   {(t.error || t.status !== "complete") && (
                     <p role="alert" className="mt-1 text-sm text-red-700">
