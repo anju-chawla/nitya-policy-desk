@@ -53,7 +53,7 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 - Reads and deletes use the document's own `storage_backend` + `storage_key`, never the current `STORAGE_BACKEND`.
 - Delete stored files **before** deleting rows (FK cascades don't touch storage).
 - Validate uploads by content (magic bytes + structural parse), not extension. Max 10 MB.
-- The answer system prompt is fixed by the spec plus the §N sentence (`docs/planning/00-kickoff-spec.md`, coded in `app/services/answer.py`); don't loosen it.
+- The answer system prompt is the spec plus the §N sentence, then Anju's style rules (D15) (`docs/planning/00-kickoff-spec.md`, coded in `app/services/answer.py`); don't loosen the grounding rules.
   Citations not matching a retrieved chunk are dropped.
 - Never render model output as raw HTML in the frontend.
 - No secrets in git. New env vars go in `app/core/config.py` **and** the matching `.env.example`.

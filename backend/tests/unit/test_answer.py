@@ -2,6 +2,8 @@ import uuid
 
 from app.services.answer import (
     NO_ANSWER,
+    SPEC_PROMPT,
+    STYLE_RULES,
     SYSTEM_PROMPT,
     build_messages,
     validate_citations,
@@ -37,13 +39,18 @@ SOURCES = [
 
 
 def test_system_prompt_is_the_spec_plus_the_section_sentence() -> None:
-    assert SYSTEM_PROMPT == (
+    assert SPEC_PROMPT == (
         "Answer ONLY from the provided context. Cite each claim as [filename, p.X]. "
         "For sources labelled with a section instead of a page, cite them as [filename, §N]. "
         "If the context doesn't contain the answer, reply "
         "'I couldn't find this in your documents.' Never use outside knowledge."
     )
     assert NO_ANSWER == "I couldn't find this in your documents."
+    # The spec's grounding rules come first; Anju's style rules (D15) follow.
+    assert SYSTEM_PROMPT.startswith(SPEC_PROMPT + "\n\n")
+    for rule in ("numbered steps", "Bold key deadlines", "required approvals", "portal"):
+        assert rule in STYLE_RULES
+    assert SYSTEM_PROMPT.endswith(STYLE_RULES)
 
 
 def test_messages_label_sources_and_wrap_context() -> None:
@@ -146,3 +153,12 @@ def test_snippet_without_a_match_is_the_start_of_the_page() -> None:
     s = Source(**{**src(6, "wp.pdf", page=3).__dict__, "content": content})
     (cite,) = validate_citations("Nothing in common [wp.pdf, p.3].", [s])
     assert cite["snippet"].startswith("Opening words.")
+
+
+def test_citation_carries_a_readable_title_and_section_heading() -> None:
+    s = Source(
+        **{**src(7, "Remote_Work policy.docx", section=2).__dict__, "section_title": "Remote"}
+    )
+    (cite,) = validate_citations("Allowed [Remote_Work policy.docx, §2].", [s])
+    assert cite["title"] == "Remote Work policy"
+    assert cite["section_title"] == "Remote"

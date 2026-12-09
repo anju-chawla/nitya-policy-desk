@@ -1,7 +1,7 @@
 """The answer prompt and the citation check.
 
-SYSTEM_PROMPT is fixed by Anju's spec plus one sentence for files without pages
-(docs/planning/00-kickoff-spec.md). Don't loosen it.
+SYSTEM_PROMPT is fixed by Anju's spec plus one sentence for files without pages, plus her
+answer-style rules (decision D15, docs/planning/00-kickoff-spec.md). Don't loosen it.
 """
 
 from __future__ import annotations
@@ -13,12 +13,28 @@ from app.services.retrieval import Source
 
 NO_ANSWER = "I couldn't find this in your documents."
 
-SYSTEM_PROMPT = (
+SPEC_PROMPT = (
     "Answer ONLY from the provided context. Cite each claim as [filename, p.X]. "
     "For sources labelled with a section instead of a page, cite them as [filename, §N]. "
     "If the context doesn't contain the answer, reply 'I couldn't find this in your documents.' "
     "Never use outside knowledge."
 )
+
+# Anju's answer-style rules (2026-12-09, decision D15). They shape the wording and layout only;
+# the grounding rules above still win.
+STYLE_RULES = (
+    "Write in plain English for an employee. "
+    "Start with one short sentence that answers the question. "
+    "When the employee asks what to do, follow it with numbered steps (1., 2., 3.). "
+    "Bold key deadlines, limits and approvers with **double asterisks**. "
+    "Keep every condition in the context that affects the answer: who or where it applies to, "
+    "deadlines, limits, required approvals and exceptions. "
+    "Don't name a portal, form, email address or place to submit a request unless the context "
+    "names it. "
+    "Put each citation at the end of the sentence or step it supports."
+)
+
+SYSTEM_PROMPT = f"{SPEC_PROMPT}\n\n{STYLE_RULES}"
 
 # How much earlier conversation goes to the model (follow-up questions).
 HISTORY_MESSAGES = 4
@@ -102,8 +118,16 @@ def citation_of(s: Source, page: int | None = None, claim: str = "") -> dict[str
         "filename": s.filename,
         "page": page if page is not None else s.page_start,
         "section": s.section,
+        "title": document_title(s.filename),
+        "section_title": s.section_title,
         "snippet": _snippet(s, page, claim),
     }
+
+
+def document_title(filename: str) -> str:
+    """A readable policy title from the file name: no extension, underscores as spaces."""
+    stem = filename.rsplit(".", 1)[0] if "." in filename else filename
+    return " ".join(stem.replace("_", " ").split()) or filename
 
 
 _WORD = re.compile(r"[a-z0-9]{4,}")
