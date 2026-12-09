@@ -9,7 +9,7 @@ Runs the checks for every phase up to --phase and exits non-zero if any fail.
 Phase 1 creates a throwaway account (smoke+<random>@example.com) and deletes it again.
 Phase 2 uploads to whichever STORAGE_BACKEND is live, then deletes what it uploaded.
 Phase 3 uploads a text PDF and a scanned (text-free) PDF and waits for processing. With
---long-pdf it also times a big file (Anju reads memory in Railway's Metrics meanwhile).
+--long-pdf it times that file instead of a generated 40-page one (memory: Railway Metrics).
 Later phases add their checks here (ask, ...).
 """
 
@@ -256,15 +256,30 @@ def phase1(ctx: Ctx) -> None:
 
 def tiny_pdf(text: str = "Smoke test policy") -> bytes:
     """A valid one-page PDF built by hand (correct xref offsets), standard library only."""
-    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    return text_pdf([[text]])
+
+
+def text_pdf(pages: list[list[str]]) -> bytes:
+    """A PDF with one list of text lines per page (Helvetica), standard library only."""
+    n = len(pages)
+    kids = " ".join(f"{4 + 2 * i} 0 R" for i in range(n))
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
-        b"/Resources << /Font << /F1 5 0 R >> >> >>",
-        b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+        f"<< /Type /Pages /Kids [{kids}] /Count {n} >>".encode(),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
+    for i, lines in enumerate(pages):
+        stream = (
+            "BT /F1 10 Tf 12 TL 50 750 Td " + " ".join(f"({x}) Tj T*" for x in lines)
+        ).encode()
+        stream += b" ET"
+        objects.append(
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents {5 + 2 * i} 0 R "
+            "/Resources << /Font << /F1 3 0 R >> >> >>".encode()
+        )
+        objects.append(
+            b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream"
+        )
     out = bytearray(b"%PDF-1.4\n")
     offsets = []
     for i, body in enumerate(objects, start=1):
@@ -463,10 +478,14 @@ def phase3(ctx: Ctx) -> None:
         return f"failed/no_text_extracted: {doc['error_message']}"
 
     def long_pdf() -> str:
-        if not ctx.long_pdf:
-            return "skipped (no --long-pdf given)"
-        with open(ctx.long_pdf, "rb") as f:
-            data = f.read()
+        if ctx.long_pdf:
+            with open(ctx.long_pdf, "rb") as f:
+                data = f.read()
+        else:  # a generated 40-page policy, about 90 chunks
+            line = (
+                "Rule {p}.{n}: staff follow the leave and travel rules; managers reply in 5 days."
+            )
+            data = text_pdf([[line.format(p=p, n=n) for n in range(45)] for p in range(1, 41)])
         status, _, body = request("POST", docs(), auth(), file=("smoke-long.pdf", data))
         doc_id = str(expect(status, body, 202)["id"])
         start = time.monotonic()
