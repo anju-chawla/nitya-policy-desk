@@ -82,3 +82,15 @@ def test_page_breaks_mark_where_each_page_starts() -> None:
 def test_single_page_and_docx_chunks_have_no_page_breaks() -> None:
     assert chunk_blocks([Block(text="One page only.", page=2)])[0].page_breaks is None
     assert chunk_blocks([Block(text="No pages.", section=1)])[0].page_breaks is None
+
+
+def test_docx_chunks_carry_their_section_heading() -> None:
+    blocks = [
+        Block(text="Leave", section=1, section_title="Leave"),
+        Block(text="Employees get 20 days.", section=1, section_title="Leave"),
+        Block(text="Travel", section=2, section_title="Travel"),
+        Block(text="Book economy.", section=2, section_title="Travel"),
+    ]
+    assert [c.section_title for c in chunk_blocks(blocks)] == ["Leave", "Travel"]
+    txt = chunk_blocks([Block(text="Plain text.", section_title="ignored")], txt=True)
+    assert txt[0].section_title is None

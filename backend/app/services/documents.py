@@ -224,3 +224,19 @@ async def delete_workspace_files(
     ).scalars()
     for doc in docs:
         await delete_stored_file(storage, doc)
+
+
+async def read_document_file(
+    session: AsyncSession, storage: StorageRegistry, ctx: WorkspaceContext, document_id: uuid.UUID
+) -> tuple[Document, bytes]:
+    """The stored file, read from the document's own backend (not the current default)."""
+    doc = await get_document(session, ctx, document_id)
+    try:
+        data = await storage.get(doc.storage_backend).get(doc.storage_key)
+    except FileNotFoundError as exc:
+        raise AppError("file_missing", "The stored file couldn't be found.", 404) from exc
+    except StorageError as exc:
+        raise AppError(
+            "storage_unavailable", "File storage is unavailable right now.", 503
+        ) from exc
+    return doc, data
