@@ -7,7 +7,7 @@
 | Backend URL | https://nitya-policy-desk-production.up.railway.app |
 | Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
 | Storage backend during test | gdrive (live); railway volume (local) |
-| Overall result | ⏳ automated PASS (local + live); manual checks pending |
+| Overall result | ✅ PASS (local + live + manual 1–5); exit check 6 deferred with the Railway volume |
 
 ## 1. Inputs received from Anju
 
@@ -83,11 +83,11 @@ Screenshots: local in [phase-2/](phase-2/); live in the run's `playwright-result
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Upload a PDF in your personal workspace | It appears in the list ("Waiting to process") | ☐ pass ☐ fail | |
-| 2 | Open Google Drive → **ai-ask-docs** folder | The file is there (named by its document id) | ☐ pass ☐ fail | |
-| 3 | Rename any non-PDF file to `test.pdf` and upload it | Clear "isn't a real PDF" error | ☐ pass ☐ fail | |
-| 4 | Delete the PDF | Gone from the list **and** from the Drive folder | ☐ pass ☐ fail | |
-| 5 | As a guest (incognito), upload 3 files, then a 4th | "Guests can upload 3 files" message | ☐ pass ☐ fail | |
+| 1 | Upload a PDF in your personal workspace | It appears in the list ("Waiting to process") | ✅ pass | Anju, 2026-12-09 15:01 IST |
+| 2 | Open Google Drive → **ai-ask-docs** folder | The file is there (named by its document id) | ✅ pass | Anju, 2026-12-09 15:01 IST |
+| 3 | Rename any non-PDF file to `test.pdf` and upload it | Clear "isn't a real PDF" error | ✅ pass | Anju, 2026-12-09 15:02 IST |
+| 4 | Delete the PDF | Gone from the list **and** from the Drive folder | ✅ pass | Anju, 2026-12-09 15:03 IST |
+| 5 | As a guest (incognito), upload 3 files, then a 4th | "Guests can upload 3 files" message | ✅ pass | Anju, 2026-12-09 15:04 IST |
 | 6 | ~~Exit check: switch `STORAGE_BACKEND` to `railway` and back~~ | – | ⏸ deferred | No volume for now (Anju). Switching behaviour is covered automatically by `test_delete_uses_the_documents_own_backend` and `test_migrate_storage.py`; run this live when a volume is added |
 
 ## 4. Known issues / follow-ups
@@ -102,5 +102,5 @@ Screenshots: local in [phase-2/](phase-2/); live in the run's `playwright-result
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
+- [x] Manual checklist done (Anju, 5/5 pass; check 6 deferred)
 - [ ] **Approved to start Phase 3** (Anju, date): ______
