@@ -4,7 +4,7 @@ Status: **proposed, awaiting approval**. Nothing below exists yet except this `d
 `CLAUDE.md`, `README.md` and the two `.env.example` files.
 
 ```
-nitya-policy-desk/                  # repo root (project name: ai-ask-docs)
+nitya-policy-desk/                  # repo root (product name: Nitya Policy Docs)
 ├── README.md                       # portfolio README: pitch, demo GIF, architecture, setup
 ├── CLAUDE.md                       # Claude Code project memory (stack, conventions, current phase)
 ├── docker-compose.yml              # local Postgres 16 + pgvector (image: pgvector/pgvector:pg16)

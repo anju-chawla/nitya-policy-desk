@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await engine.dispose()
 
     app = FastAPI(
-        title="ai-ask-docs API",
+        title="Nitya Policy Docs API",
         version="0.1.0",
         lifespan=lifespan,
         docs_url=f"{settings.api_prefix}/docs",

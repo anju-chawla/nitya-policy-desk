@@ -4,6 +4,9 @@ Anju's original kickoff prompt (2026-12-08), kept here so every future session w
 source, followed by a table showing where each requirement is covered in the plan and what, if
 anything, changed. Lines starting with `//` are context notes, not requirements.
 
+> **Rename (Anju, 2026-12-09):** the product is now called **Nitya Policy Docs** (`nitya-policy-docs`).
+> The spec below keeps its original wording, so it still says "ai-ask-docs".
+
 ## Original spec (verbatim)
 
 ```text

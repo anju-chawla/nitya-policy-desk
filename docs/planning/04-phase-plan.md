@@ -150,7 +150,7 @@ upload / list / detail / delete with content checks and limits; `migrate_storage
 
 **👩‍💻 What you test**
 1. Upload a PDF in your personal workspace → it appears in the list.
-2. Open Google Drive → the file is in the **ai-ask-docs** folder.
+2. Open Google Drive → the file is in the app's folder (**ai-ask-docs** for the current setup, **nitya-policy-docs** for new ones).
 3. Rename a `.exe` (or any non-PDF file) to `test.pdf` and upload it → clear "not a real PDF" error.
 4. Delete the PDF → it disappears from the list **and** from Drive.
 5. As a guest, upload 3 files, then try a 4th → "Guests can upload 3 files" message.

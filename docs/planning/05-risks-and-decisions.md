@@ -71,7 +71,7 @@ always has a matching row.
 ### D7. Name
 
 The repo is `nitya-policy-desk`, its README says "ask-my-docs", the spec says "ai-ask-docs".
-**Recommendation:** use **ai-ask-docs** as the product name in the UI and README, keep the repo name.
+**Decided by Anju (2026-12-09):** the product name is **Nitya Policy Docs** (technical names: `nitya-policy-docs`; database names `nitya_policy_docs`). The repo keeps the name `nitya-policy-desk`. Browser storage keys keep their old `aad.` prefix so nobody is signed out.
 Tell me if you'd rather rename the repo.
 
 ### D8. Workspace model (added 2026-12-08 at your request)

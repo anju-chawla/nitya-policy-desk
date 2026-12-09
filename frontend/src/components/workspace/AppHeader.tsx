@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "@/components/session/SessionProvider";
 import { CreateTeamDialog } from "@/components/workspace/CreateTeamDialog";
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "ai-ask-docs";
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "Nitya Policy Docs";
 
 export function AppHeader() {
   const { session, logout, switchWorkspace } = useSession();

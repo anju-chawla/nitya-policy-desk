@@ -1,4 +1,4 @@
-# CLAUDE.md: ai-ask-docs
+# CLAUDE.md: Nitya Policy Docs
 
 RAG portfolio demo: users upload PDF/DOCX/TXT files, ask questions, and get streamed answers with
 citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-chawla/nitya-policy-desk`.

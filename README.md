@@ -1,9 +1,9 @@
-# ai-ask-docs
+# Nitya Policy Docs
 
 **Ask your documents a question. Get a streamed answer that cites the exact file and page.**
 
 Upload your policies, handbooks or regulations (PDF, DOCX, TXT) and ask questions in plain language.
-ai-ask-docs finds the relevant passages and answers **only** from them, citing each claim as
+Nitya Policy Docs finds the relevant passages and answers **only** from them, citing each claim as
 `[filename, p.X]` so you can check the original wording. If the answer isn't in your documents, it says so.
 
 > **Status:** Phase 0 (skeleton). The design is in [`docs/planning/`](docs/planning/); test logs in [`docs/test-logs/`](docs/test-logs/).

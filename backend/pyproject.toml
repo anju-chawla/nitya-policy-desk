@@ -1,7 +1,7 @@
 [project]
-name = "ai-ask-docs-backend"
+name = "nitya-policy-docs-backend"
 version = "0.1.0"
-description = "ai-ask-docs backend: FastAPI + pgvector RAG API"
+description = "Nitya Policy Docs backend: FastAPI + pgvector RAG API"
 requires-python = ">=3.11"
 dependencies = [
     "alembic>=1.20.1",

@@ -1,6 +1,7 @@
 // Browser storage for identity. The JWT lives in localStorage (survives tabs and
 // restarts); the guest id lives in sessionStorage (one guest per tab, gone on close).
 
+// Keys keep the old "aad." prefix on purpose: renaming them would sign everyone out.
 const TOKEN_KEY = "aad.token";
 const GUEST_KEY = "aad.guestSessionId";
 const WORKSPACE_KEY = "aad.workspaceId";

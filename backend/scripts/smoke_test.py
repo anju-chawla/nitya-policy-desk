@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live smoke test for a deployed ai-ask-docs (standard library only).
+"""Live smoke test for a deployed Nitya Policy Docs (standard library only).
 
 Usage:
     python scripts/smoke_test.py --base-url https://<api>.up.railway.app --phase 0 \
@@ -140,7 +140,7 @@ def phase0(ctx: Ctx) -> None:
         def frontend_loads() -> str:
             status, _, body = request("GET", origin + "/")
             assert status == 200, f"HTTP {status}"
-            assert b"ai-ask-docs" in body, "page doesn't mention ai-ask-docs"
+            assert b"Nitya Policy Docs" in body, "page doesn't mention Nitya Policy Docs"
             return "200, page rendered"
 
         check(ctx, 0, "Frontend page loads", frontend_loads)
