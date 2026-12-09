@@ -8,7 +8,7 @@
 | Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
 | Storage backend during test | gdrive (live); railway volume (local) |
 | Embedding model | `gemini-embedding-2`, 768-d (Anju's choice, decision D13) |
-| Overall result | ✅ PASS (local + live); manual checks pending |
+| Overall result | ✅ PASS (local + live + manual 5/5) |
 
 ## 1. Inputs received from Anju
 
@@ -99,7 +99,7 @@ Screenshots: live ones are in the run's `playwright-results` artifact.
 | 2 | Upload the scanned PDF | **Failed** with "No readable text (scanned documents aren't supported)." and no Retry button | ✅ pass | Anju, 2026-12-09 16:13 IST |
 | 3 | Upload a DOCX | It reaches **Ready** | ✅ pass | Anju, 2026-12-09 16:14 IST |
 | 4 | Exit check: create a team workspace, upload the compressed 42-page white paper, then open Railway → backend service → **Metrics** | It reaches **Ready**; memory stays below 512 MB | ✅ pass | Anju, 2026-12-09 16:16 IST |
-| 5 | Page title in the browser tab | "Nitya Policy Docs" | ☐ pass ☐ fail | rename |
+| 5 | Page title in the browser tab | "Nitya Policy Docs" | ✅ pass | Anju, 2026-12-09 16:17 IST (rename) |
 
 ## 4. Known issues / follow-ups
 
@@ -112,5 +112,5 @@ Screenshots: live ones are in the run's `playwright-results` artifact.
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
+- [x] Manual checklist done (Anju, 5/5 pass)
 - [ ] **Approved to start Phase 4** (Anju, date): ______
