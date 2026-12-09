@@ -70,8 +70,10 @@ jobs:
           python backend/scripts/smoke_test.py "${args[@]}"
 
   browser:
-    needs: targets
-    if: ${{ needs.targets.outputs.frontend_url != '' }}
+    # After the smoke job: the API ingests one document at a time, so the smoke test's long
+    # PDFs would otherwise queue the browser test's uploads past their timeouts.
+    needs: [targets, smoke]
+    if: ${{ always() && needs.targets.result == 'success' && needs.targets.outputs.frontend_url != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

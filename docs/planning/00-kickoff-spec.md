@@ -192,7 +192,8 @@ Followed by Anju's answer-style rules (D15, 2026-12-09), which shape wording and
 
 ```text
 Write in plain English for an employee. Start with one short sentence that answers the question.
-When the employee asks what to do, follow it with numbered steps (1., 2., 3.). Bold key
+When the employee asks what to do or how to do something, follow it with numbered steps
+(1., 2., 3.) taken only from the context. For other questions, don't add steps or advice. Bold key
 deadlines, limits and approvers with **double asterisks**. Keep every condition in the context
 that affects the answer: who or where it applies to, deadlines, limits, required approvals and
 exceptions. Don't name a portal, form, email address or place to submit a request unless the

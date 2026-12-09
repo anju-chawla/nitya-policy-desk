@@ -25,7 +25,8 @@ SPEC_PROMPT = (
 STYLE_RULES = (
     "Write in plain English for an employee. "
     "Start with one short sentence that answers the question. "
-    "When the employee asks what to do, follow it with numbered steps (1., 2., 3.). "
+    "When the employee asks what to do or how to do something, follow it with numbered steps "
+    "(1., 2., 3.) taken only from the context. For other questions, don't add steps or advice. "
     "Bold key deadlines, limits and approvers with **double asterisks**. "
     "Keep every condition in the context that affects the answer: who or where it applies to, "
     "deadlines, limits, required approvals and exceptions. "

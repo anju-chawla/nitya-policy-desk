@@ -568,12 +568,14 @@ def _plain(text: str) -> str:
 
 
 def _has(text: str, term: str, original: str = "") -> bool:
-    """`term` appears in `text` (already plain) as whole words. Short all-caps terms such as
-    "IT" are matched case-sensitively against `original`, so the pronoun "it" doesn't count."""
+    """`term` appears in `text` (already plain) at the start of a word, so stems such as
+    "accountab" or "decision" also match "accountability" or "decisions". Short all-caps terms
+    such as "IT" are matched as whole words, case-sensitively, against `original`, so the
+    pronoun "it" doesn't count."""
     if term.isupper() and len(term) <= 4 and original:
         haystack = " ".join(unicodedata.normalize("NFKC", original).replace("*", "").split())
         return re.search(rf"(?<!\w){re.escape(term)}(?!\w)", haystack) is not None
-    return re.search(rf"(?<!\w){re.escape(_plain(term))}(?!\w)", text) is not None
+    return re.search(rf"(?<!\w){re.escape(_plain(term))}", text) is not None
 
 
 def ask_paced(
