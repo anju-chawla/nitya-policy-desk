@@ -7,6 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 from app.models import User, Workspace, WorkspaceMember
+from app.services.documents import delete_workspace_files
+from app.services.storage.factory import StorageRegistry
 
 ROLE_RANK = {"member": 1, "admin": 2, "owner": 3}
 
@@ -94,11 +96,14 @@ async def create_team_workspace(
     return ws
 
 
-async def delete_workspace(session: AsyncSession, workspace_id: uuid.UUID) -> None:
+async def delete_workspace(
+    session: AsyncSession, storage: StorageRegistry, workspace_id: uuid.UUID
+) -> None:
     """Delete a workspace and (by cascade) everything in it. Does not commit.
 
-    Phase 2 adds: delete each document's stored file (its own storage backend) BEFORE the rows.
+    Stored files go first (each from its own backend): FK cascades don't touch storage.
     """
+    await delete_workspace_files(session, storage, workspace_id)
     await session.execute(delete(Workspace).where(Workspace.id == workspace_id))
 
 
@@ -130,7 +135,9 @@ async def transfer_ownership(
     await session.commit()
 
 
-async def delete_account(session: AsyncSession, user_id: uuid.UUID) -> None:
+async def delete_account(
+    session: AsyncSession, storage: StorageRegistry, user_id: uuid.UUID
+) -> None:
     """Delete the user's personal and solely-owned workspaces, then the user.
 
     Refuses while the user owns a team workspace that has other members.
@@ -149,6 +156,6 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID) -> None:
                 "Transfer or delete the team workspaces you own before deleting your account.",
             )
     for ws_id, _ in owned:
-        await delete_workspace(session, ws_id)
+        await delete_workspace(session, storage, ws_id)
     await session.execute(delete(User).where(User.id == user_id))  # type: ignore[arg-type]
     await session.commit()
