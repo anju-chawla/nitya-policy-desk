@@ -9,7 +9,7 @@ The next phase starts only after sign-off. Template: [TEMPLATE.md](TEMPLATE.md).
 | 1 | [phase-1.md](phase-1.md) | ✅ pass (local + live) | ✅ Anju, 2026-12-09 |
 | 2 | [phase-2.md](phase-2.md) | ✅ pass (local + live + manual) | ✅ Anju, 2026-12-09 |
 | 3 | [phase-3.md](phase-3.md) | ✅ pass (local + live + manual) | ✅ Anju, 2026-12-09 |
-| 4 | phase-4.md | not started | – |
+| 4 | [phase-4.md](phase-4.md) | ✅ pass (local + live + golden 12/12); manual pending | – |
 | 5 | phase-5.md | not started | – |
 | 6 | phase-6.md | not started | – |
 | 7 | phase-7.md | not started | – |
