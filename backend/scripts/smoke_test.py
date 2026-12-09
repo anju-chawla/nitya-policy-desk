@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import secrets
 import sys
 import time
@@ -566,6 +567,15 @@ def _plain(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+def _has(text: str, term: str, original: str = "") -> bool:
+    """`term` appears in `text` (already plain) as whole words. Short all-caps terms such as
+    "IT" are matched case-sensitively against `original`, so the pronoun "it" doesn't count."""
+    if term.isupper() and len(term) <= 4 and original:
+        haystack = " ".join(unicodedata.normalize("NFKC", original).replace("*", "").split())
+        return re.search(rf"(?<!\w){re.escape(term)}(?!\w)", haystack) is not None
+    return re.search(rf"(?<!\w){re.escape(_plain(term))}(?!\w)", text) is not None
+
+
 def ask_paced(
     url: str, headers: dict[str, str], question: str, tries: int = 4
 ) -> tuple[list[tuple[str, dict[str, object]]], float | None, int]:
@@ -669,6 +679,12 @@ def phase4(ctx: Ctx) -> None:
         doc_id = str(expect(status, body, 202)["id"])
         doc = wait_until_done(f"{docs}/{doc_id}", auth(), 900)
         assert doc["status"] == "ready", why(doc)
+        for extra in spec.get("extra_documents", []):
+            with open(os.path.join(os.path.dirname(ctx.golden), extra["file"]), "rb") as f:
+                status, _, body = request("POST", docs, auth(), file=(extra["filename"], f.read()))
+            extra_id = str(expect(status, body, 202)["id"])
+            extra_doc = wait_until_done(f"{docs}/{extra_id}", auth(), 300)
+            assert extra_doc["status"] == "ready", why(extra_doc)
         right = cited = 0
         for item in spec["questions"]:
             events, first, waited = ask_paced(ask_url(), auth(), item["question"])
@@ -676,13 +692,17 @@ def phase4(ctx: Ctx) -> None:
             done = events[-1][1] if events and events[-1][0] == "done" else {}
             error = events[-1][1] if events and events[-1][0] == "error" else {}
             cites = done.get("citations") or []
+            if item.get("cite_file"):
+                cites = [c for c in cites if c.get("filename") == item["cite_file"]]  # type: ignore[union-attr]
             pages = sorted({c["page"] for c in cites if c.get("page")})  # type: ignore[union-attr]
             if item.get("unanswerable"):
                 ok_answer = NO_ANSWER in answer
                 ok_cite = not cites
             else:
                 text = _plain(answer)
-                ok_answer = all(any(_plain(k) in text for k in group) for group in item["expect"])
+                groups = item["expect"]
+                ok_answer = all(any(_has(text, k, answer) for k in g) for g in groups)
+                ok_answer = ok_answer and not any(_has(text, k) for k in item.get("forbid", []))
                 ok_cite = any(p in item["pages"] for p in pages)
             right += ok_answer
             cited += ok_cite

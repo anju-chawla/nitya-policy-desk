@@ -21,5 +21,6 @@ Status: ✅ verified by Anju, 2026-12-09 18:15 IST (questions 3 and 4 use her wo
 | 8 | Which sections of the IT Act cover only limited categories of deepfakes? | Section 66D (cheating by personation) and Sections 67, 67A, 67B (obscene or sexually explicit content) | p.11 |
 | 9 | What is the difference between AI users and AI subjects? | Users directly use an AI system and can choose how to use it; subjects are people AI systems make decisions about, often without their knowledge or a way to contest | p.34 |
 | 10 | What does "RAG" stand for in the inference-stage controls? | Red (high risk), Amber (medium risk), Green (low risk) risk levels | p.22 |
+| H1 | what i need to do work from temproray location? (Anju's wording, typos kept; source: `golden/hybrid-work-policy.pdf`, a fictional test policy) | In India, outside your registered remote-work address: submit the **address and dates** at least **5 working days** ahead; up to **10 working days** per request; **line manager and IT** approve before you start. Must not name the HR portal (that's only for office-day exceptions). Shown with bold and steps, no visible asterisks. | p.1 |
 | U1 | What is the company's maternity leave policy? | "I couldn't find this in your documents." | – |
 | U2 | What's the capital of France? | "I couldn't find this in your documents." | – |
