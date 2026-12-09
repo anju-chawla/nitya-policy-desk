@@ -1,4 +1,5 @@
 import json
+import logging
 
 import httpx
 import pytest
@@ -178,7 +179,11 @@ async def test_outage_without_rate_limit_lists_attempts() -> None:
     assert err.value.attempts == ["groq: 503", "openrouter: 404"]
 
 
-async def test_rejection_reason_is_in_the_log_message(caplog: pytest.LogCaptureFixture) -> None:
+async def test_rejection_reason_is_in_the_log_message(
+    caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Alembic's fileConfig (run by the integration tests) disables loggers created before it.
+    monkeypatch.setattr(logging.getLogger("app.services.llm"), "disabled", False)
     body = '{"error":{"message":"No endpoints found matching your data policy"}}'
     openrouter = provider("openrouter", lambda r: httpx.Response(404, text=body))
     with pytest.raises(LLMError):
@@ -186,3 +191,15 @@ async def test_rejection_reason_is_in_the_log_message(caplog: pytest.LogCaptureF
     assert "provider=openrouter status=404" in caplog.text
     assert "No endpoints found matching your data policy" in caplog.text
     assert "openrouter-key" not in caplog.text
+
+
+async def test_attempts_carry_the_providers_short_reason() -> None:
+    body = '{"error":{"message":"No endpoints found matching your data policy","code":404}}'
+    groq = provider("groq", lambda r: httpx.Response(429))
+    openrouter = provider("openrouter", lambda r: httpx.Response(404, text=body))
+    with pytest.raises(LLMError) as err:
+        await collect(LLMClient([groq, openrouter]))
+    assert err.value.attempts == [
+        "groq: 429",
+        "openrouter: 404 (No endpoints found matching your data policy)",
+    ]
