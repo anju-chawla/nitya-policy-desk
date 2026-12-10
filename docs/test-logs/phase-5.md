@@ -56,7 +56,7 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | In "Test Team", Settings → Invites → create a **member** invite → copy the link | A link appears with a Copy button; the list shows it as "Waiting" | ☐ pass ☐ fail | |
+| 1 | In "Test Team", Settings → Invites → create a **member** invite → copy the link | A link appears with a Copy button; the list shows it as "Waiting" | ✅ pass | Anju, 2026-12-10 13:25 IST |
 | 2 | Open the link in a private window, create an account with your second email | You come back to the invite, click Join, and land in "Test Team" | ☐ pass ☐ fail | |
 | 3 | As the member: ask a question; look for the upload area | The question is answered; there's no upload area | ☐ pass ☐ fail | |
 | 4 | As the owner: Settings → Members → Remove the member. Refresh the private window | It says "You no longer have access to that workspace." and shows your personal workspace | ☐ pass ☐ fail | |
