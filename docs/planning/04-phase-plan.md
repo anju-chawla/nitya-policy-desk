@@ -248,7 +248,7 @@ answer streams with correct citations, and the admin can't see the member's chat
 
 **Goal:** a company can run a pilot: HR invites employees, who ask questions.
 
-**Build:** migration `0006` (`workspace_invites`); invite create (link, optional email lock, role),
+**Build:** migration `0009` (`workspace_invites`); invite create (link, optional email lock, role),
 list, revoke, public preview, accept; member list, role change, remove, leave, ownership transfer;
 limits; settings page with Members and Invites tabs; `/invite/[token]` page.
 
