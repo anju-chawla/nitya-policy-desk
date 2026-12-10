@@ -743,7 +743,114 @@ def phase4(ctx: Ctx) -> None:
     check(ctx, 4, "Delete the test account", cleanup)
 
 
-PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3, phase4]
+# ---------------------------------------------------------------- Phase 5
+
+
+def phase5(ctx: Ctx) -> None:
+    tag = secrets.token_hex(4)
+    password = f"smoke-{secrets.token_urlsafe(12)}"
+    people = {
+        "owner": f"smoke+{tag}-owner@example.com",
+        "member": f"smoke+{tag}-member@example.com",
+    }
+    tokens: dict[str, str] = {}
+    state: dict[str, str] = {}
+
+    def auth(who: str) -> dict[str, str]:
+        return {"Authorization": f"Bearer {tokens[who]}"}
+
+    def setup() -> str:
+        for who, email in people.items():
+            status, _, body = request(
+                "POST",
+                f"{ctx.api}/auth/register",
+                json_body={"email": email, "password": password, "display_name": f"Smoke {who}"},
+            )
+            state[f"{who}_id"] = str(expect(status, body, 201)["id"])
+            status, _, body = request(
+                "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": password}
+            )
+            tokens[who] = str(expect(status, body, 200)["access_token"])
+        status, _, body = request(
+            "POST", f"{ctx.api}/workspaces", auth("owner"), json_body={"name": f"Smoke team {tag}"}
+        )
+        state["ws"] = str(expect(status, body, 201)["id"])
+        return f"owner + member accounts, team workspace {state['ws'][:8]}"
+
+    def invite_and_accept() -> str:
+        status, _, body = request(
+            "POST",
+            f"{ctx.api}/workspaces/{state['ws']}/invites",
+            auth("owner"),
+            json_body={"role": "member"},
+        )
+        url = str(expect(status, body, 201)["invite_url"])
+        assert "/invite/" in url, url
+        if ctx.frontend:  # FRONTEND_BASE_URL on the API must point at the site
+            assert url.startswith(ctx.frontend.rstrip("/") + "/invite/"), url
+        state["token"] = url.rsplit("/invite/", 1)[1]
+        status, _, body = request("GET", f"{ctx.api}/invites/{state['token']}")  # logged out
+        preview = expect(status, body, 200)
+        assert preview["workspace_name"] == f"Smoke team {tag}", preview
+        status, _, body = request(
+            "POST", f"{ctx.api}/invites/{state['token']}/accept", auth("member")
+        )
+        assert expect(status, body, 200)["role"] == "member"
+        status, _, body = request("GET", f"{ctx.api}/workspaces/{state['ws']}", auth("member"))
+        assert expect(status, body, 200)["role"] == "member"
+        return f"link {url.split('/invite/')[0]}/invite/…, preview works logged out, joined"
+
+    def member_asks() -> str:
+        url = f"{ctx.api}/workspaces/{state['ws']}/chat/ask"
+        events, _ = ask_stream(url, auth("member"), "What is the leave policy?")
+        assert events and events[-1][0] == "done", events[-1:]
+        return "member's question answered (no documents yet → fixed reply)"
+
+    def member_cannot_upload() -> str:
+        status, _, body = request(
+            "POST",
+            f"{ctx.api}/workspaces/{state['ws']}/documents",
+            auth("member"),
+            file=("member.pdf", tiny_pdf()),
+        )
+        expect(status, body, 403)
+        return "upload → 403"
+
+    def invite_single_use() -> str:
+        status, _, body = request("GET", f"{ctx.api}/invites/{state['token']}")
+        data = expect(status, body, 410)
+        error = data["error"]
+        assert isinstance(error, dict) and error["code"] == "invite_used", data
+        return str(error["message"])
+
+    def remove_member() -> str:
+        status, _, body = request(
+            "DELETE",
+            f"{ctx.api}/workspaces/{state['ws']}/members/{state['member_id']}",
+            auth("owner"),
+        )
+        expect(status, body, 204)
+        status, _, body = request("GET", f"{ctx.api}/workspaces/{state['ws']}", auth("member"))
+        expect(status, body, 404)
+        return "removed → workspace is 404 for them"
+
+    def cleanup() -> str:
+        for who in ("member", "owner"):
+            if who in tokens:
+                status, _, body = request("DELETE", f"{ctx.api}/users/me", auth(who))
+                expect(status, body, 204)
+        return "both test accounts and the team deleted"
+
+    check(ctx, 5, "Create owner, member and a team", setup)
+    check(ctx, 5, "Invite link: preview logged out, accept as member", invite_and_accept)
+    check(ctx, 5, "Member can ask", member_asks)
+    check(ctx, 5, "Member can't upload", member_cannot_upload)
+    check(ctx, 5, "Used invite is refused", invite_single_use)
+    check(ctx, 5, "Owner removes the member; access is gone", remove_member)
+    check(ctx, 5, "Delete the test accounts", cleanup)
+
+
+PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3, phase4, phase5]
 
 
 def main() -> int:
