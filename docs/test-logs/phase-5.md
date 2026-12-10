@@ -74,4 +74,4 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 - [x] Automated tests pass (Claude)
 - [x] Live smoke (Phase 5: 7/7) + browser tests (9/9) pass on the deployed URLs (Claude); golden set 13/13 on rerun
 - [x] Manual checklist done (Anju): 6/6 pass, 2026-12-10
-- [ ] **Approved to start Phase 6** (Anju, date): ______
+- [x] **Approved to start Phase 6** (Anju, 2026-12-10 14:01 IST)
