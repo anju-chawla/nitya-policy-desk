@@ -61,6 +61,8 @@ def settings(migrated_db: str) -> Settings:
         cors_origins=f"{ALLOWED_ORIGIN},http://localhost:3000",
         storage_backend="railway",
         jwt_secret=TEST_JWT_SECRET,
+        guest_cleanup_interval_minutes=0,  # tests run cleanup directly
+        rate_limit_enabled=False,  # rate-limit tests turn it on themselves
     )
 
 

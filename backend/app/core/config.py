@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     guest_ttl_minutes: int = 15
     guest_max_files: int = 3
     guest_max_questions: int = 20
+    guest_cleanup_interval_minutes: int = 10  # APScheduler job; 0 turns the job off (tests)
+
+    # Rate limits (slowapi, in-memory, one replica). false turns every limit off.
+    rate_limit_enabled: bool = True
 
     # Workspaces
     workspace_max_files: int = 50

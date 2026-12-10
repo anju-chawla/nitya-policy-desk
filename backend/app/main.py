@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api.routes import chat, documents, guest, health, invites, users, workspaces
+from app.api.routes import app_open, chat, documents, guest, health, invites, users, workspaces
 from app.core.auth import auth_backend, fastapi_users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
@@ -13,8 +13,10 @@ from app.core.logging import configure_logging
 from app.db.session import create_engine
 from app.schemas.users import UserCreate, UserRead
 from app.services.embeddings import build_embeddings
+from app.services.guest_cleanup import CleanupTrigger
 from app.services.ingestion.pipeline import IngestionRunner
 from app.services.llm import build_llm
+from app.services.scheduler import build_scheduler
 from app.services.storage.factory import build_storage
 
 
@@ -28,7 +30,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         runner: IngestionRunner = app.state.ingestion
         await runner.recover()  # documents a restart left half-processed
+        scheduler = build_scheduler(app.state.cleanup, settings.guest_cleanup_interval_minutes)
+        if scheduler is not None:
+            scheduler.start()
         yield
+        if scheduler is not None:
+            scheduler.shutdown(wait=False)
         await runner.drain()
         if app.state.embeddings is not None:
             await app.state.embeddings.aclose()
@@ -52,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.ingestion = IngestionRunner(
         app.state.sessionmaker, app.state.storage, app.state.embeddings, settings
     )
+    app.state.cleanup = CleanupTrigger(app.state, settings.guest_ttl_minutes)
 
     app.add_middleware(
         CORSMiddleware,
@@ -64,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
     prefix = settings.api_prefix
     app.include_router(health.router, prefix=prefix)
+    app.include_router(app_open.router, prefix=prefix)
     app.include_router(
         fastapi_users.get_auth_router(auth_backend), prefix=f"{prefix}/auth/jwt", tags=["auth"]
     )

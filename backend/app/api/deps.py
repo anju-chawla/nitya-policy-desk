@@ -43,7 +43,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings_dep)]
 
 
-def _parse_guest_id(raw: str | None) -> uuid.UUID | None:
+def parse_guest_id(raw: str | None) -> uuid.UUID | None:
     if raw is None:
         return None
     try:
@@ -80,7 +80,7 @@ async def require_guest(
     settings: SettingsDep,
     x_guest_session_id: Annotated[str | None, Header()] = None,
 ) -> GuestSession:
-    guest_id = _parse_guest_id(x_guest_session_id)
+    guest_id = parse_guest_id(x_guest_session_id)
     if guest_id is None:
         raise AppError("unauthorized", "Missing guest session.", status=401)
     return await get_live_guest(session, guest_id, settings.guest_ttl_minutes)
@@ -110,7 +110,7 @@ async def get_workspace_context(
         kind, role = row
         return WorkspaceContext(workspace_id, kind, kind == "guest", role, user.id, None)
 
-    guest_id = _parse_guest_id(x_guest_session_id)
+    guest_id = parse_guest_id(x_guest_session_id)
     if guest_id is None:
         raise AppError("unauthorized", "Please log in or start a guest session.", status=401)
     guest = await get_live_guest(session, guest_id, settings.guest_ttl_minutes)

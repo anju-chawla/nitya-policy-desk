@@ -23,3 +23,13 @@ class GuestSessionInfo(BaseModel):
     questions_used: int
     limits: GuestLimits
     last_seen_at: datetime
+
+
+class GuestClaimRequest(BaseModel):
+    target_workspace_id: uuid.UUID | None = None  # default: the user's personal workspace
+
+
+class GuestClaimResult(BaseModel):
+    workspace_id: uuid.UUID
+    documents_moved: int
+    conversations_moved: int
