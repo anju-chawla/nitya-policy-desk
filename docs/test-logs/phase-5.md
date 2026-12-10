@@ -4,8 +4,8 @@
 |---|---|
 | Date (IST) | 2026-12-10 |
 | Branch / commit | `main` @ `19010fa` (PR #12); log written at `cdadc5c` (local, not pushed yet) |
-| Backend URL | https://nitya-policy-desk-production.up.railway.app |
-| Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
+| Backend URL | (live API URL) |
+| Frontend URL | (live site URL) |
 | Storage backend during test | railway (local), gdrive (live) |
 | Overall result | ✅ Phase 5 live checks pass; golden set 13/13 on rerun after the quota reset |
 

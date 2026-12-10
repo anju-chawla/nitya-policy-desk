@@ -6,8 +6,8 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 ## Current phase
 
 **Phase 5 signed off by Anju (2026-12-10). Phase 6 (guest cleanup, claim-on-login, rate limiting) starting: waiting on Anju's rate-limit numbers.**
-Live: API https://nitya-policy-desk-production.up.railway.app · site https://nitya-policy-desk-kappa.vercel.app (both deploy from `main`).
-Live checks run from GitHub (`.github/workflows/live-smoke.yml`; edit `.github/live-targets.json` to trigger), because this cloud environment can't reach Railway/Vercel.
+Live: API on Railway, site on Vercel (both deploy from `main`). The URLs are kept out of this public repo (Anju, 2026-12-10): they live in the Railway/Vercel dashboards and in the `LIVE_API_URL` / `LIVE_SITE_URL` repository secrets. Never write them into files, docs, logs or the README.
+Live checks run from GitHub (`.github/workflows/live-smoke.yml`; dispatch it with `inputs[phase]=N`, or edit the phase in `.github/live-targets.json`), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
 
 | Phase | Scope | Status |

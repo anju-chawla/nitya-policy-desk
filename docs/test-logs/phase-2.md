@@ -4,8 +4,8 @@
 |---|---|
 | Date (IST) | 2026-12-09 12:40 (local run), 13:59 (live run with Drive) |
 | Branch / commit | `claude/project-thread-m9ulmz`, merged to `main` as `07cf05b` ([PR #3](https://github.com/anju-chawla/nitya-policy-desk/pull/3)) |
-| Backend URL | https://nitya-policy-desk-production.up.railway.app |
-| Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
+| Backend URL | (live API URL) |
+| Frontend URL | (live site URL) |
 | Storage backend during test | gdrive (live); railway volume (local) |
 | Overall result | ✅ PASS (local + live + manual 1–5); exit check 6 deferred with the Railway volume |
 

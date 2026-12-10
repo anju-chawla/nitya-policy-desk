@@ -4,8 +4,8 @@
 |---|---|
 | Date (IST) | 2026-12-08 20:46 (local), 21:28 (live) |
 | Branch / commit | merged to `main` in PR #1 (`491605d`); live checks on `788b1e6` |
-| Backend URL | https://nitya-policy-desk-production.up.railway.app |
-| Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
+| Backend URL | (live API URL) |
+| Frontend URL | (live site URL) |
 | Storage backend during test | n/a (no storage in Phase 0) |
 | Overall result | ✅ **PASS, signed off by Anju 2026-12-08 22:35 IST** |
 
@@ -31,7 +31,7 @@
 | Smoke test negative check: pgvector 0.6.0 must be rejected (spec needs ≥ 0.8) | same, against the 0.6.0 DB | 3 | **1 (expected)** | 0 | |
 | Browser e2e vs. local production build | `E2E_BASE_URL=http://localhost:3000 npx playwright test` | 1 | 0 | 0 | 1.0 s |
 | CI on GitHub (PR #1) | `backend-ci`, `frontend-ci` | ✅ | | | first frontend run failed, fixed (see below) |
-| Live smoke, backend (Phase 0), run from GitHub Actions `live-smoke` | `smoke_test.py --base-url https://nitya-policy-desk-production.up.railway.app` | 2 | 0 | 0 | /health 3.3 s (cold start), CORS 84 ms |
+| Live smoke, backend (Phase 0), run from GitHub Actions `live-smoke` | `smoke_test.py --base-url (live API URL)` | 2 | 0 | 0 | /health 3.3 s (cold start), CORS 84 ms |
 | **Final clean live run: smoke 4/4 + browser 1/1** (run [48110886481](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48110886481), 22:2x IST) | `live-smoke` workflow, both jobs | 5 | 0 | 0 | health 3.5 s (cold), browser 1.8 s |
 | **Live smoke, full Phase 0** (GitHub Actions run [48100153446](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48100153446)) | `smoke_test.py --base-url <railway> --frontend-url <vercel>` | 4 | 0 | 0 | health 149 ms, CORS allows Vercel, page 200 |
 | **Browser e2e (live Vercel site)** (run [48099737537](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48099737537), screenshot in its `playwright-results` artifact) | `npx playwright test` | 1 | 0 | 0 | 1.6 s; page showed "API healthy · pgvector 1.0.0" |
@@ -86,8 +86,8 @@ confirmed by the live smoke test.
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Open https://nitya-policy-desk-kappa.vercel.app | Page shows **"API healthy · pgvector 1.0.0"** in green | ✅ pass | Anju, 2026-12-08 22:18 IST |
-| 2 | Open https://nitya-policy-desk-production.up.railway.app/api/v1/health | JSON with `"status":"ok"` | ✅ pass | Anju, 2026-12-08 22:19 IST |
+| 1 | Open (live site URL) | Page shows **"API healthy · pgvector 1.0.0"** in green | ✅ pass | Anju, 2026-12-08 22:18 IST |
+| 2 | Open (live API URL)/api/v1/health | JSON with `"status":"ok"` | ✅ pass | Anju, 2026-12-08 22:19 IST |
 | 3 | GitHub → Actions tab | `backend-ci`, `frontend-ci` and `live-smoke` green on the latest runs | ✅ pass | Anju, 2026-12-08 22:35 IST |
 
 ## 4. Known issues / follow-ups

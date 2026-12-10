@@ -4,8 +4,8 @@
 |---|---|
 | Date (IST) | 2026-12-09 15:45 (local run), 16:09 (live run) |
 | Branch / commit | `claude/project-thread-m9ulmz`, merged to `main` as `3c0e97f` ([PR #4](https://github.com/anju-chawla/nitya-policy-desk/pull/4)) |
-| Backend URL | https://nitya-policy-desk-production.up.railway.app |
-| Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
+| Backend URL | (live API URL) |
+| Frontend URL | (live site URL) |
 | Storage backend during test | gdrive (live); railway volume (local) |
 | Embedding model | `gemini-embedding-2`, 768-d (Anju's choice, decision D13) |
 | Overall result | ✅ PASS (local + live + manual 5/5) |

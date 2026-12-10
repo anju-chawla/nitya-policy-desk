@@ -51,5 +51,5 @@ Don't create the folder by hand: the app can only see files and folders it creat
 
 ## D. Check
 
-Open `https://nitya-policy-desk-production.up.railway.app/api/v1/health` after the deploy.
+Open `<API URL>/api/v1/health` after the deploy.
 `storage_configured` should list both `"gdrive"` and `"railway"`.
