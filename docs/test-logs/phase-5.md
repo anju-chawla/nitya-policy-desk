@@ -7,7 +7,7 @@
 | Backend URL | https://nitya-policy-desk-production.up.railway.app |
 | Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
 | Storage backend during test | railway (local), gdrive (live) |
-| Overall result | ⚠ Phase 5 live checks pass; golden set blocked by the Gemini daily quota (rerun after reset) |
+| Overall result | ✅ Phase 5 live checks pass; golden set 13/13 on rerun after the quota reset |
 
 ## 1. Inputs received from Anju
 
@@ -29,7 +29,7 @@
 | CI on GitHub | backend-ci + frontend build on PR #12 | ✅ | 0 | – | – |
 | Live smoke (phases 0–5) | `smoke_test.py --phase 5 --golden …` ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48492309219)) | 37 | 1 (golden, quota) | 0 | ~4 min |
 | Browser e2e (live) | `npx playwright test` (same run) | 9 | 0 | 0 | 42 s |
-| Golden set | `smoke_test.py --golden` | – | – | not run | Gemini free embedding quota used up for the day (`embedding_quota`) by the many Phase 4 runs; rerun after the daily reset |
+| Golden set | `smoke_test.py --golden` ([rerun](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48503076895), 2026-12-10 13:53 IST) | 13 | 0 | 0 | ~5 min |
 
 New tests added this phase:
 - `tests/integration/test_invites.py` (24 tests): link preview without login; accept as member or admin gives that role; single use (`invite_used`), expired (`invite_expired`), revoked (`invite_revoked`), locked to another email (`invite_wrong_email`); 7-day lifetime; already a member (409); personal workspaces and guests can't invite; member limit (`workspace_member_limit`); tokens stored only as sha256 (checked in the DB row); role changes (admins can't change the owner, nobody becomes owner this way); the owner can't leave without transferring; members can't remove others but can leave; a removed member gets 404 at once and their chats in that workspace are deleted.
@@ -66,12 +66,12 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 ## 4. Known issues / follow-ups
 
 - No emails are sent (decision D9): share the link yourself.
-- Golden set couldn't run on 2026-12-10: the Gemini free tier's daily embedding limit was used up uploading the 42-page white paper in the Phase 4 reruns. Not a Phase 5 change; rerun after the reset (midnight Pacific, 1:30 PM IST).
+- Golden set couldn't run on 2026-12-10: the Gemini free tier's daily embedding limit was used up uploading the 42-page white paper in the Phase 4 reruns. Not a Phase 5 change; rerun after the reset (midnight Pacific, 1:30 PM IST). Rerun on 2026-12-10 13:46 IST: 38/38 smoke, golden answers 13/13 and citations 13/13 ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48503076895)).
 - Rate limits on invite routes (20/hour create, 10/min preview/accept) arrive with the rest of rate limiting in Phase 6.
 
 ## 5. Sign-off
 
 - [x] Automated tests pass (Claude)
-- [x] Live smoke (Phase 5: 7/7) + browser tests (9/9) pass on the deployed URLs (Claude); golden set pending quota reset
+- [x] Live smoke (Phase 5: 7/7) + browser tests (9/9) pass on the deployed URLs (Claude); golden set 13/13 on rerun
 - [x] Manual checklist done (Anju): 6/6 pass, 2026-12-10
 - [ ] **Approved to start Phase 6** (Anju, date): ______
