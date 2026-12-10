@@ -9,6 +9,12 @@ import type {
   DocumentList,
   GuestSessionCreated,
   GuestSessionInfo,
+  Invite,
+  InviteAccepted,
+  InviteCreated,
+  InvitePreview,
+  InviteRole,
+  Member,
   TokenResponse,
   User,
   WorkspaceDetail,
@@ -80,4 +86,39 @@ export const renameConversation = (workspaceId: string, conversationId: string, 
 export const deleteConversation = (workspaceId: string, conversationId: string) =>
   apiFetch<null>(`/workspaces/${workspaceId}/conversations/${conversationId}`, {
     method: "DELETE",
+  });
+
+export const listMembers = (workspaceId: string) =>
+  apiFetch<{ items: Member[] }>(`/workspaces/${workspaceId}/members`).then((r) => r.items);
+export const updateMemberRole = (workspaceId: string, userId: string, role: InviteRole) =>
+  apiFetch<Member>(`/workspaces/${workspaceId}/members/${userId}`, {
+    method: "PATCH",
+    ...json({ role }),
+  });
+export const removeMember = (workspaceId: string, userId: string) =>
+  apiFetch<null>(`/workspaces/${workspaceId}/members/${userId}`, {
+    method: "DELETE",
+  });
+export const transferOwnership = (workspaceId: string, userId: string) =>
+  apiFetch<WorkspaceDetail>(`/workspaces/${workspaceId}/transfer`, {
+    method: "POST",
+    ...json({ user_id: userId }),
+  });
+
+export const createInvite = (workspaceId: string, role: InviteRole, email: string | null) =>
+  apiFetch<InviteCreated>(`/workspaces/${workspaceId}/invites`, {
+    method: "POST",
+    ...json({ role, email }),
+  });
+export const listInvites = (workspaceId: string) =>
+  apiFetch<{ items: Invite[] }>(`/workspaces/${workspaceId}/invites`).then((r) => r.items);
+export const revokeInvite = (workspaceId: string, inviteId: string) =>
+  apiFetch<null>(`/workspaces/${workspaceId}/invites/${inviteId}`, {
+    method: "DELETE",
+  });
+export const previewInvite = (token: string) =>
+  apiFetch<InvitePreview>(`/invites/${encodeURIComponent(token)}`);
+export const acceptInvite = (token: string) =>
+  apiFetch<InviteAccepted>(`/invites/${encodeURIComponent(token)}/accept`, {
+    method: "POST",
   });

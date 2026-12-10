@@ -56,6 +56,15 @@ export function WorkspaceHome() {
           {title}
         </h1>
         <p className="text-zinc-600">{details}</p>
+        {session.status === "user" && session.notice && (
+          <p
+            role="status"
+            data-testid="workspace-notice"
+            className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          >
+            {session.notice}
+          </p>
+        )}
         <DocumentsPanel
           key={session.currentWorkspaceId}
           workspaceId={session.currentWorkspaceId}

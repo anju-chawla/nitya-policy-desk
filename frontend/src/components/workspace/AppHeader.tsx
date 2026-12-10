@@ -41,6 +41,13 @@ export function AppHeader() {
               ))}
             </select>
             <CreateTeamDialog />
+            <Link
+              href="/workspace/settings"
+              data-testid="workspace-settings-link"
+              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium"
+            >
+              Settings
+            </Link>
           </div>
         ) : (
           <span className="text-sm text-zinc-500">Guest workspace</span>
