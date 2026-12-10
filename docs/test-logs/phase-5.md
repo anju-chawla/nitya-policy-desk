@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Date (IST) | 2026-12-10 |
-| Branch / commit | `claude/project-thread-m9ulmz` @ `cdadc5c` (local, not pushed yet) |
+| Branch / commit | `main` @ `19010fa` (PR #12); log written at `cdadc5c` (local, not pushed yet) |
 | Backend URL | https://nitya-policy-desk-production.up.railway.app |
 | Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
 | Storage backend during test | railway (local), gdrive (live) |
-| Overall result | ⏳ local ✅; live checks run after the deploy |
+| Overall result | ⚠ Phase 5 live checks pass; golden set blocked by the Gemini daily quota (rerun after reset) |
 
 ## 1. Inputs received from Anju
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | A second email account for accepting an invite | ✅ | Anju, 2026-12-10 |
 | Confirm limits: 100 members per workspace, 3 team workspaces per user, 7-day invites | ✅ | Anju, 2026-12-10 |
-| `FRONTEND_BASE_URL` in Railway = the Vercel site | ☐ | Invite links are built from it. The live smoke test checks it. |
+| `FRONTEND_BASE_URL` in Railway = the Vercel site | ✅ | set by Anju 2026-12-10 (live invite link points at the Vercel site) |
 
 ## 2. Automated tests (run by Claude)
 
@@ -26,10 +26,10 @@
 | Frontend lint / typecheck / build | `npm run lint && npm run typecheck && npm run build` | ✅ | 0 | – | – |
 | Browser e2e (local, all phases) | `npx playwright test` against a local API + site | 9 | 0 | 0 | 8 s |
 | Phase 5 smoke (local) | `smoke_test.py --phase 5` against a local API | 7/7 (P5) | 0 | – | – |
-| CI on GitHub | after push | | | | |
-| Live smoke (phases 0–5) | `smoke_test.py --phase 5 --golden …` | | | | |
-| Browser e2e (live) | `npx playwright test` | | | | |
-| Golden set | `smoke_test.py --golden` | | | | |
+| CI on GitHub | backend-ci + frontend build on PR #12 | ✅ | 0 | – | – |
+| Live smoke (phases 0–5) | `smoke_test.py --phase 5 --golden …` ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48492309219)) | 37 | 1 (golden, quota) | 0 | ~4 min |
+| Browser e2e (live) | `npx playwright test` (same run) | 9 | 0 | 0 | 42 s |
+| Golden set | `smoke_test.py --golden` | – | – | not run | Gemini free embedding quota used up for the day (`embedding_quota`) by the many Phase 4 runs; rerun after the daily reset |
 
 New tests added this phase:
 - `tests/integration/test_invites.py` (24 tests): link preview without login; accept as member or admin gives that role; single use (`invite_used`), expired (`invite_expired`), revoked (`invite_revoked`), locked to another email (`invite_wrong_email`); 7-day lifetime; already a member (409); personal workspaces and guests can't invite; member limit (`workspace_member_limit`); tokens stored only as sha256 (checked in the DB row); role changes (admins can't change the owner, nobody becomes owner this way); the owner can't leave without transferring; members can't remove others but can leave; a removed member gets 404 at once and their chats in that workspace are deleted.
@@ -66,11 +66,12 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 ## 4. Known issues / follow-ups
 
 - No emails are sent (decision D9): share the link yourself.
+- Golden set couldn't run on 2026-12-10: the Gemini free tier's daily embedding limit was used up uploading the 42-page white paper in the Phase 4 reruns. Not a Phase 5 change; rerun after the reset (midnight Pacific, 1:30 PM IST).
 - Rate limits on invite routes (20/hour create, 10/min preview/accept) arrive with the rest of rate limiting in Phase 6.
 
 ## 5. Sign-off
 
-- [ ] Automated tests pass (Claude)
-- [ ] Live smoke + browser tests pass on the deployed URLs (Claude)
+- [x] Automated tests pass (Claude)
+- [x] Live smoke (Phase 5: 7/7) + browser tests (9/9) pass on the deployed URLs (Claude); golden set pending quota reset
 - [ ] Manual checklist done (Anju)
 - [ ] **Approved to start Phase 6** (Anju, date): ______
