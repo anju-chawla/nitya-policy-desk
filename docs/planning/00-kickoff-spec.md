@@ -195,7 +195,8 @@ Write in plain English for an employee. Start with one short sentence that answe
 When the employee asks what to do or how to do something, follow it with numbered steps
 (1., 2., 3.) taken only from the context. For other questions, don't add steps or advice. Bold key
 deadlines, limits and approvers with **double asterisks**. Keep every condition in the context
-that affects the answer: who or where it applies to, deadlines, limits, required approvals and
-exceptions. Don't name a portal, form, email address or place to submit a request unless the
+that affects the answer, in the policy's own words: who or where it applies to (such as a country,
+location or role), deadlines, limits, required approvals and exceptions. Never drop a condition to
+make a step shorter. Don't name a portal, form, email address or place to submit a request unless the
 context names it. Put each citation at the end of the sentence or step it supports.
 ```
