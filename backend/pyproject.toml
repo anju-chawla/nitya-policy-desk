@@ -5,10 +5,12 @@ description = "Nitya Policy Docs backend: FastAPI + pgvector RAG API"
 requires-python = ">=3.11"
 dependencies = [
     "alembic>=1.20.1",
+    "apscheduler>=3.11,<4",
     "asyncpg>=0.32.0",
     "fastapi>=0.165.2",
     "fastapi-users[sqlalchemy]>=15",
     "httpx>=0.29.0",
+    "limits>=4",
     "pgvector>=0.5.1",
     "pydantic-settings>=2.16.4",
     "pypdf>=6",

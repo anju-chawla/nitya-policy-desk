@@ -12,6 +12,8 @@ type Props = {
   workspaceId: string;
   isGuest: boolean;
   questionLimit: number | null;
+  /** Called after a question, so a guest's usage meter can update. */
+  onUsageChange?: () => void;
 };
 
 type Turn = ChatMessage & { pending?: boolean; error?: string };
@@ -22,7 +24,7 @@ function errorMessage(err: unknown): string {
     : "Something went wrong. Please try again.";
 }
 
-export function ChatPanel({ workspaceId, isGuest, questionLimit }: Props) {
+export function ChatPanel({ workspaceId, isGuest, questionLimit, onUsageChange }: Props) {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -82,6 +84,7 @@ export function ChatPanel({ workspaceId, isGuest, questionLimit }: Props) {
       await api.deleteConversation(workspaceId, id);
       if (id === activeId) newChat();
       await loadList();
+      onUsageChange?.();
     } catch (err) {
       setNotice({ text: errorMessage(err), rateLimited: false });
     }
@@ -151,6 +154,7 @@ export function ChatPanel({ workspaceId, isGuest, questionLimit }: Props) {
         },
       );
       await loadList();
+      onUsageChange?.();
     } catch (err) {
       const rateLimited = err instanceof ApiError && err.status === 429;
       setTurns((prev) => prev.slice(0, -2));
@@ -264,8 +268,12 @@ export function ChatPanel({ workspaceId, isGuest, questionLimit }: Props) {
           {notice && (
             <p
               role="alert"
-              data-testid="chat-notice"
-              className={`px-4 pb-2 text-sm ${notice.rateLimited ? "text-orange-700" : "text-red-700"}`}
+              data-testid={notice.rateLimited ? "rate-limit-banner" : "chat-notice"}
+              className={
+                notice.rateLimited
+                  ? "mx-3 mb-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-800"
+                  : "px-4 pb-2 text-sm text-red-700"
+              }
             >
               {notice.text}
             </p>

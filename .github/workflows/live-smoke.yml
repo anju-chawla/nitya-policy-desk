@@ -1,55 +1,59 @@
 name: live-smoke
 
 # Runs the phase-end live checks against the deployed app from GitHub's network.
-# Triggers: a push that changes .github/live-targets.json (URLs + phase live there),
-# or "Run workflow" in the Actions tab once this file is on the default branch.
+# The live URLs are repository secrets (LIVE_API_URL = backend root, LIVE_SITE_URL = site), so
+# they stay out of the public repo and GitHub masks them in the logs (Anju, 2026-12-10).
+# Triggers: a push that changes .github/live-targets.json (phase only), or "Run workflow" in the
+# Actions tab / the workflow_dispatch API.
 on:
   push:
     paths: [".github/live-targets.json"]
   workflow_dispatch:
     inputs:
-      base_url:
-        description: "Backend root URL (no /api/v1)"
-        required: true
-      frontend_url:
-        description: "Frontend URL (leave empty to skip browser tests)"
-        required: false
-        default: ""
       phase:
         description: "Run checks for phases 0..N"
         required: true
         default: "0"
+      browser:
+        description: "Also run the browser tests"
+        type: boolean
+        default: true
 
 jobs:
   targets:
     runs-on: ubuntu-latest
     outputs:
-      base_url: ${{ steps.t.outputs.base_url }}
-      frontend_url: ${{ steps.t.outputs.frontend_url }}
       phase: ${{ steps.t.outputs.phase }}
+      browser: ${{ steps.t.outputs.browser }}
     steps:
       - uses: actions/checkout@v4
       - id: t
         env:
-          IN_BASE: ${{ inputs.base_url }}
-          IN_FRONT: ${{ inputs.frontend_url }}
           IN_PHASE: ${{ inputs.phase }}
+          IN_BROWSER: ${{ inputs.browser }}
+          HAS_API: ${{ secrets.LIVE_API_URL != '' }}
+          HAS_SITE: ${{ secrets.LIVE_SITE_URL != '' }}
         run: |
-          if [ -n "$IN_BASE" ]; then
-            echo "base_url=$IN_BASE" >> "$GITHUB_OUTPUT"
-            echo "frontend_url=$IN_FRONT" >> "$GITHUB_OUTPUT"
-            echo "phase=$IN_PHASE" >> "$GITHUB_OUTPUT"
-          else
-            echo "base_url=$(jq -r .base_url .github/live-targets.json)" >> "$GITHUB_OUTPUT"
-            echo "frontend_url=$(jq -r .frontend_url .github/live-targets.json)" >> "$GITHUB_OUTPUT"
-            echo "phase=$(jq -r .phase .github/live-targets.json)" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_API" != "true" ]; then
+            echo "::error::Add the LIVE_API_URL repository secret (Settings > Secrets and variables > Actions)."
+            exit 1
           fi
+          if [ -n "$IN_PHASE" ]; then
+            echo "phase=$IN_PHASE" >> "$GITHUB_OUTPUT"
+            browser="$IN_BROWSER"
+          else
+            echo "phase=$(jq -r .phase .github/live-targets.json)" >> "$GITHUB_OUTPUT"
+            browser=true
+          fi
+          if [ "$HAS_SITE" != "true" ]; then browser=false; fi
+          echo "browser=$browser" >> "$GITHUB_OUTPUT"
 
   smoke:
     needs: targets
     runs-on: ubuntu-latest
-    # The golden set waits out the LLM free tier's per-minute token limit between questions.
-    timeout-minutes: 25
+    # The golden set waits out the LLM free tier's per-minute token limit between questions,
+    # and Phase 6+ leaves a guest idle for 17 minutes to watch it get cleaned up.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -57,8 +61,8 @@ jobs:
           python-version: "3.11"
       - name: API smoke test
         env:
-          BASE_URL: ${{ needs.targets.outputs.base_url }}
-          FRONTEND_URL: ${{ needs.targets.outputs.frontend_url }}
+          BASE_URL: ${{ secrets.LIVE_API_URL }}
+          FRONTEND_URL: ${{ secrets.LIVE_SITE_URL }}
           PHASE: ${{ needs.targets.outputs.phase }}
         run: |
           args=(--base-url "$BASE_URL" --phase "$PHASE")
@@ -67,22 +71,24 @@ jobs:
           if [ "$PHASE" -ge 4 ] && [ -f docs/test-logs/golden/white-paper.pdf ]; then
             args+=(--golden docs/test-logs/golden-set.json)
           fi
+          # Guest cleanup (Phase 6+): TTL is 15 min, so wait 17 before checking.
+          if [ "$PHASE" -ge 6 ]; then args+=(--cleanup-wait 17); fi
           python backend/scripts/smoke_test.py "${args[@]}"
 
   browser:
     # After the smoke job: the API ingests one document at a time, so the smoke test's long
     # PDFs would otherwise queue the browser test's uploads past their timeouts.
     needs: [targets, smoke]
-    if: ${{ always() && needs.targets.result == 'success' && needs.targets.outputs.frontend_url != '' }}
+    if: ${{ always() && needs.targets.result == 'success' && needs.targets.outputs.browser == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
     env:
-      E2E_BASE_URL: ${{ needs.targets.outputs.frontend_url }}
+      E2E_BASE_URL: ${{ secrets.LIVE_SITE_URL }}
       # Used by the e2e tests to delete the throwaway accounts they create.
-      E2E_API_BASE_URL: ${{ needs.targets.outputs.base_url }}/api/v1
+      LIVE_API_URL: ${{ secrets.LIVE_API_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -94,7 +100,10 @@ jobs:
       - name: Install browser
         timeout-minutes: 8
         run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: |
+          # The secret may hold the root URL with or without /api/v1.
+          root="${LIVE_API_URL%/}"; root="${root%/api/v1}"
+          E2E_API_BASE_URL="$root/api/v1" npx playwright test
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

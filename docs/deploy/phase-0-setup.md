@@ -19,7 +19,7 @@ values straight into Railway and Vercel. Send me only the two URLs at the end.
    - `STORAGE_BACKEND` = `gdrive`
    - `CORS_ORIGINS` = leave as `http://localhost:3000` for now (you'll update it in step C)
 6. **Settings → Networking → Generate Domain.** Copy the URL, e.g.
-   `https://nitya-policy-desk-production.up.railway.app`.
+   the live API URL.
 7. Open `<that URL>/api/v1/health`. You should see `"status":"ok"` and a `pgvector` version.
 
 ## B. Vercel (frontend)

@@ -4,8 +4,8 @@
 |---|---|
 | Date (IST) | 2026-12-09 20:20 |
 | Branch / commit | `main` @ `a75fb1d` (PRs #5, #6, #7, #8) |
-| Backend URL | https://nitya-policy-desk-production.up.railway.app |
-| Frontend URL | https://nitya-policy-desk-kappa.vercel.app |
+| Backend URL | (live API URL) |
+| Frontend URL | (live site URL) |
 | Storage backend during test | gdrive |
 | Overall result | ✅ PASS (automated + live); manual checks pending |
 

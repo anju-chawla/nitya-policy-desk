@@ -1,6 +1,4 @@
 {
-  "base_url": "https://nitya-policy-desk-production.up.railway.app",
-  "frontend_url": "https://nitya-policy-desk-kappa.vercel.app",
-  "phase": 0,
-  "run_note": "Phase 0: re-run after Railway redeploy (502 during restart)"
+  "phase": 5,
+  "run_note": "Live URLs are repository secrets LIVE_API_URL and LIVE_SITE_URL (kept out of the public repo)"
 }

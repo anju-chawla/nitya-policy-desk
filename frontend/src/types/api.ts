@@ -60,6 +60,12 @@ export type GuestSessionInfo = {
   last_seen_at: string;
 };
 
+export type GuestClaimResult = {
+  workspace_id: string;
+  documents_moved: number;
+  conversations_moved: number;
+};
+
 export type DocumentStatus = "pending" | "processing" | "ready" | "failed";
 
 export type DocumentItem = {

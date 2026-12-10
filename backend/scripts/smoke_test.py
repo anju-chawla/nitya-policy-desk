@@ -49,6 +49,7 @@ class Ctx:
     long_pdf: str | None = None
     golden: str | None = None
     golden_rows: list[dict[str, object]] = field(default_factory=list)
+    cleanup_wait_minutes: int = 0  # Phase 6: wait this long for a guest to be cleaned up
     results: list[Result] = field(default_factory=list)
 
 
@@ -850,7 +851,105 @@ def phase5(ctx: Ctx) -> None:
     check(ctx, 5, "Delete the test accounts", cleanup)
 
 
-PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3, phase4, phase5]
+# ---------------------------------------------------------------- Phase 6
+
+
+def new_guest_session(ctx: Ctx) -> tuple[str, dict[str, str]]:
+    status, _, body = request("POST", f"{ctx.api}/guest/sessions")
+    data = expect(status, body, 201)
+    return str(data["workspace_id"]), {"X-Guest-Session-Id": str(data["guest_session_id"])}
+
+
+def guest_txt(ctx: Ctx, ws: str, gh: dict[str, str], name: str) -> str:
+    text = b"Smoke travel policy. Claims are filed within 30 days of the trip.\n"
+    status, _, body = request("POST", f"{ctx.api}/workspaces/{ws}/documents", gh, file=(name, text))
+    doc_id = str(expect(status, body, 202)["id"])
+    doc = wait_until_done(f"{ctx.api}/workspaces/{ws}/documents/{doc_id}", gh, 120)
+    assert doc["status"] == "ready", why(doc)
+    return doc_id
+
+
+def phase6(ctx: Ctx) -> None:
+    tag = secrets.token_hex(4)
+    email = f"smoke+{tag}-claim@example.com"
+    password = f"smoke-{secrets.token_urlsafe(12)}"
+    state: dict[str, str] = {}
+
+    def app_open() -> str:
+        status, _, body = request("POST", f"{ctx.api}/app/open")
+        expect(status, body, 202)
+        return "202, cleanup started in the background (at most once a minute)"
+
+    def claim_flow() -> str:
+        ws, gh = new_guest_session(ctx)
+        guest_txt(ctx, ws, gh, f"smoke-claim-{tag}.txt")
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/register", json_body={"email": email, "password": password}
+        )
+        expect(status, body, 201)
+        status, _, body = request(
+            "POST", f"{ctx.api}/auth/jwt/login", form={"username": email, "password": password}
+        )
+        state["token"] = str(expect(status, body, 200)["access_token"])
+        uh = {"Authorization": f"Bearer {state['token']}"}
+        status, _, body = request("POST", f"{ctx.api}/guest/claim", {**uh, **gh}, json_body={})
+        moved = expect(status, body, 200)
+        assert moved["documents_moved"] == 1, moved
+        status, _, body = request(
+            "GET", f"{ctx.api}/workspaces/{moved['workspace_id']}/documents", uh
+        )
+        items = expect(status, body, 200)["items"]
+        assert isinstance(items, list) and len(items) == 1, items
+        assert items[0]["status"] == "ready", items[0]
+        status, _, body = request("POST", f"{ctx.api}/guest/claim", {**uh, **gh}, json_body={})
+        expect(status, body, 410)  # second claim of the same session
+        return "guest file moved to the personal workspace (still ready); second claim → 410"
+
+    def guest_rate_limit() -> str:
+        ws, gh = new_guest_session(ctx)
+        url = f"{ctx.api}/workspaces/{ws}/chat/ask"
+        for i in range(5):  # no documents: fixed reply, no LLM call
+            events, _ = ask_stream(url, gh, f"Question {i}?")
+            assert events and events[-1][0] == "done", events[-1:]
+        status, headers, body = request("POST", url, gh, json_body={"question": "One more?"})
+        data = expect(status, body, 429)
+        error = data["error"]
+        assert isinstance(error, dict) and error["code"] == "rate_limited", data
+        assert int(headers["retry-after"]) >= 1, headers
+        return f"6th question in a minute → 429, Retry-After {headers['retry-after']} s"
+
+    def cleanup_expires_guest() -> str:
+        ws, gh = new_guest_session(ctx)
+        guest_txt(ctx, ws, gh, f"smoke-cleanup-{tag}.txt")
+        wait = ctx.cleanup_wait_minutes * 60
+        time.sleep(wait)  # no heartbeat: the session goes stale
+        request("POST", f"{ctx.api}/app/open")
+        deadline = time.monotonic() + 120
+        while True:
+            status, _, body = request("GET", f"{ctx.api}/guest/sessions/me", gh)
+            if status == 401:
+                break
+            assert time.monotonic() < deadline, f"guest still alive: {status} {body[:200]!r}"
+            time.sleep(10)
+            request("POST", f"{ctx.api}/app/open")
+        return f"after {ctx.cleanup_wait_minutes} min idle the guest and its file were cleaned up"
+
+    def cleanup() -> str:
+        if "token" in state:
+            uh = {"Authorization": f"Bearer {state['token']}"}
+            status, _, body = request("DELETE", f"{ctx.api}/users/me", uh)
+            expect(status, body, 204)
+        return "test account (and the claimed file) deleted"
+
+    check(ctx, 6, "App open starts cleanup", app_open)
+    check(ctx, 6, "Claim a guest's file after sign-up", claim_flow)
+    check(ctx, 6, "Guest rate limit on asking", guest_rate_limit)
+    if ctx.cleanup_wait_minutes:
+        check(ctx, 6, "Idle guest is cleaned up", cleanup_expires_guest)
+    check(ctx, 6, "Delete the test account", cleanup)
+
+
+PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3, phase4, phase5, phase6]
 
 
 def main() -> int:
@@ -861,17 +960,25 @@ def main() -> int:
     parser.add_argument("--min-pgvector", default="0.8.0")
     parser.add_argument("--long-pdf", help="a 30+ page PDF to time (Phase 3 memory check)")
     parser.add_argument("--golden", help="golden set JSON, e.g. docs/test-logs/golden-set.json")
+    parser.add_argument(
+        "--cleanup-wait",
+        type=int,
+        default=0,
+        help="Phase 6: minutes to leave a guest idle before checking it was cleaned up (17)",
+    )
     parser.add_argument("--json", action="store_true", help="print results as JSON")
     args = parser.parse_args()
 
     if args.phase >= len(PHASES):
         parser.error(f"checks exist for phases 0..{len(PHASES) - 1}")
     ctx = Ctx(
-        api=args.base_url.rstrip("/") + "/api/v1",
+        # Accept the root URL with or without /api/v1 (the LIVE_API_URL secret may hold either).
+        api=args.base_url.rstrip("/").removesuffix("/api/v1") + "/api/v1",
         frontend=args.frontend_url,
         min_pgvector=version_tuple(args.min_pgvector),
         long_pdf=args.long_pdf,
         golden=args.golden,
+        cleanup_wait_minutes=args.cleanup_wait,
     )
     for run in PHASES[: args.phase + 1]:
         run(ctx)

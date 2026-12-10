@@ -10,8 +10,8 @@ The next phase starts only after sign-off. Template: [TEMPLATE.md](TEMPLATE.md).
 | 2 | [phase-2.md](phase-2.md) | ✅ pass (local + live + manual) | ✅ Anju, 2026-12-09 |
 | 3 | [phase-3.md](phase-3.md) | ✅ pass (local + live + manual) | ✅ Anju, 2026-12-09 |
 | 4 | [phase-4.md](phase-4.md) | ✅ pass (local + live; golden 12/12 run 4, 11/13 runs 5–7); manual 3 pass, 1 partial, 1 deferred | Anju, 2026-12-10 |
-| 5 | [phase-5.md](phase-5.md) | ⏳ local ✅ (375 tests, 9 browser); live pending | – |
-| 6 | phase-6.md | not started | – |
+| 5 | [phase-5.md](phase-5.md) | ✅ pass (local + live; smoke 38/38, browser 9/9, golden 13/13); manual 6/6 pass | Anju, 2026-12-10 |
+| 6 | [phase-6.md](phase-6.md) | ⏳ local ✅ (397 backend, 10 browser, smoke 41/41); live pending push + secrets | – |
 | 7 | phase-7.md | not started | – |
 
 Golden questions (from Phase 4) live in `golden-set.md` and are re-run every phase from then on.

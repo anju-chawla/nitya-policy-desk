@@ -37,6 +37,8 @@ type Props = {
   workspaceId: string;
   canUpload: boolean;
   isGuest: boolean;
+  /** Called after an upload, so a guest's usage meter can update. */
+  onUsageChange?: () => void;
 };
 
 function errorMessage(err: unknown): string {
@@ -45,7 +47,7 @@ function errorMessage(err: unknown): string {
     : "Something went wrong. Please try again.";
 }
 
-export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
+export function DocumentsPanel({ workspaceId, canUpload, isGuest, onUsageChange }: Props) {
   const [list, setList] = useState<DocumentList | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -110,6 +112,7 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest }: Props) {
         patchUpload(key, { progress: p }),
       );
       setUploads((prev) => prev.filter((u) => u.key !== key));
+      onUsageChange?.();
       if (doc.duplicate_of) {
         setNotice(
           `"${doc.filename}" looks identical to a file that's already here.`,

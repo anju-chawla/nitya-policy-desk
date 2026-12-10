@@ -5,9 +5,9 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Phase 4 signed off by Anju (2026-12-10). Phase 5 (team workspaces: invites, members, roles UI) built locally; live checks pending.**
-Live: API https://nitya-policy-desk-production.up.railway.app · site https://nitya-policy-desk-kappa.vercel.app (both deploy from `main`).
-Live checks run from GitHub (`.github/workflows/live-smoke.yml`; edit `.github/live-targets.json` to trigger), because this cloud environment can't reach Railway/Vercel.
+**Phase 5 signed off by Anju (2026-12-10). Phase 6 (guest cleanup, claim-on-login, rate limiting) built locally; waiting on the LIVE_API_URL / LIVE_SITE_URL secrets.**
+Live: API on Railway, site on Vercel (both deploy from `main`). The URLs are kept out of this public repo (Anju, 2026-12-10): they live in the Railway/Vercel dashboards and in the `LIVE_API_URL` / `LIVE_SITE_URL` repository secrets. Never write them into files, docs, logs or the README.
+Live checks run from GitHub (`.github/workflows/live-smoke.yml`; dispatch it with `inputs[phase]=N`, or edit the phase in `.github/live-targets.json`), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
 
 | Phase | Scope | Status |
@@ -17,8 +17,8 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 | 2 | Storage (Drive / Railway volume), upload, list, delete, migrate script | ✅ signed off 2026-12-09 (Drive only; volume deferred) |
 | 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | ✅ signed off 2026-12-09 |
 | 4 | Ask: retrieval, streamed answers, citations, private chat history | ✅ signed off 2026-12-10 (snippet issue known) |
-| 5 | Team workspaces: invites, members, roles UI | in progress (local ✅) |
-| 6 | Guest cleanup, claim-on-login, rate limiting | not started |
+| 5 | Team workspaces: invites, members, roles UI | ✅ signed off 2026-12-10 |
+| 6 | Guest cleanup, claim-on-login, rate limiting | in progress |
 | 7 | Polish, README GIF, architecture diagram, e2e smoke test | not started |
 
 ## Stack
@@ -40,7 +40,7 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
   when every provider is rate limited, asks fail with `llm_rate_limited` + `retry_after`.
 - Embeddings: Gemini `gemini-embedding-2` (Anju, 2026-12-09; spec said 001), 768 dimensions, batched, task prefixes instead of taskType; `vector(768)` + HNSW (cosine).
 - Background work: FastAPI background tasks (ingestion), APScheduler (guest cleanup every 10 min).
-- Rate limiting: slowapi (in-memory, single replica).
+- Rate limiting: one ASGI middleware on `limits` (slowapi's engine; in-memory, single replica), rules in `app/core/rate_limit.py`.
 
 ## Hard rules
 

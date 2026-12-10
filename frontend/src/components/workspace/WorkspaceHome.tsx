@@ -15,7 +15,7 @@ const ROLE_LABEL = {
 } as const;
 
 export function WorkspaceHome() {
-  const { session } = useSession();
+  const { session, refreshGuest } = useSession();
   const router = useRouter();
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function WorkspaceHome() {
   } else {
     const { guest } = session;
     title = "Guest workspace";
-    details = `Up to ${guest.limits.files} files and ${guest.limits.questions} questions. Deleted 15 minutes after you leave.`;
+    details = `Up to ${guest.limits.files} files and ${guest.limits.questions} questions. Deleted 15 minutes after you leave. Log in to keep them.`;
     canUpload = true;
   }
 
@@ -70,6 +70,7 @@ export function WorkspaceHome() {
           workspaceId={session.currentWorkspaceId}
           canUpload={canUpload}
           isGuest={session.status === "guest"}
+          onUsageChange={session.status === "guest" ? refreshGuest : undefined}
         />
         <ChatPanel
           key={`chat-${session.currentWorkspaceId}`}
@@ -78,6 +79,7 @@ export function WorkspaceHome() {
           questionLimit={
             session.status === "guest" ? session.guest.limits.questions : null
           }
+          onUsageChange={session.status === "guest" ? refreshGuest : undefined}
         />
       </main>
     </>
