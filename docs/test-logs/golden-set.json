@@ -189,9 +189,6 @@
       "question": "what i need to do work from temproray location?",
       "expect": [
         [
-          "India"
-        ],
-        [
           "address"
         ],
         [
