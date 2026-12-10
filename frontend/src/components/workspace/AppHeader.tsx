@@ -50,7 +50,10 @@ export function AppHeader() {
             </Link>
           </div>
         ) : (
-          <span className="text-sm text-zinc-500">Guest workspace</span>
+          <span data-testid="guest-usage" className="text-sm text-zinc-600">
+            {session.guest.files_used} of {session.guest.limits.files} files ·{" "}
+            {session.guest.questions_used} of {session.guest.limits.questions} questions
+          </span>
         )}
 
         <div className="ml-auto flex items-center gap-3 text-sm">
@@ -78,6 +81,13 @@ export function AppHeader() {
               >
                 Guest
               </span>
+              <Link
+                href="/login"
+                data-testid="guest-login"
+                className="font-medium text-zinc-900 underline"
+              >
+                Log in
+              </Link>
               <Link href="/register" className="font-medium text-zinc-900 underline">
                 Create account
               </Link>

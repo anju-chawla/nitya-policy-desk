@@ -37,6 +37,8 @@ type SessionActions = {
   switchWorkspace: (id: string) => void;
   /** Reload the workspace list (after joining or leaving), optionally switching to `selectId`. */
   refreshWorkspaces: (selectId?: string, notice?: string | null) => Promise<void>;
+  /** Reload a guest's usage (files and questions used) after an upload or a question. */
+  refreshGuest: () => Promise<void>;
 };
 
 const SessionContext = createContext<(SessionActions & { session: Session }) | null>(null);
@@ -65,6 +67,37 @@ async function loadUser(): Promise<Session> {
 async function loadGuest(): Promise<Session> {
   const guest = await api.getGuestSession();
   return { status: "guest", guest, currentWorkspaceId: guest.workspace_id };
+}
+
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+/**
+ * After login or register in a tab that was a guest: move the guest's files and chats into
+ * the user's personal workspace. Returns the notice to show, or null when there was nothing.
+ */
+async function claimGuestData(guestId: string): Promise<string | null> {
+  for (let attempt = 0; attempt < 12; attempt++) {
+    try {
+      const r = await api.claimGuest(guestId);
+      if (r.documents_moved === 0 && r.conversations_moved === 0) return null;
+      setSavedWorkspaceId(r.workspace_id);
+      return `We kept your ${plural(r.documents_moved, "document")} and ${plural(r.conversations_moved, "conversation")}.`;
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "claim_processing") {
+        await sleep((err.retryAfter ?? 5) * 1000); // files still processing: wait and retry
+        continue;
+      }
+      if (err instanceof ApiError && err.code === "guest_session_expired") return null;
+      return err instanceof ApiError
+        ? `Your guest files couldn't be kept: ${err.message}`
+        : "Your guest files couldn't be kept.";
+    }
+  }
+  return "Your guest files are still processing, so they couldn't be kept.";
 }
 
 /** Rebuilds the session from storage. Expired tokens or guest ids are cleared. */
@@ -99,6 +132,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    api.appOpen().catch(() => undefined); // lets the API clean up expired guests
     restore()
       .catch((err: unknown) => ({
         status: "anonymous" as const,
@@ -130,8 +164,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(async (email: string, password: string) => {
     const { access_token } = await api.login(email, password);
     setToken(access_token);
+    const guestId = getGuestId();
+    const notice = guestId ? await claimGuestData(guestId) : null;
     setGuestId(null);
-    setSession(await loadUser());
+    const next = await loadUser();
+    setSession(next.status === "user" && notice ? { ...next, notice } : next);
   }, []);
 
   const register = useCallback(
@@ -190,6 +227,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setSession(next.status === "user" && notice !== null ? { ...next, notice } : next);
   }, []);
 
+  const refreshGuest = useCallback(async () => {
+    try {
+      const guest = await api.getGuestSession();
+      setSession((prev) => (prev.status === "guest" ? { ...prev, guest } : prev));
+    } catch {
+      // the heartbeat notices an expired session
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       session,
@@ -200,6 +246,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       createTeam,
       switchWorkspace,
       refreshWorkspaces,
+      refreshGuest,
     }),
     [
       session,
@@ -210,6 +257,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       createTeam,
       switchWorkspace,
       refreshWorkspaces,
+      refreshGuest,
     ],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

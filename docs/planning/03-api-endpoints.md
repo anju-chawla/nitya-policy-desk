@@ -37,7 +37,7 @@ them, return **404**, not 403. Inside a workspace you're in, a role that's too l
 | 413 | `file_too_large` |
 | 415 | `unsupported_file_type`, `content_mismatch` |
 | 422 | `validation_error` |
-| 429 | `rate_limited` (slowapi, sends `Retry-After`), `guest_file_limit`, `guest_question_limit`, `workspace_file_limit`, `workspace_member_limit`, `team_workspace_limit` |
+| 429 | `rate_limited` (sends `Retry-After`), `guest_file_limit`, `guest_question_limit`, `workspace_file_limit`, `workspace_member_limit`, `team_workspace_limit` |
 | 503 | `llm_unavailable`, `embedding_unavailable` |
 
 ## Endpoints
@@ -93,7 +93,7 @@ Password reset and email verification are left out of the MVP. *Recommendation.*
 | POST | `/guest/sessions` | Public | – | `201 {guest_session_id, workspace_id, limits:{files:3, questions:20}, ttl_minutes:15}` |
 | GET | `/guest/sessions/me` | Guest | – | `200 {guest_session_id, workspace_id, files_used, questions_used, limits, last_seen_at}` |
 | POST | `/guest/heartbeat` | Guest | – | `204`. Returns `401 guest_session_expired` if already cleaned up; the frontend then starts a new session. |
-| POST | `/guest/claim` | User **and** `X-Guest-Session-Id` | `{target_workspace_id?}` (default: personal workspace; must be Admin there) | `200 {workspace_id, documents_moved, conversations_moved}`. See decision D1. |
+| POST | `/guest/claim` | User **and** `X-Guest-Session-Id` | `{target_workspace_id?}` (default: personal workspace; must be Admin there) | `200 {workspace_id, documents_moved, conversations_moved}`. See decision D1. Errors: `410 guest_session_expired` (expired or already claimed), `409 claim_processing` + `Retry-After` (a file is still processing; the frontend retries), `429 workspace_file_limit`, 403/404 for the target. |
 
 ### Documents (shared within a workspace)
 
@@ -151,22 +151,28 @@ data: {"code":"llm_unavailable","message":"The AI service is busy. Please try ag
   documents." text and makes no LLM call.
 - The frontend reads the stream with `fetch` + `ReadableStream` (`EventSource` can't POST or send headers).
 
-## Rate limits (slowapi, in-memory, one replica)
+## Rate limits (in-memory, one replica)
 
 Key: user id if logged in, else guest session id, else client IP (first `X-Forwarded-For` hop from
-Railway's proxy). *Numbers are a recommendation, all set in config.*
+Railway's proxy: `X-Real-IP`, else the first `X-Forwarded-For` hop). Built as one ASGI middleware
+on the `limits` library (slowapi's engine), because slowapi's decorators can't reach the
+fastapi-users login/register routes. Rules live in `app/core/rate_limit.py`; `RATE_LIMIT_ENABLED=false`
+turns them all off. Over the limit: `429 rate_limited`, "Slow down, try again in N seconds.", `Retry-After`.
+*Phase 6 adjusted numbers (pending Anju's confirmation): login 30/min, sign-up 20/hour, guest uploads
+6/min, because the plan's numbers blocked the browser tests run from one IP and made the 4th guest
+file look rate limited instead of showing the 3-file limit.*
 
 | Route | Guest | User | IP (public) |
 |---|---|---|---|
 | `POST …/chat/ask` | 5/min | 15/min | – |
-| `POST …/documents` | 3/min | 10/min | – |
+| `POST …/documents` | 6/min | 10/min | – |
 | `POST …/invites` | – | 20/hour | – |
 | `POST /invites/{token}/accept`, `GET /invites/{token}` | – | – | 10/min |
-| `POST /auth/jwt/login` | – | – | 5/min |
-| `POST /auth/register` | – | – | 3/hour |
+| `POST /auth/jwt/login` | – | – | 30/min |
+| `POST /auth/register` | – | – | 20/hour |
 | `POST /guest/sessions` | – | – | 10/hour |
 | `POST /app/open` | – | – | 10/min |
-| everything else | 60/min | 120/min | – |
+| everything else (not `/health`, not CORS preflights) | 60/min | 120/min | – (no identity: 120/min by IP) |
 
 ## Product limits (separate from rate limits)
 

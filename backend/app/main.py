@@ -10,6 +10,7 @@ from app.core.auth import auth_backend, fastapi_users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
+from app.core.rate_limit import RateLimiter, RateLimitMiddleware
 from app.db.session import create_engine
 from app.schemas.users import UserCreate, UserRead
 from app.services.embeddings import build_embeddings
@@ -61,6 +62,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.cleanup = CleanupTrigger(app.state, settings.guest_ttl_minutes)
 
+    # Added before CORS, so CORS wraps it and 429 answers still carry CORS headers.
+    app.state.rate_limiter = RateLimiter(settings.jwt_secret)
+    if settings.rate_limit_enabled:
+        app.add_middleware(
+            RateLimitMiddleware, limiter=app.state.rate_limiter, api_prefix=settings.api_prefix
+        )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

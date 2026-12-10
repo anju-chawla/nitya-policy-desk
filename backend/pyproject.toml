@@ -10,12 +10,12 @@ dependencies = [
     "fastapi>=0.165.2",
     "fastapi-users[sqlalchemy]>=15",
     "httpx>=0.29.0",
+    "limits>=4",
     "pgvector>=0.5.1",
     "pydantic-settings>=2.16.4",
     "pypdf>=6",
     "python-docx>=1.2.0",
     "python-multipart>=0.0.34",
-    "slowapi>=0.1.9",
     "sqlalchemy[asyncio]>=2.0.36,<2.1",
     "uvicorn[standard]>=0.56.0",
 ]

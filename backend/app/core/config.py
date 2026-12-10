@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     guest_max_questions: int = 20
     guest_cleanup_interval_minutes: int = 10  # APScheduler job; 0 turns the job off (tests)
 
-    # Rate limits (slowapi, in-memory, one replica). false turns every limit off.
+    # Rate limits (app/core/rate_limit.py, in-memory, one replica). false turns every limit off.
     rate_limit_enabled: bool = True
 
     # Workspaces

@@ -5,7 +5,7 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Phase 5 signed off by Anju (2026-12-10). Phase 6 (guest cleanup, claim-on-login, rate limiting) starting: waiting on Anju's rate-limit numbers.**
+**Phase 5 signed off by Anju (2026-12-10). Phase 6 (guest cleanup, claim-on-login, rate limiting) built locally; waiting on Anju's rate-limit numbers and the LIVE_API_URL / LIVE_SITE_URL secrets.**
 Live: API on Railway, site on Vercel (both deploy from `main`). The URLs are kept out of this public repo (Anju, 2026-12-10): they live in the Railway/Vercel dashboards and in the `LIVE_API_URL` / `LIVE_SITE_URL` repository secrets. Never write them into files, docs, logs or the README.
 Live checks run from GitHub (`.github/workflows/live-smoke.yml`; dispatch it with `inputs[phase]=N`, or edit the phase in `.github/live-targets.json`), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
@@ -40,7 +40,7 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
   when every provider is rate limited, asks fail with `llm_rate_limited` + `retry_after`.
 - Embeddings: Gemini `gemini-embedding-2` (Anju, 2026-12-09; spec said 001), 768 dimensions, batched, task prefixes instead of taskType; `vector(768)` + HNSW (cosine).
 - Background work: FastAPI background tasks (ingestion), APScheduler (guest cleanup every 10 min).
-- Rate limiting: slowapi (in-memory, single replica).
+- Rate limiting: one ASGI middleware on `limits` (slowapi's engine; in-memory, single replica), rules in `app/core/rate_limit.py`.
 
 ## Hard rules
 

@@ -73,7 +73,7 @@ nitya-policy-desk/                  # repo root (product name: Nitya Policy Docs
     │   │   ├── config.py           # pydantic-settings; every env var is declared here
     │   │   ├── logging.py
     │   │   ├── errors.py           # error codes + exception handlers (uniform JSON errors)
-    │   │   └── rate_limit.py       # slowapi Limiter, key function (user / guest / IP)
+    │   │   └── rate_limit.py       # rate-limit middleware (limits), key: user / guest / IP
     │   ├── db/
     │   │   ├── base.py             # DeclarativeBase
     │   │   └── session.py          # async engine (asyncpg), session dependency

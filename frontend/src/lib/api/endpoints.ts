@@ -7,6 +7,7 @@ import type {
   ConversationSummary,
   DocumentItem,
   DocumentList,
+  GuestClaimResult,
   GuestSessionCreated,
   GuestSessionInfo,
   Invite,
@@ -55,6 +56,15 @@ export const startGuestSession = () =>
   apiFetch<GuestSessionCreated>("/guest/sessions", { method: "POST" });
 export const getGuestSession = () => apiFetch<GuestSessionInfo>("/guest/sessions/me");
 export const guestHeartbeat = () => apiFetch<null>("/guest/heartbeat", { method: "POST" });
+/** Called on every app load: lets the API clean up expired guests (fire and forget). */
+export const appOpen = () => apiFetch<Record<string, never>>("/app/open", { method: "POST" });
+/** After login: move this tab's guest files and chats into the user's workspace. */
+export const claimGuest = (guestSessionId: string, targetWorkspaceId?: string) =>
+  apiFetch<GuestClaimResult>("/guest/claim", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Guest-Session-Id": guestSessionId },
+    body: JSON.stringify(targetWorkspaceId ? { target_workspace_id: targetWorkspaceId } : {}),
+  });
 
 export const listDocuments = (workspaceId: string) =>
   apiFetch<DocumentList>(`/workspaces/${workspaceId}/documents`);
