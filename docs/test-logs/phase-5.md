@@ -59,7 +59,7 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 | 1 | In "Test Team", Settings → Invites → create a **member** invite → copy the link | A link appears with a Copy button; the list shows it as "Waiting" | ✅ pass | Anju, 2026-12-10 13:25 IST |
 | 2 | Open the link in a private window, create an account with your second email | You come back to the invite, click Join, and land in "Test Team" | ✅ pass | Anju, 2026-12-10 13:25 IST |
 | 3 | As the member: ask a question; look for the upload area | The question is answered; there's no upload area | ✅ pass | Anju, 2026-12-10 13:26 IST |
-| 4 | As the owner: Settings → Members → Remove the member. Refresh the private window | It says "You no longer have access to that workspace." and shows your personal workspace | ☐ pass ☐ fail | |
+| 4 | As the owner: Settings → Members → Remove the member. Refresh the private window | It says "You no longer have access to that workspace." and shows your personal workspace | ✅ pass | Anju, 2026-12-10 13:28 IST |
 | 5 | Open the same invite link again | **"This invite has already been used."** | ✅ pass | Anju, 2026-12-10 13:26 IST |
 | 6 | (Phase 4 check 5, deferred) Before removing them, as the member: look at the owner's chats | The member can't see the owner's chats | ✅ pass | Anju, 2026-12-10 13:27 IST |
 
@@ -73,5 +73,5 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke (Phase 5: 7/7) + browser tests (9/9) pass on the deployed URLs (Claude); golden set pending quota reset
-- [ ] Manual checklist done (Anju)
+- [x] Manual checklist done (Anju): 6/6 pass, 2026-12-10
 - [ ] **Approved to start Phase 6** (Anju, date): ______
