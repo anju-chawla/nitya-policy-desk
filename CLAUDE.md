@@ -5,7 +5,7 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Phase 3 signed off by Anju (2026-12-09). Phase 4 (ask: retrieval, streamed answers, citations, chat history) in progress.**
+**Phase 4 signed off by Anju (2026-12-10). Phase 5 (team workspaces: invites, members, roles UI) starting.**
 Live: API https://nitya-policy-desk-production.up.railway.app · site https://nitya-policy-desk-kappa.vercel.app (both deploy from `main`).
 Live checks run from GitHub (`.github/workflows/live-smoke.yml`; edit `.github/live-targets.json` to trigger), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
@@ -16,8 +16,8 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 | 1 | Accounts, personal/team/guest workspaces, roles, workspace switcher | ✅ signed off 2026-12-09 |
 | 2 | Storage (Drive / Railway volume), upload, list, delete, migrate script | ✅ signed off 2026-12-09 (Drive only; volume deferred) |
 | 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | ✅ signed off 2026-12-09 |
-| 4 | Ask: retrieval, streamed answers, citations, private chat history | in progress |
-| 5 | Team workspaces: invites, members, roles UI | not started |
+| 4 | Ask: retrieval, streamed answers, citations, private chat history | ✅ signed off 2026-12-10 (snippet issue known) |
+| 5 | Team workspaces: invites, members, roles UI | starting |
 | 6 | Guest cleanup, claim-on-login, rate limiting | not started |
 | 7 | Polish, README GIF, architecture diagram, e2e smoke test | not started |
 

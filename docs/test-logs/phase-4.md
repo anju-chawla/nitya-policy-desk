@@ -87,12 +87,15 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
 | 1 | Upload the white paper, ask one golden question | The answer streams word by word with `[file, p.X]` | ✅ pass | Anju, 2026-12-09 20:25 IST |
-| 2 | Click a citation chip | The snippet shown really contains the answer | ❌ fail | Anju, 2026-12-09 20:25 IST: citation wrong on a golden question (investigating) |
+| 2 | Click a citation chip | The snippet shown really contains the answer | ⚠️ partial | Anju, 2026-12-09 20:25 IST: citation wrong on a golden question (old upload). Anju, 2026-12-10 11:43 IST: correct when you click "Open page"; the snippet itself still doesn't reliably show the answer. Accepted as a known issue; moving forward |
 | 3 | Ask "What's the capital of France?" | **"I couldn't find this in your documents."** | ✅ pass | Anju, 2026-12-09 20:25 IST |
 | 4 | Refresh the page | The conversation is in the sidebar with the full history | ✅ pass | Anju, 2026-12-09 20:23 IST |
 | 5 | Log in as a second account in the same team workspace | You **can't** see the first account's chat | ⏭ deferred to Phase 5 | Invites (the only way to add a second member) arrive in Phase 5. Covered meanwhile by the automated privacy test (`test_chat.py`: member B can't list or open member A's chats). |
 
 ## 4. Known issues / follow-ups
+
+- Citation snippet (manual check 2): the cited page opens correctly via "Open page", but the snippet text doesn't always show the sentence that answers the question. Follow-up for Phase 7 polish.
+- Golden set varies run to run on the free model (11/13 in runs 5–7, different misses each time). H1's "India" made optional by Anju (local commit, not pushed yet).
 
 - Groq's free tier allows about one full question per ~20 s. A user who asks quickly gets "The AI service is at its free-tier limit. Try again in N seconds." unless the fallback answers.
 - The Gemma fallback hasn't been exercised live yet (Groq answered every golden question in the final run). If it fails, `attempts` in the error now names the reason.
@@ -104,5 +107,5 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests + golden set pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
-- [ ] **Approved to start Phase 5** (Anju, date): ______
+- [x] Manual checklist done (Anju): 1, 3, 4 pass; 2 partial (known issue); 5 deferred to Phase 5
+- [x] **Approved to start Phase 5** (Anju, 2026-12-10 11:43 IST): "let's move forward as of now"
