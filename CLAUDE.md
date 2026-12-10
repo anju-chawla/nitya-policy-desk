@@ -5,7 +5,7 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Phase 5 signed off by Anju (2026-12-10). Phase 6 (guest cleanup, claim-on-login, rate limiting) built locally; waiting on the LIVE_API_URL / LIVE_SITE_URL secrets.**
+**Phase 5 signed off by Anju (2026-12-10). Phase 6 (guest cleanup, claim-on-login, rate limiting) merged (PR #13) and live checks pass; waiting on Anju's manual checks.**
 Live: API on Railway, site on Vercel (both deploy from `main`). The URLs are kept out of this public repo (Anju, 2026-12-10): they live in the Railway/Vercel dashboards and in the `LIVE_API_URL` / `LIVE_SITE_URL` repository secrets. Never write them into files, docs, logs or the README.
 Live checks run from GitHub (`.github/workflows/live-smoke.yml`; dispatch it with `inputs[phase]=N`, or edit the phase in `.github/live-targets.json`), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
