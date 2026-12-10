@@ -972,7 +972,8 @@ def main() -> int:
     if args.phase >= len(PHASES):
         parser.error(f"checks exist for phases 0..{len(PHASES) - 1}")
     ctx = Ctx(
-        api=args.base_url.rstrip("/") + "/api/v1",
+        # Accept the root URL with or without /api/v1 (the LIVE_API_URL secret may hold either).
+        api=args.base_url.rstrip("/").removesuffix("/api/v1") + "/api/v1",
         frontend=args.frontend_url,
         min_pgvector=version_tuple(args.min_pgvector),
         long_pdf=args.long_pdf,

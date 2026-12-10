@@ -88,7 +88,7 @@ jobs:
     env:
       E2E_BASE_URL: ${{ secrets.LIVE_SITE_URL }}
       # Used by the e2e tests to delete the throwaway accounts they create.
-      E2E_API_BASE_URL: ${{ secrets.LIVE_API_URL }}/api/v1
+      LIVE_API_URL: ${{ secrets.LIVE_API_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,7 +100,10 @@ jobs:
       - name: Install browser
         timeout-minutes: 8
         run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: |
+          # The secret may hold the root URL with or without /api/v1.
+          root="${LIVE_API_URL%/}"; root="${root%/api/v1}"
+          E2E_API_BASE_URL="$root/api/v1" npx playwright test
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
