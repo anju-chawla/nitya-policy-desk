@@ -13,7 +13,7 @@
 
 | Needed | Received? | Notes |
 |---|---|---|
-| Confirm the rate-limit numbers in `03-api-endpoints.md` | ⏳ | Adjusted numbers proposed (login 30/min and sign-up 20/hour per IP, guest uploads 6/min); waiting on Anju |
+| Confirm the rate-limit numbers in `03-api-endpoints.md` | ✅ | Anju chose the adjusted numbers (login 30/min and sign-up 20/hour per IP, guest uploads 6/min), 2026-12-10 14:38 IST |
 | About 30 minutes of patience for the cleanup test | ✅ | The live run leaves a guest idle for 17 min |
 | GitHub secrets `LIVE_API_URL`, `LIVE_SITE_URL` (new: live URLs stay out of the public repo) | ⏳ | Anju, 2026-12-10: keep the repo public, but don't put the demo link on GitHub |
 
@@ -62,8 +62,8 @@ Regression: all tests from phases 0–5 re-ran: ✅ (none broke).
 
 | Test | What failed | Cause | Fix (commit) |
 |---|---|---|---|
-| Browser e2e (local, rate limits on) | Sign-up showed "Slow down, try again in 48 seconds." | Plan's login limit (5–10/min per IP) is lower than the logins the browser tests make from one machine | Login 30/min per IP (`ed19fe0`, pending Anju) |
-| Browser e2e | 4th guest upload said "Slow down…" instead of the 3-file limit message | Guest upload limit 3/min equals the 3-file limit | Guest uploads 6/min (`ed19fe0`, pending Anju) |
+| Browser e2e (local, rate limits on) | Sign-up showed "Slow down, try again in 48 seconds." | Plan's login limit (5–10/min per IP) is lower than the logins the browser tests make from one machine | Login 30/min per IP (`ed19fe0`, confirmed by Anju) |
+| Browser e2e | 4th guest upload said "Slow down…" instead of the 3-file limit message | Guest upload limit 3/min equals the 3-file limit | Guest uploads 6/min (`ed19fe0`, confirmed by Anju) |
 
 ### Measurements
 
