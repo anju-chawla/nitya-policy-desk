@@ -263,7 +263,7 @@ messages also filter by `user_id`, so members never see each other's chats.
 3. `0003_documents`
 4. `0004_chunks_partitioned` (partitions + per-partition indexes, HNSW on registered only)
 5. `0005_conversations_messages_partitioned`
-6. `0006_workspace_invites`
+6. `0009_workspace_invites` (built in Phase 5; 0006–0008 went to Phase 4)
 
 Changing `EMBEDDING_DIM` later means a new migration **and** re-embedding every chunk.
 

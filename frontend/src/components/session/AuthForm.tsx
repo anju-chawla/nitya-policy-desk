@@ -29,6 +29,14 @@ const COPY: Record<
   },
 };
 
+/** Where to go after signing in: ?next= (e.g. back to an invite link), same-site paths only,
+ * so a crafted link can't send people elsewhere. Read from the URL at click time, which keeps
+ * the page static. */
+function nextPath(): string | null {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+}
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const { login, register } = useSession();
   const router = useRouter();
@@ -47,7 +55,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     try {
       if (mode === "login") await login(email, password);
       else await register(email, password, displayName);
-      router.push("/workspace");
+      router.push(nextPath() ?? "/workspace");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
@@ -108,7 +116,17 @@ export function AuthForm({ mode }: { mode: Mode }) {
       </form>
       <p className="text-sm text-zinc-600">
         {copy.switchText}{" "}
-        <Link href={copy.switchHref} className="font-medium text-zinc-900 underline">
+        <Link
+          href={copy.switchHref}
+          onClick={(e) => {
+            const next = nextPath();
+            if (next) {
+              e.preventDefault();
+              router.push(`${copy.switchHref}?next=${encodeURIComponent(next)}`);
+            }
+          }}
+          className="font-medium text-zinc-900 underline"
+        >
           {copy.switchLabel}
         </Link>
       </p>

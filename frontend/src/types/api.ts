@@ -133,3 +133,42 @@ export type AskError = {
   retry_after?: number | null;
   attempts?: string[];
 };
+
+export type InviteRole = "admin" | "member";
+export type InviteStatus = "pending" | "accepted" | "revoked" | "expired";
+
+export type Member = {
+  user_id: string;
+  email: string;
+  display_name: string | null;
+  role: Role;
+  joined_at: string;
+};
+
+export type InviteCreated = {
+  id: string;
+  invite_url: string;
+  role: InviteRole;
+  email: string | null;
+  expires_at: string;
+};
+
+export type Invite = {
+  id: string;
+  role: InviteRole;
+  email: string | null;
+  created_by: string | null;
+  created_at: string;
+  expires_at: string;
+  status: InviteStatus;
+};
+
+export type InvitePreview = {
+  workspace_name: string;
+  role: InviteRole;
+  inviter_name: string | null;
+  expires_at: string;
+  email_locked: boolean;
+};
+
+export type InviteAccepted = { workspace_id: string; role: InviteRole };

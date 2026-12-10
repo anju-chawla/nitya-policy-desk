@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api.routes import chat, documents, guest, health, users, workspaces
+from app.api.routes import chat, documents, guest, health, invites, users, workspaces
 from app.core.auth import auth_backend, fastapi_users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
@@ -77,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(documents.router, prefix=prefix)
     app.include_router(chat.router, prefix=prefix)
     app.include_router(guest.router, prefix=prefix)
+    app.include_router(invites.router, prefix=prefix)
     return app
 
 

@@ -24,6 +24,7 @@ export type Session =
       user: User;
       workspaces: WorkspaceSummary[];
       currentWorkspaceId: string;
+      notice: string | null;
     }
   | { status: "guest"; guest: GuestSessionInfo; currentWorkspaceId: string };
 
@@ -34,6 +35,8 @@ type SessionActions = {
   continueAsGuest: () => Promise<void>;
   createTeam: (name: string) => Promise<WorkspaceDetail>;
   switchWorkspace: (id: string) => void;
+  /** Reload the workspace list (after joining or leaving), optionally switching to `selectId`. */
+  refreshWorkspaces: (selectId?: string, notice?: string | null) => Promise<void>;
 };
 
 const SessionContext = createContext<(SessionActions & { session: Session }) | null>(null);
@@ -46,7 +49,17 @@ function pickWorkspace(user: User, workspaces: WorkspaceSummary[]): string {
 
 async function loadUser(): Promise<Session> {
   const [user, workspaces] = await Promise.all([api.getMe(), api.listWorkspaces()]);
-  return { status: "user", user, workspaces, currentWorkspaceId: pickWorkspace(user, workspaces) };
+  const saved = getSavedWorkspaceId();
+  // The saved workspace is gone from the list: they were removed (or it was deleted).
+  const lost = saved !== null && !workspaces.some((w) => w.id === saved);
+  if (lost) setSavedWorkspaceId(null);
+  return {
+    status: "user",
+    user,
+    workspaces,
+    currentWorkspaceId: pickWorkspace(user, workspaces),
+    notice: lost ? "You no longer have access to that workspace." : null,
+  };
 }
 
 async function loadGuest(): Promise<Session> {
@@ -155,19 +168,49 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const workspaces = await api.listWorkspaces();
     setSavedWorkspaceId(created.id);
     setSession((prev) =>
-      prev.status === "user" ? { ...prev, workspaces, currentWorkspaceId: created.id } : prev,
+      prev.status === "user"
+        ? { ...prev, workspaces, currentWorkspaceId: created.id, notice: null }
+        : prev,
     );
     return created;
   }, []);
 
   const switchWorkspace = useCallback((id: string) => {
     setSavedWorkspaceId(id);
-    setSession((prev) => (prev.status === "user" ? { ...prev, currentWorkspaceId: id } : prev));
+    setSession((prev) =>
+      prev.status === "user" ? { ...prev, currentWorkspaceId: id, notice: null } : prev,
+    );
+  }, []);
+
+  const refreshWorkspaces = useCallback(async (selectId?: string, notice: string | null = null) => {
+    // Switch to `selectId`; with a notice (they just left), forget the old choice.
+    if (selectId) setSavedWorkspaceId(selectId);
+    else if (notice !== null) setSavedWorkspaceId(null);
+    const next = await loadUser();
+    setSession(next.status === "user" && notice !== null ? { ...next, notice } : next);
   }, []);
 
   const value = useMemo(
-    () => ({ session, login, register, logout, continueAsGuest, createTeam, switchWorkspace }),
-    [session, login, register, logout, continueAsGuest, createTeam, switchWorkspace],
+    () => ({
+      session,
+      login,
+      register,
+      logout,
+      continueAsGuest,
+      createTeam,
+      switchWorkspace,
+      refreshWorkspaces,
+    }),
+    [
+      session,
+      login,
+      register,
+      logout,
+      continueAsGuest,
+      createTeam,
+      switchWorkspace,
+      refreshWorkspaces,
+    ],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

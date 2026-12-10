@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     workspace_max_files: int = 50
     workspace_max_members: int = 100
     user_max_team_workspaces: int = 3
+    invite_ttl_hours: int = 168  # 7 days (Anju, 2026-12-10)
+    frontend_base_url: str = "http://localhost:3000"  # invite links point here
 
     # Embeddings (Google Gemini API) and chunking. Without GEMINI_API_KEY uploads still work,
     # but documents fail with embedding_unavailable instead of becoming searchable.

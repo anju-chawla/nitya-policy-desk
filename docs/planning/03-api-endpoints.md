@@ -30,7 +30,7 @@ them, return **404**, not 403. Inside a workspace you're in, a role that's too l
 |---|---|
 | 400 | `bad_request`, `personal_workspace_locked` (can't invite to or delete a personal workspace), `last_owner` |
 | 401 | `unauthorized`, `guest_session_expired` |
-| 403 | `forbidden_role` |
+| 403 | `forbidden_role`, `invite_wrong_email` (invite is locked to another email) |
 | 404 | `not_found` |
 | 409 | `document_not_ready`, `document_not_failed`, `already_member` |
 | 410 | `invite_expired`, `invite_used`, `invite_revoked` |
@@ -83,7 +83,7 @@ Password reset and email verification are left out of the MVP. *Recommendation.*
 | POST | `/workspaces/{ws}/invites` | Admin (user) | `{role, email?}` | `201 {id, invite_url, role, email, expires_at}`. `invite_url` = `FRONTEND_BASE_URL/invite/<token>`; shown once. No email is sent (decision D9). |
 | GET | `/workspaces/{ws}/invites` | Admin (user) | – | `200 {items:[{id, role, email, created_by, expires_at, status}]}` |
 | DELETE | `/workspaces/{ws}/invites/{invite_id}` | Admin (user) | – | `204` (revokes) |
-| GET | `/invites/{token}` | Public | – | `200 {workspace_name, role, inviter_name, expires_at}` for the "You've been invited" page |
+| GET | `/invites/{token}` | Public | – | `200 {workspace_name, role, inviter_name, expires_at, email_locked}` for the "You've been invited" page; unusable invites return their 410 code |
 | POST | `/invites/{token}/accept` | User | – | `200 {workspace_id, role}`. Checks expiry, single use, and `email` match if set. |
 
 ### Guest sessions
