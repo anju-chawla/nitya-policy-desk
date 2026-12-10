@@ -51,8 +51,9 @@ jobs:
   smoke:
     needs: targets
     runs-on: ubuntu-latest
-    # The golden set waits out the LLM free tier's per-minute token limit between questions.
-    timeout-minutes: 25
+    # The golden set waits out the LLM free tier's per-minute token limit between questions,
+    # and Phase 6+ leaves a guest idle for 17 minutes to watch it get cleaned up.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -70,6 +71,8 @@ jobs:
           if [ "$PHASE" -ge 4 ] && [ -f docs/test-logs/golden/white-paper.pdf ]; then
             args+=(--golden docs/test-logs/golden-set.json)
           fi
+          # Guest cleanup (Phase 6+): TTL is 15 min, so wait 17 before checking.
+          if [ "$PHASE" -ge 6 ]; then args+=(--cleanup-wait 17); fi
           python backend/scripts/smoke_test.py "${args[@]}"
 
   browser:
