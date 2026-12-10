@@ -54,7 +54,7 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | 8 | IT Act sections covering limited deepfakes | ✅ | ✅ | p.11 | groq |
 | 9 | AI users vs AI subjects | ✅ | ✅ | p.34 | groq |
 | 10 | What RAG stands for | ✅ | ✅ | p.22 | groq |
-| H1 | "what i need to do work from temproray location?" (Anju's hybrid-work policy) | ✅ run 5, ❌ run 6 (no "India") | ✅ | p.1 | groq |
+| H1 | "what i need to do work from temproray location?" (Anju's hybrid-work policy) | ✅ run 5, ❌ runs 6–7 (no "India") | ✅ | p.1 | groq |
 | U1 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
 | U2 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
 
@@ -71,6 +71,7 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | Golden set (run 5) | Q9 answer added made-up "What to do" steps | The new style rule's "numbered steps" was applied to a definition question | Rule now says steps come only from the context, and only for "what do I do / how do I" questions (PR 10, D15 note) |
 | Browser (run 5) | Phase 3 upload stayed "Queued" past 90 s; register test passed on retry | The API ingests one document at a time; the smoke job's 40-page PDFs ran at the same moment | The browser job now runs after the smoke job (PR 10) |
 | Golden set (run 6, after PR 10) | 11/13 answers, 13/13 citations; Q9 now plain (no made-up steps); browser 8/8 | H1 left out "in India" (Anju's must-have); Q3 wrote "engage globally" instead of "global engagement" | Style rule asks for conditions in the policy's own words, including country/location/role, never dropped to shorten a step; "engage globally" accepted for Q3 (PR 11) |
+| Golden set (run 7, after PR 11) | 11/13 answers, 13/13 citations; browser 8/8 | H1 again left out "India" (the policy says "an address other than your registered remote-work address in India", so the model reads "in India" as describing the registered address); Q8 left out Section 66D | Open: waiting on Anju's decision |
 
 ### Measurements
 
