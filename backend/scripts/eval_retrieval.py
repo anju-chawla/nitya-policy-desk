@@ -109,6 +109,9 @@ class ConfigResult:
     def hits(self) -> int:
         return sum(q.hit for q in self.scored)
 
+    def hits_at(self, k: int) -> int:
+        return sum(1 for q in self.scored if q.rank is not None and q.rank <= k)
+
     @property
     def avg_rank(self) -> float | None:
         ranks = [q.rank for q in self.scored if q.rank is not None]
@@ -241,16 +244,19 @@ async def evaluate(
 
 def to_markdown(results: list[ConfigResult], top_k: int) -> str:
     n = len(results[0].scored)
+    ks = [k for k in (1, 3) if k < top_k] + [top_k]
     lines = [
-        f"| Chunk setting (tokens / overlap) | Chunks | Avg pages per chunk | Hit@{top_k} "
-        f"({n} questions) | Avg rank of first hit | MRR |",
-        "|---|---|---|---|---|---|",
+        "| Chunk setting (tokens / overlap) | Chunks | Avg pages per chunk | "
+        + " | ".join(f"Hit@{k}" for k in ks)
+        + " | Avg rank of first hit | MRR |",
+        "|---|---|---|" + "---|" * len(ks) + "---|---|",
     ]
     for r in results:
         avg = f"{r.avg_rank:.2f}" if r.avg_rank is not None else "-"
+        hits = " | ".join(f"{r.hits_at(k)}/{n} ({100 * r.hits_at(k) / n:.0f}%)" for k in ks)
         lines.append(
             f"| {r.name} | {r.chunk_count} | {r.avg_pages_per_chunk:.2f} | "
-            f"{r.hits}/{n} ({100 * r.hits / n:.0f}%) | {avg} | {r.mrr:.2f} |"
+            f"{hits} | {avg} | {r.mrr:.2f} |"
         )
     lines += ["", "| # | Question | Expected page | " + " | ".join(r.name for r in results) + " |"]
     lines.append("|---|---|---|" + "---|" * len(results))
@@ -277,6 +283,8 @@ def to_json(results: list[ConfigResult], top_k: int) -> dict[str, Any]:
                 "chunks": r.chunk_count,
                 "avg_pages_per_chunk": round(r.avg_pages_per_chunk, 3),
                 "hits": r.hits,
+                "hits_at_1": r.hits_at(1),
+                "hits_at_3": r.hits_at(3),
                 "scored": len(r.scored),
                 "avg_rank": r.avg_rank,
                 "mrr": round(r.mrr, 3),
