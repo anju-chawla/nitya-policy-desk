@@ -15,5 +15,7 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // Phone size: the Phase 7 guest flow only, to keep live runs short.
+    { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /phase7-polish\.spec\.ts/ },
   ],
 });
