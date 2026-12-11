@@ -3,19 +3,19 @@
 | | |
 |---|---|
 | Date (IST) | 2026-12-11 |
-| Branch / commit | `claude/project-thread-m9ulmz` @ `0422bde` (not pushed yet) |
+| Branch / commit | `main` @ `458307c` (PR #14) |
 | Backend URL | (live API URL) |
 | Frontend URL | (live site URL) |
 | Storage backend during test | railway (local); gdrive (live, after deploy) |
-| Overall result | ✅ local checks pass; live checks run after Anju OKs the push and the deploy |
+| Overall result | ✅ live smoke 45/46 (P7 3/3; only golden Q8, the known model variance), browser 14/14, demo GIF recorded |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
-| OK on a fictional sample policy pack | ✅ | Anju, 2026-12-11 12:49 IST ("ok"). Three 2-page PDFs for a made-up company, Larkspur Systems |
-| Live link for the README | ✅ (no link) | Anju, 2026-12-10: no demo link on GitHub. The README says to run it locally and try as a guest |
-| Name/email in the demo GIF, or a demo account | ⏳ asked | The recorder uses the guest flow, so no name or email appears either way |
+| OK on a fictional sample policy pack | ✅ | owner, 2026-12-11 12:49 IST ("ok"). Three 2-page PDFs for a made-up company, Larkspur Systems |
+| Live link for the README | ✅ (no link) | owner, 2026-12-10: no demo link on GitHub. The README says to run it locally and try as a guest |
+| Name/email in the demo GIF, or a demo account | ✅ not needed | The GIF uses the guest flow, so no name or email appears |
 
 ## 2. Automated tests (run by Claude)
 
@@ -26,10 +26,10 @@
 | Frontend lint / typecheck / build | `npm run lint && npm run typecheck && npm run build` | ✅ | 0 | – | – |
 | Browser e2e (local, all phases, desktop + phone) | `npx playwright test` against a local API + site, rate limits on | 14 | 0 | 0 | 18 s |
 | Smoke (local, phases 0–7) | `smoke_test.py --phase 7` against a local API with a fake model | 44 | 1 (expected) | – | ~1 min |
-| CI on GitHub | backend-ci + frontend build on the PR | – | – | – | after push |
-| Live smoke (phases 0–7) + golden set | `live-smoke` workflow, phase 7 | – | – | – | after deploy |
-| Browser e2e (live) | same run | – | – | – | after deploy |
-| Demo GIF | same run with `demo=true` | – | – | – | after deploy |
+| CI on GitHub | backend-ci + frontend build on main after merge | ✅ | 0 | – | – |
+| Live smoke (phases 0–7) + golden set | `live-smoke` workflow, phase 7 ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48741042493)) | 45 | 1 (golden Q8) | 0 | ~27 min (17 of it the idle guest) |
+| Browser e2e (live, desktop + phone) | same run | 14 | 0 | 0 | 1.4 min |
+| Demo GIF | same run with `demo=true` | ✅ | – | – | 16 s, 2.9 MB, `docs/assets/demo.gif` |
 
 The one local smoke failure is expected: the local fake model always answers "20 days", and the
 new check wants the sample leave policy's real number (24). It can only pass on the live model.
@@ -73,15 +73,17 @@ Regression: all tests from phases 0–6 re-ran: ✅ (none broke).
 |---|---|---|
 | Backend memory, local, after the full browser suite | 107 MB | 512 MB |
 | `/health` response time, local | 2–5 ms | – |
-| Live memory and first-token time | after deploy | 512 MB |
+| Time to first token, live (golden H1, Groq) | 0.9 s | – |
+| Sample-pack question, live (upload + ingest + answer) | 11.7 s | – |
+| Live memory | not readable from GitHub; see Railway's metrics | 512 MB |
 
-## 3. Manual checklist (Anju)
+## 3. Manual checklist (owner)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
 | 1 | Open the site on your phone, try as guest, tap "Load sample policy pack", ask a question | Upload and ask work; nothing is cut off or needs sideways scrolling | ☐ pass ☐ fail | |
 | 2 | Send the site to a friend with no instructions | They get an answer in under a minute | ☐ pass ☐ fail | |
-| 3 | Read the README on GitHub | GIF plays, diagram shows, setup steps make sense, no live link | ☐ pass ☐ fail | GIF is added after the live run |
+| 3 | Read the README on GitHub | GIF plays, diagram shows, setup steps make sense, no live link | ☐ pass ☐ fail | GIF recorded on the live site (guest flow) |
 
 ## 4. Known issues / follow-ups
 
@@ -93,6 +95,6 @@ Regression: all tests from phases 0–6 re-ran: ✅ (none broke).
 ## 5. Sign-off
 
 - [x] Automated tests pass locally (Claude)
-- [ ] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
-- [ ] **Phase 7 approved** (Anju, date): ______
+- [x] Live smoke (P7 3/3, 45/46 overall) + browser tests (14/14) pass on the deployed URLs (Claude); golden 12/13 (Q8 variance)
+- [ ] Manual checklist done (owner)
+- [ ] **Phase 7 approved** (owner, date): ______

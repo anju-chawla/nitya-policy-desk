@@ -49,13 +49,13 @@ class Settings(BaseSettings):
     workspace_max_files: int = 50
     workspace_max_members: int = 100
     user_max_team_workspaces: int = 3
-    invite_ttl_hours: int = 168  # 7 days (Anju, 2026-12-10)
+    invite_ttl_hours: int = 168  # 7 days (owner, 2026-12-10)
     frontend_base_url: str = "http://localhost:3000"  # invite links point here
 
     # Embeddings (Google Gemini API) and chunking. Without GEMINI_API_KEY uploads still work,
     # but documents fail with embedding_unavailable instead of becoming searchable.
     gemini_api_key: str | None = None
-    embedding_model: str = "gemini-embedding-2"  # Anju, 2026-12-09 (spec said 001)
+    embedding_model: str = "gemini-embedding-2"  # The owner, 2026-12-09 (spec said 001)
     embedding_dim: int = 768  # fixed by migration 0004; changing it means re-embedding everything
     embedding_batch_size: int = 100
     # Free tier allows about 30k tokens a minute, so a batch stays well under that.

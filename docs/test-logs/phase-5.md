@@ -9,13 +9,13 @@
 | Storage backend during test | railway (local), gdrive (live) |
 | Overall result | ✅ Phase 5 live checks pass; golden set 13/13 on rerun after the quota reset |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
-| A second email account for accepting an invite | ✅ | Anju, 2026-12-10 |
-| Confirm limits: 100 members per workspace, 3 team workspaces per user, 7-day invites | ✅ | Anju, 2026-12-10 |
-| `FRONTEND_BASE_URL` in Railway = the Vercel site | ✅ | set by Anju 2026-12-10 (live invite link points at the Vercel site) |
+| A second email account for accepting an invite | ✅ | owner, 2026-12-10 |
+| Confirm limits: 100 members per workspace, 3 team workspaces per user, 7-day invites | ✅ | owner, 2026-12-10 |
+| `FRONTEND_BASE_URL` in Railway = the Vercel site | ✅ | set by the owner 2026-12-10 (live invite link points at the Vercel site) |
 
 ## 2. Automated tests (run by Claude)
 
@@ -52,16 +52,16 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 |---|---|---|
 | Invite accept (local) | < 30 ms | – |
 
-## 3. Manual checklist (Anju)
+## 3. Manual checklist (owner)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | In "Test Team", Settings → Invites → create a **member** invite → copy the link | A link appears with a Copy button; the list shows it as "Waiting" | ✅ pass | Anju, 2026-12-10 13:25 IST |
-| 2 | Open the link in a private window, create an account with your second email | You come back to the invite, click Join, and land in "Test Team" | ✅ pass | Anju, 2026-12-10 13:25 IST |
-| 3 | As the member: ask a question; look for the upload area | The question is answered; there's no upload area | ✅ pass | Anju, 2026-12-10 13:26 IST |
-| 4 | As the owner: Settings → Members → Remove the member. Refresh the private window | It says "You no longer have access to that workspace." and shows your personal workspace | ✅ pass | Anju, 2026-12-10 13:28 IST |
-| 5 | Open the same invite link again | **"This invite has already been used."** | ✅ pass | Anju, 2026-12-10 13:26 IST |
-| 6 | (Phase 4 check 5, deferred) Before removing them, as the member: look at the owner's chats | The member can't see the owner's chats | ✅ pass | Anju, 2026-12-10 13:27 IST |
+| 1 | In "Test Team", Settings → Invites → create a **member** invite → copy the link | A link appears with a Copy button; the list shows it as "Waiting" | ✅ pass | owner, 2026-12-10 13:25 IST |
+| 2 | Open the link in a private window, create an account with your second email | You come back to the invite, click Join, and land in "Test Team" | ✅ pass | owner, 2026-12-10 13:25 IST |
+| 3 | As the member: ask a question; look for the upload area | The question is answered; there's no upload area | ✅ pass | owner, 2026-12-10 13:26 IST |
+| 4 | As the owner: Settings → Members → Remove the member. Refresh the private window | It says "You no longer have access to that workspace." and shows your personal workspace | ✅ pass | owner, 2026-12-10 13:28 IST |
+| 5 | Open the same invite link again | **"This invite has already been used."** | ✅ pass | owner, 2026-12-10 13:26 IST |
+| 6 | (Phase 4 check 5, deferred) Before removing them, as the member: look at the owner's chats | The member can't see the owner's chats | ✅ pass | owner, 2026-12-10 13:27 IST |
 
 ## 4. Known issues / follow-ups
 
@@ -73,5 +73,5 @@ Regression: all tests from phases 0–4 re-ran: ✅ (none broke).
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke (Phase 5: 7/7) + browser tests (9/9) pass on the deployed URLs (Claude); golden set 13/13 on rerun
-- [x] Manual checklist done (Anju): 6/6 pass, 2026-12-10
-- [x] **Approved to start Phase 6** (Anju, 2026-12-10 14:01 IST)
+- [x] Manual checklist done (owner): 6/6 pass, 2026-12-10
+- [x] **Approved to start Phase 6** (owner, 2026-12-10 14:01 IST)

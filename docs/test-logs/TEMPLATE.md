@@ -9,11 +9,11 @@
 | Storage backend during test | gdrive / railway |
 | Overall result | ✅ PASS / ❌ FAIL / ⚠ PASS with known issues |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
-| e.g. GEMINI_API_KEY set in Railway | ✅ | set by Anju on … (value never shared) |
+| e.g. GEMINI_API_KEY set in Railway | ✅ | set by the owner on … (value never shared) |
 
 ## 2. Automated tests (run by Claude)
 
@@ -48,7 +48,7 @@ Regression: all tests from phases 0–(N-1) re-ran: ✅ / ❌ (list any that bro
 
 Screenshots: `docs/test-logs/phase-N/` (from the browser test)
 
-## 3. Manual checklist (Anju)
+## 3. Manual checklist (owner)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
@@ -62,5 +62,5 @@ Screenshots: `docs/test-logs/phase-N/` (from the browser test)
 
 - [ ] Automated tests pass (Claude)
 - [ ] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
-- [ ] **Approved to start Phase N+1** (Anju, date): ______
+- [ ] Manual checklist done (owner)
+- [ ] **Approved to start Phase N+1** (owner, date): ______

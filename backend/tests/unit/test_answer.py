@@ -46,7 +46,7 @@ def test_system_prompt_is_the_spec_plus_the_section_sentence() -> None:
         "'I couldn't find this in your documents.' Never use outside knowledge."
     )
     assert NO_ANSWER == "I couldn't find this in your documents."
-    # The spec's grounding rules come first; Anju's style rules (D15) follow.
+    # The spec's grounding rules come first; the owner's style rules (D15) follow.
     assert SYSTEM_PROMPT.startswith(SPEC_PROMPT + "\n\n")
     for rule in ("numbered steps", "Bold key deadlines", "required approvals", "portal"):
         assert rule in STYLE_RULES

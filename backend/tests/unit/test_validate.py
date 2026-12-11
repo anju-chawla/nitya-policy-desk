@@ -60,7 +60,7 @@ def test_rejects_empty_files() -> None:
     [
         ("../../etc/passwd.txt", "passwd.txt"),
         ("..\\..\\windows\\evil.pdf", "evil.pdf"),
-        ("C:\\Users\\anju\\HR Policy.pdf", "HR Policy.pdf"),
+        ("C:\\Users\\dana\\HR Policy.pdf", "HR Policy.pdf"),
         ("bad\x00name\x07.pdf", "badname.pdf"),
         ("  spaced   out .txt ", "spaced out .txt"),
         (".hidden.txt", "hidden.txt"),

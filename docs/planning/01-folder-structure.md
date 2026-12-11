@@ -15,7 +15,7 @@ nitya-policy-desk/                  # repo root (product name: Nitya Policy Docs
 │       └── frontend-ci.yml         # lint + typecheck + next build
 ├── docs/
 │   ├── planning/                   # these planning documents (00–05)
-│   ├── test-logs/                  # one log per phase + TEMPLATE.md + golden-set.md (signed off by Anju)
+│   ├── test-logs/                  # one log per phase + TEMPLATE.md + golden-set.md (signed off by the owner)
 │   └── assets/                     # architecture.png, demo.gif (Phase 7)
 │
 ├── frontend/                       # Next.js (App Router, TypeScript, Tailwind) → Vercel

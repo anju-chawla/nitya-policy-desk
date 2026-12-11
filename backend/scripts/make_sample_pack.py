@@ -4,7 +4,7 @@
 
 Writes frontend/public/sample-pack/*.pdf. Three files, because a guest can upload three.
 Each policy has two pages, so answers show page citations ("Open page 2").
-Larkspur Systems is a made-up company (Anju approved fictional policies, 2026-12-11).
+Larkspur Systems is a made-up company (the owner approved fictional policies, 2026-12-11).
 """
 
 import sys
