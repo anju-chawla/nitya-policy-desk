@@ -16,6 +16,12 @@ type Props = {
   onUsageChange?: () => void;
 };
 
+const EXAMPLES = [
+  "How many days of annual leave do I get?",
+  "What is the hotel limit in metro cities?",
+  "What do I need to do to work from another city for a week?",
+];
+
 type Turn = ChatMessage & { pending?: boolean; error?: string };
 
 function errorMessage(err: unknown): string {
@@ -221,10 +227,27 @@ export function ChatPanel({ workspaceId, isGuest, questionLimit, onUsageChange }
             className="flex flex-1 flex-col gap-4 overflow-y-auto p-4"
           >
             {turns.length === 0 && (
-              <p className="text-sm text-zinc-500">
-                Ask a question about the documents in this workspace. Answers
-                cite the page or section they come from.
-              </p>
+              <div className="flex flex-col gap-3 text-sm text-zinc-500">
+                <p>
+                  Ask a question about the documents in this workspace. Answers
+                  cite the page or section they come from.
+                </p>
+                <div className="flex flex-col gap-2" data-testid="example-questions">
+                  <p>Try one (works with the sample policy pack):</p>
+                  <div className="flex flex-wrap gap-2">
+                    {EXAMPLES.map((ex) => (
+                      <button
+                        key={ex}
+                        type="button"
+                        onClick={() => setQuestion(ex)}
+                        className="rounded-full border border-zinc-300 bg-white px-3 py-1 text-left text-zinc-700 hover:bg-zinc-100"
+                      >
+                        {ex}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             )}
             {turns.map((t) =>
               t.role === "user" ? (

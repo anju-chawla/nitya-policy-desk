@@ -12,6 +12,13 @@ import { ApiError } from "@/lib/api/client";
 import * as api from "@/lib/api/endpoints";
 import type { DocumentItem, DocumentList } from "@/types/api";
 
+// Three short, made-up policies (backend/scripts/make_sample_pack.py), served by the site.
+const SAMPLE_PACK = [
+  "Larkspur_Leave_Policy.pdf",
+  "Larkspur_Travel_and_Expenses_Policy.pdf",
+  "Larkspur_Hybrid_Work_Policy.pdf",
+];
+
 // While any document is queued or processing, the list is refreshed this often.
 const POLL_MS = Number(process.env.NEXT_PUBLIC_DOCUMENT_POLL_MS ?? 2000);
 
@@ -125,6 +132,28 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest, onUsageChange 
         state: rateLimited ? "rate-limited" : "failed",
         error: errorMessage(err),
       });
+    }
+  }
+
+  const [loadingPack, setLoadingPack] = useState(false);
+
+  async function loadSamplePack() {
+    setNotice(null);
+    setLoadingPack(true);
+    try {
+      const files = await Promise.all(
+        SAMPLE_PACK.map(async (name) => {
+          const resp = await fetch(`/sample-pack/${name}`);
+          if (!resp.ok) throw new Error(name);
+          return new File([await resp.blob()], name, { type: "application/pdf" });
+        }),
+      );
+      // One after another: the API processes one document at a time anyway.
+      for (const file of files) await uploadOne(file);
+    } catch {
+      setNotice("The sample policies couldn't be loaded. Please try again.");
+    } finally {
+      setLoadingPack(false);
     }
   }
 
@@ -292,7 +321,29 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest, onUsageChange 
       )}
 
       {list && list.items.length === 0 && uploads.length === 0 && (
-        <p className="text-sm text-zinc-500">No documents yet.</p>
+        <div
+          data-testid="documents-empty"
+          className="flex flex-col items-start gap-2 rounded-lg border border-zinc-200 bg-white p-4 text-sm text-zinc-600"
+        >
+          <p>No documents yet.</p>
+          {canUpload && (
+            <>
+              <p>
+                No policies at hand? Load three short, made-up HR policies
+                (leave, travel, hybrid work) and start asking.
+              </p>
+              <button
+                type="button"
+                data-testid="load-sample-pack"
+                disabled={loadingPack}
+                onClick={() => void loadSamplePack()}
+                className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-900 disabled:opacity-60"
+              >
+                {loadingPack ? "Loading…" : "Load sample policy pack"}
+              </button>
+            </>
+          )}
+        </div>
       )}
 
       {list && list.items.length > 0 && (
