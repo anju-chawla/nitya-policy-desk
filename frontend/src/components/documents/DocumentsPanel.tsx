@@ -320,6 +320,21 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest, onUsageChange 
         </p>
       )}
 
+      {!list && !loadError && (
+        <ul
+          aria-label="Loading documents"
+          data-testid="documents-skeleton"
+          className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white"
+        >
+          {[0, 1].map((i) => (
+            <li key={i} className="flex animate-pulse flex-col gap-2 px-4 py-3">
+              <span className="h-4 w-2/5 rounded bg-zinc-200" />
+              <span className="h-3 w-3/5 rounded bg-zinc-100" />
+            </li>
+          ))}
+        </ul>
+      )}
+
       {list && list.items.length === 0 && uploads.length === 0 && (
         <div
           data-testid="documents-empty"

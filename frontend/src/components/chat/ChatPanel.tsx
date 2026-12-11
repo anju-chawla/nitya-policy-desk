@@ -22,6 +22,26 @@ const EXAMPLES = [
   "What do I need to do to work from another city for a week?",
 ];
 
+/** Copies the answer as plain text (Markdown markers and citation brackets kept). */
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      data-testid="copy-answer"
+      onClick={() => {
+        void navigator.clipboard.writeText(text).then(() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        });
+      }}
+      className="mt-1 text-xs text-zinc-500 underline hover:text-zinc-700"
+    >
+      {copied ? "Copied" : "Copy answer"}
+    </button>
+  );
+}
+
 type Turn = ChatMessage & { pending?: boolean; error?: string };
 
 function errorMessage(err: unknown): string {
@@ -283,6 +303,7 @@ export function ChatPanel({ workspaceId, isGuest, questionLimit, onUsageChange }
                           : "The answer failed. Please ask again.")}
                     </p>
                   )}
+                  {!t.pending && t.content && <CopyButton text={t.content} />}
                 </div>
               ),
             )}
