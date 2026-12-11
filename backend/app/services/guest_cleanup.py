@@ -176,9 +176,13 @@ class CleanupTrigger:
 
     async def run(self) -> CleanupResult:
         try:
-            return await cleanup_expired_guests(
+            result = await cleanup_expired_guests(
                 self.state.engine, self.state.sessionmaker, self.state.storage, self.ttl_minutes
             )
+            usage = getattr(self.state, "usage", None)
+            if usage is not None:
+                usage.counts["guests_cleaned_up"] += result.workspaces_deleted
+            return result
         except Exception:
             log.exception("guest cleanup failed")
             return CleanupResult(ran=False)
