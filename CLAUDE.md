@@ -5,7 +5,7 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Phase 5 signed off by Anju (2026-12-10). Phase 6 (guest cleanup, claim-on-login, rate limiting) built locally; waiting on the LIVE_API_URL / LIVE_SITE_URL secrets.**
+**Phase 6 signed off by Anju (2026-12-11). Phase 7 (polish) starting: waiting on Anju's Phase 7 inputs. No live demo link in the README (Anju, 2026-12-10).**
 Live: API on Railway, site on Vercel (both deploy from `main`). The URLs are kept out of this public repo (Anju, 2026-12-10): they live in the Railway/Vercel dashboards and in the `LIVE_API_URL` / `LIVE_SITE_URL` repository secrets. Never write them into files, docs, logs or the README.
 Live checks run from GitHub (`.github/workflows/live-smoke.yml`; dispatch it with `inputs[phase]=N`, or edit the phase in `.github/live-targets.json`), because this cloud environment can't reach Railway/Vercel.
 Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
@@ -18,8 +18,8 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 | 3 | Ingestion: parse, chunk, embed, store (chunks partitioned by is_guest) | ✅ signed off 2026-12-09 |
 | 4 | Ask: retrieval, streamed answers, citations, private chat history | ✅ signed off 2026-12-10 (snippet issue known) |
 | 5 | Team workspaces: invites, members, roles UI | ✅ signed off 2026-12-10 |
-| 6 | Guest cleanup, claim-on-login, rate limiting | in progress |
-| 7 | Polish, README GIF, architecture diagram, e2e smoke test | not started |
+| 6 | Guest cleanup, claim-on-login, rate limiting | ✅ signed off 2026-12-11 |
+| 7 | Polish, README GIF, architecture diagram, e2e smoke test | in progress |
 
 ## Stack
 

@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Date (IST) | 2026-12-10 |
-| Branch / commit | `claude/project-thread-m9ulmz` @ `fa9b261` (local, not pushed yet) |
+| Branch / commit | `main` @ `75eddff` (PR #13) |
 | Backend URL | (live API URL) |
 | Frontend URL | (live site URL) |
 | Storage backend during test | railway (local); gdrive (live, after deploy) |
-| Overall result | ⏳ Local checks pass; live checks wait for the push, the deploy and the two GitHub secrets |
+| Overall result | ✅ Phase 6 live checks pass (5/5 incl. 17-min idle-guest cleanup); golden 12/13 answers (Q8 model variance, known since Phase 4), 13/13 citations |
 
 ## 1. Inputs received from Anju
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | Confirm the rate-limit numbers in `03-api-endpoints.md` | ✅ | Anju chose the adjusted numbers (login 30/min and sign-up 20/hour per IP, guest uploads 6/min), 2026-12-10 14:38 IST |
 | About 30 minutes of patience for the cleanup test | ✅ | The live run leaves a guest idle for 17 min |
-| GitHub secrets `LIVE_API_URL`, `LIVE_SITE_URL` (new: live URLs stay out of the public repo) | ⏳ | Anju, 2026-12-10: keep the repo public, but don't put the demo link on GitHub |
+| GitHub secrets `LIVE_API_URL`, `LIVE_SITE_URL` (new: live URLs stay out of the public repo) | ✅ (added by Anju 2026-12-10) | Anju, 2026-12-10: keep the repo public, but don't put the demo link on GitHub |
 
 ## 2. Automated tests (run by Claude)
 
@@ -26,9 +26,9 @@
 | Frontend lint / typecheck / build | `npm run lint && npm run typecheck && npm run build` | ✅ | 0 | – | – |
 | Browser e2e (local, all phases) | `npx playwright test` against a local API + site, rate limits on | 10 | 0 | 0 | 12 s |
 | Smoke (local, phases 0–6) | `smoke_test.py --phase 6 --cleanup-wait 2` against a local API with `GUEST_TTL_MINUTES=1` | 41 | 0 | – | ~2.5 min |
-| CI on GitHub | backend-ci + frontend build on the PR | – | – | – | after push |
-| Live smoke (phases 0–6) + golden set | `live-smoke` workflow, phase 6 | – | – | – | after deploy |
-| Browser e2e (live) | same run | – | – | – | after deploy |
+| CI on GitHub | backend-ci + frontend build on PR #13 | ✅ | 0 | – | – |
+| Live smoke (phases 0–6) + golden set | `live-smoke` workflow, phase 6 ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48528736779)) | 42 | 1 (golden Q8) | 0 | ~24 min (17 of it the idle guest) |
+| Browser e2e (live) | same run | 10 | 0 | 0 | 31 s |
 | `migrate_storage.py --verify` on the live DB | – | – | – | not run | needs the live database URL, which only Railway has |
 
 New tests added this phase:
@@ -62,6 +62,7 @@ Regression: all tests from phases 0–5 re-ran: ✅ (none broke).
 
 | Test | What failed | Cause | Fix (commit) |
 |---|---|---|---|
+| Live smoke (first push run) | 31 checks got 404 | The `LIVE_API_URL` secret holds the URL with `/api/v1`, so calls went to `/api/v1/api/v1/…` | Script and workflow accept the URL with or without `/api/v1` (`7f1ea7d`) |
 | Browser e2e (local, rate limits on) | Sign-up showed "Slow down, try again in 48 seconds." | Plan's login limit (5–10/min per IP) is lower than the logins the browser tests make from one machine | Login 30/min per IP (`ed19fe0`, confirmed by Anju) |
 | Browser e2e | 4th guest upload said "Slow down…" instead of the 3-file limit message | Guest upload limit 3/min equals the 3-file limit | Guest uploads 6/min (`ed19fe0`, confirmed by Anju) |
 
@@ -76,12 +77,14 @@ Regression: all tests from phases 0–5 re-ran: ✅ (none broke).
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | As a guest, upload a file and ask a question | The bar at the top shows **1 of 3 files · 1 of 20 questions** | | |
-| 2 | Click "Log in" in that same tab and log in | **"We kept your 1 document and 1 conversation."**; they're in your personal workspace | | |
-| 3 | New guest tab → upload a file → close the tab → wait 25 minutes | The file is gone from the Drive folder | | |
-| 4 | As a guest, send 6 questions quickly | A **"Slow down, try again in N seconds"** banner appears | | |
+| 1 | As a guest, upload a file and ask a question | The bar at the top shows **1 of 3 files · 1 of 20 questions** | ✅ pass | Anju, 2026-12-11 12:13 IST |
+| 2 | Click "Log in" in that same tab and log in | **"We kept your 1 document and 1 conversation."**; they're in your personal workspace | ✅ pass | Anju, 2026-12-11 12:18 IST |
+| 3 | New guest tab → upload a file → close the tab → wait 25 minutes | The file is gone from the Drive folder | ✅ pass | Anju, 2026-12-11 12:43 IST |
+| 4 | As a guest, send 6 questions quickly | A **"Slow down, try again in N seconds"** banner appears | ✅ pass | Anju, 2026-12-11 12:17 IST |
 
 ## 4. Known issues / follow-ups
+
+- Golden Q8: the model left out section 66D once (12/13 answers; citation correct). Same random omission as in Phase 4 runs 5–7; not a Phase 6 change.
 
 - Rate limits are in memory: a restart resets them, and they assume one replica (as planned).
 - Client IP comes from Railway's `X-Real-IP` header. If Railway ever stops setting it, the code falls back to the first `X-Forwarded-For` hop, which a client can fake.
@@ -90,6 +93,6 @@ Regression: all tests from phases 0–5 re-ran: ✅ (none broke).
 ## 5. Sign-off
 
 - [x] Automated tests pass locally (Claude)
-- [ ] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
-- [ ] **Approved to start Phase 7** (Anju, date): ______
+- [x] Live smoke (Phase 6: 5/5) + browser tests (10/10) pass on the deployed URLs (Claude); golden 12/13 (Q8 variance)
+- [x] Manual checklist done (Anju): 4/4 pass, 2026-12-11
+- [x] **Approved to start Phase 7** (Anju, 2026-12-11 12:46 IST)

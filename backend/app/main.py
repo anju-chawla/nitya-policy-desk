@@ -11,6 +11,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.rate_limit import RateLimiter, RateLimitMiddleware
+from app.core.request_context import RequestContextMiddleware, Usage
 from app.db.session import create_engine
 from app.schemas.users import UserCreate, UserRead
 from app.services.embeddings import build_embeddings
@@ -74,8 +75,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_credentials=False,  # JWT bearer in a header, no cookies
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Guest-Session-Id"],
-        expose_headers=["Retry-After"],
+        expose_headers=["Retry-After", "X-Request-Id"],
     )
+    # Outermost: every response (429s and CORS answers too) carries a request id and is counted.
+    app.state.usage = Usage()
+    app.add_middleware(RequestContextMiddleware, usage=app.state.usage)
     register_error_handlers(app)
     prefix = settings.api_prefix
     app.include_router(health.router, prefix=prefix)

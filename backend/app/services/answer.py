@@ -93,24 +93,46 @@ def validate_citations(answer: str, sources: list[Source]) -> list[dict[str, Any
     """Citations in the answer that match a retrieved chunk; anything invented is dropped."""
     found: list[dict[str, Any]] = []
     seen: set[int] = set()
+    last_end = 0
     for match in _CITATION.finditer(answer):
         name = _norm(match.group(1))
         page = int(match.group(2)) if match.group(2) else None
         section = int(match.group(3)) if match.group(3) else None
-        for s in sources:
-            if _norm(s.filename) != name:
-                continue
-            if page is not None:
-                if s.page_start is None or not (s.page_start <= page <= (s.page_end or page)):
-                    continue
-            elif section != s.section:
-                continue
-            if s.chunk_id not in seen:
-                seen.add(s.chunk_id)
-                claim = answer[max(0, match.start() - CLAIM_CHARS) : match.start()]
-                found.append(citation_of(s, page, claim))
-            break
+        matching = [s for s in sources if _norm(s.filename) == name and _covers(s, page, section)]
+        claim = _claim_before(answer, last_end, match.start())
+        last_end = match.end()
+        if not matching:
+            continue
+        # Several retrieved chunks can hold the same page: show the one whose text best
+        # matches what the answer says just before the citation.
+        best = max(matching, key=lambda s: _best_sentence(_page_text(s, page), claim)[1])
+        if best.chunk_id not in seen:
+            seen.add(best.chunk_id)
+            found.append(citation_of(best, page, claim))
     return found
+
+
+def _covers(s: Source, page: int | None, section: int | None) -> bool:
+    if page is not None:
+        return s.page_start is not None and s.page_start <= page <= (s.page_end or page)
+    return section == s.section
+
+
+_CLAIM_BREAK = re.compile(r"\n|(?<=[.!?])\s")
+
+
+def _claim_before(answer: str, last_end: int, at: int) -> str:
+    """The answer text a citation backs: from the previous citation, line break or sentence end
+    (whichever is last) up to the citation, at most CLAIM_CHARS."""
+    start = max(last_end, at - CLAIM_CHARS)
+    window = answer[start:at]
+    breaks = [m.end() for m in _CLAIM_BREAK.finditer(window.rstrip())]
+    # Keep at least a few words: a break right before the citation would leave nothing.
+    for b in reversed(breaks):
+        if len(window[b:].split()) >= 3:
+            window = window[b:]
+            break
+    return window
 
 
 def citation_of(s: Source, page: int | None = None, claim: str = "") -> dict[str, Any]:
@@ -132,12 +154,39 @@ def document_title(filename: str) -> str:
     return " ".join(stem.replace("_", " ").split()) or filename
 
 
-_WORD = re.compile(r"[a-z0-9]{4,}")
+_WORD = re.compile(r"[a-z]{4,}|\d+")
 _SENTENCE_START = re.compile(r"(?:^|(?<=[.!?:;\u2022])\s+)(?=\S)")
 
 
 def _words(text: str) -> set[str]:
-    return set(_WORD.findall(text.translate(_LOOKALIKES).lower()))
+    """Content words, cut to 6 letters so "approval" matches "approve"; numbers kept whole."""
+    return {w if w.isdigit() else w[:6] for w in _WORD.findall(text.translate(_LOOKALIKES).lower())}
+
+
+def _overlap(wanted: set[str], sentence: str) -> int:
+    """Shared words between the claim and a sentence; numbers (days, limits) count double."""
+    return sum(2 if w.isdigit() else 1 for w in wanted & _words(sentence))
+
+
+def _page_text(s: Source, page: int | None) -> str:
+    for seg_page, seg_text in s.segments():
+        if page is not None and seg_page == page:
+            return seg_text
+    return s.content
+
+
+def _best_sentence(text: str, claim: str) -> tuple[int, int]:
+    """(offset, score) of the sentence in `text` that best matches `claim`; (0, 0) for none."""
+    wanted = _words(claim)
+    best_at, best_score = 0, 0
+    if not wanted:
+        return best_at, best_score
+    for m in _SENTENCE_START.finditer(text):
+        sentence = text[m.start() : m.start() + 300].split(". ")[0]
+        score = _overlap(wanted, sentence)
+        if score > best_score:
+            best_at, best_score = m.start(), score
+    return best_at, best_score
 
 
 def _snippet(s: Source, page: int | None, claim: str = "") -> str:
@@ -146,20 +195,10 @@ def _snippet(s: Source, page: int | None, claim: str = "") -> str:
     `claim` is the answer text just before the citation. Without it (or with no overlap), the
     snippet is the start of the page's text.
     """
-    text = s.content
-    for seg_page, seg_text in s.segments():
-        if page is not None and seg_page == page:
-            text = seg_text
-            break
+    text = _page_text(s, page)
     if len(text) <= SNIPPET_CHARS or not claim:
         return text[:SNIPPET_CHARS]
-    wanted = _words(claim)
-    best_at, best_score = 0, 0
-    for m in _SENTENCE_START.finditer(text):
-        sentence = text[m.start() : m.start() + 300]
-        score = len(wanted & _words(sentence.split(". ")[0]))
-        if score > best_score:
-            best_at, best_score = m.start(), score
+    best_at, best_score = _best_sentence(text, claim)
     if best_score == 0:
         return text[:SNIPPET_CHARS]
     start = max(0, best_at - SNIPPET_LEAD_CHARS)

@@ -18,6 +18,10 @@ on:
         description: "Also run the browser tests"
         type: boolean
         default: true
+      demo:
+        description: "Record the README demo GIF (guest flow, printed to the log as base64)"
+        type: boolean
+        default: false
 
 jobs:
   targets:
@@ -113,3 +117,41 @@ jobs:
             frontend/test-results/
             frontend/playwright-report/
           retention-days: 30
+
+  # Records docs/assets/demo.gif against the live site with the real model. Artifact downloads
+  # are blocked where Claude works, so the GIF is printed to the log as base64 between markers.
+  # The recording shows only the page (no address bar), and uses the guest flow, so no URL,
+  # name or email appears in it.
+  record-demo:
+    needs: [targets, browser]
+    if: ${{ always() && needs.targets.result == 'success' && inputs.demo == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      E2E_BASE_URL: ${{ secrets.LIVE_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Install browser
+        timeout-minutes: 8
+        run: npx playwright install --with-deps chromium
+      - run: node scripts/record-demo.mjs demo-out
+      - name: Convert to GIF and print it
+        run: |
+          command -v ffmpeg >/dev/null || sudo apt-get install -y ffmpeg
+          ffmpeg -loglevel error -y -i demo-out/demo.webm -vf \
+            "fps=10,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" \
+            demo-out/demo.gif
+          ls -l demo-out/demo.gif
+          sha256sum demo-out/demo.gif
+          echo "----- BEGIN DEMO GIF -----"
+          base64 -w 76 demo-out/demo.gif
+          echo "----- END DEMO GIF -----"

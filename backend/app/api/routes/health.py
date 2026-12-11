@@ -20,6 +20,9 @@ class HealthResponse(BaseModel):
     storage_configured: list[str]  # backends the server can reach (gdrive needs GDRIVE_*)
     embeddings_configured: bool  # GEMINI_API_KEY is set, so uploads can become searchable
     llm_providers: list[str]  # LLM providers with an API key, in the order they're tried
+    # Since the last restart: uptime_seconds, requests, questions, uploads, rate_limited,
+    # guests_cleaned_up (in memory, reset on every deploy).
+    usage: dict[str, int]
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -58,4 +61,5 @@ async def health(
         llm_providers=(
             [p.name for p in request.app.state.llm.providers] if request.app.state.llm else []
         ),
+        usage=request.app.state.usage.snapshot(),
     )

@@ -6,12 +6,11 @@ Upload your policies, handbooks or regulations (PDF, DOCX, TXT) and ask question
 Nitya Policy Docs finds the relevant passages and answers **only** from them, citing each claim as
 `[filename, p.X]` so you can check the original wording. If the answer isn't in your documents, it says so.
 
-> **Status:** Phase 0 (skeleton). The design is in [`docs/planning/`](docs/planning/); test logs in [`docs/test-logs/`](docs/test-logs/).
+> **Status:** Phases 0–6 built, tested and deployed; Phase 7 (polish) in progress. The design is in
+> [`docs/planning/`](docs/planning/); every phase has a test log in [`docs/test-logs/`](docs/test-logs/).
 
-<!-- Phase 7: replace with the real recording -->
-![Demo](docs/assets/demo.gif)
-
-**Live demo:** _coming soon_ · try it as a guest, no sign-up needed.
+No public demo link: run it locally in a few minutes (below), click **Try as guest**, then
+**Load sample policy pack** to get three short, made-up HR policies to ask about.
 
 ## Features
 
@@ -23,24 +22,18 @@ Nitya Policy Docs finds the relevant passages and answers **only** from them, ci
 - Chat history is private to each person, even in a shared workspace
 - Guests can try it instantly (3 files, 20 questions), in a temporary workspace kept apart from real data
 - Guest data is deleted automatically about 15 minutes after the tab closes
+- Log in from a guest tab and your files and chats move into your account
+- Rate limits with a friendly "Slow down, try again in N seconds"
+- A built-in sample policy pack (fictional company) and example questions to try in one click
+- Dark mode, phone layout, copy-answer button, download any document
 - Switchable file storage: Google Drive or a Railway volume
 - Runs on free tiers: Groq, OpenRouter fallback, Gemini embeddings
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U[Browser] -->|HTTPS| FE[Next.js frontend<br/>Vercel]
-    U -->|"upload, ask (SSE)<br/>JWT or guest header"| API[FastAPI backend<br/>Railway]
-    API --> DB[(Postgres + pgvector<br/>Railway)]
-    API --> ST{StorageService}
-    ST --> GD[Google Drive]
-    ST --> RV[Railway volume]
-    API -->|embed chunks and questions| EM[Gemini<br/>gemini-embedding-001]
-    API -->|stream answer| LLM[Groq<br/>gpt-oss-120b]
-    API -.->|on 429/5xx| FB[OpenRouter<br/>fallback]
-    API --> SCH[APScheduler<br/>guest cleanup]
-```
+![Architecture](docs/assets/architecture.png)
+
+<sub>Source: [`docs/assets/architecture.html`](docs/assets/architecture.html) (open it in a browser and screenshot to update the PNG).</sub>
 
 **How a question is answered**
 
@@ -49,7 +42,8 @@ flowchart LR
 2. **Retrieve**: embed the question → find the 5 closest chunks in the current workspace.
 3. **Generate**: send only those chunks to the LLM with a strict "answer only from context, cite
    everything" prompt → stream the answer over Server-Sent Events.
-4. **Verify**: citations that don't match a retrieved chunk are dropped before they reach you.
+4. **Verify**: citations that don't match a retrieved chunk (file and page or section) are dropped
+   before they reach you. Each kept citation shows the passage it points to and opens the cited page.
 
 ## Tech stack
 
@@ -62,7 +56,7 @@ flowchart LR
 | LLM | Groq `openai/gpt-oss-120b`, fallback OpenRouter `google/gemma-4-31b-it:free` |
 | Embeddings | Google `gemini-embedding-2` (768-d) |
 | Storage | Google Drive (OAuth, `drive.file`) or Railway volume |
-| Ops | slowapi rate limiting, APScheduler, pytest, GitHub Actions |
+| Ops | rate limiting (`limits`), APScheduler, request ids in logs, pytest, Playwright, GitHub Actions |
 
 ## Repository layout
 
@@ -97,7 +91,8 @@ npm install
 npm run dev                                 # open http://localhost:3000
 ```
 
-Tests: `cd backend && uv run pytest` (uses the local database; external APIs are faked).
+Tests: `cd backend && uv run pytest` (about 400 tests; uses the local database; external APIs are
+faked) and `cd frontend && npx playwright test` (browser tests against a running app).
 
 ## API keys you'll need (all free tiers)
 
@@ -132,7 +127,7 @@ are. To move them: `uv run python scripts/migrate_storage.py --to railway`.
 
 ## Security notes
 
-- CORS allows only the frontend domain; rate limits are stricter for guests.
+- CORS allows only the frontend domain; rate limits are stricter for guests, and sign-in and sign-up are limited per IP.
 - Every request is checked for workspace membership and role; chats are visible only to their author.
 - Guest data is stored in separate Postgres partitions and deleted automatically.
 - Uploads are checked by content, so a renamed `.exe` is rejected.
