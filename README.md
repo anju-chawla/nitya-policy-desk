@@ -9,8 +9,6 @@ Nitya Policy Docs finds the relevant passages and answers **only** from them, ci
 > **Status:** Phases 0–6 built, tested and deployed; Phase 7 (polish) in progress. The design is in
 > [`docs/planning/`](docs/planning/); every phase has a test log in [`docs/test-logs/`](docs/test-logs/).
 
-![Demo](docs/assets/demo.gif)
-
 No public demo link: run it locally in a few minutes (below), click **Try as guest**, then
 **Load sample policy pack** to get three short, made-up HR policies to ask about.
 
@@ -27,7 +25,7 @@ No public demo link: run it locally in a few minutes (below), click **Try as gue
 - Log in from a guest tab and your files and chats move into your account
 - Rate limits with a friendly "Slow down, try again in N seconds"
 - A built-in sample policy pack (fictional company) and example questions to try in one click
-- Dark mode, phone layout, copy-answer button
+- Dark mode, phone layout, copy-answer button, download any document
 - Switchable file storage: Google Drive or a Railway volume
 - Runs on free tiers: Groq, OpenRouter fallback, Gemini embeddings
 
