@@ -79,7 +79,7 @@ Regression: all tests from phases 0–5 re-ran: ✅ (none broke).
 |---|---|---|---|---|
 | 1 | As a guest, upload a file and ask a question | The bar at the top shows **1 of 3 files · 1 of 20 questions** | ✅ pass | Anju, 2026-12-11 12:13 IST |
 | 2 | Click "Log in" in that same tab and log in | **"We kept your 1 document and 1 conversation."**; they're in your personal workspace | ✅ pass | Anju, 2026-12-11 12:18 IST |
-| 3 | New guest tab → upload a file → close the tab → wait 25 minutes | The file is gone from the Drive folder | | |
+| 3 | New guest tab → upload a file → close the tab → wait 25 minutes | The file is gone from the Drive folder | ✅ pass | Anju, 2026-12-11 12:43 IST |
 | 4 | As a guest, send 6 questions quickly | A **"Slow down, try again in N seconds"** banner appears | ✅ pass | Anju, 2026-12-11 12:17 IST |
 
 ## 4. Known issues / follow-ups
@@ -94,5 +94,5 @@ Regression: all tests from phases 0–5 re-ran: ✅ (none broke).
 
 - [x] Automated tests pass locally (Claude)
 - [x] Live smoke (Phase 6: 5/5) + browser tests (10/10) pass on the deployed URLs (Claude); golden 12/13 (Q8 variance)
-- [ ] Manual checklist done (Anju)
+- [x] Manual checklist done (Anju): 4/4 pass, 2026-12-11
 - [ ] **Approved to start Phase 7** (Anju, date): ______
