@@ -77,7 +77,7 @@ Regression: all tests from phases 0–5 re-ran: ✅ (none broke).
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | As a guest, upload a file and ask a question | The bar at the top shows **1 of 3 files · 1 of 20 questions** | | |
+| 1 | As a guest, upload a file and ask a question | The bar at the top shows **1 of 3 files · 1 of 20 questions** | ✅ pass | Anju, 2026-12-11 12:13 IST |
 | 2 | Click "Log in" in that same tab and log in | **"We kept your 1 document and 1 conversation."**; they're in your personal workspace | | |
 | 3 | New guest tab → upload a file → close the tab → wait 25 minutes | The file is gone from the Drive folder | | |
 | 4 | As a guest, send 6 questions quickly | A **"Slow down, try again in N seconds"** banner appears | | |
