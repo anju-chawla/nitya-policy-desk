@@ -158,7 +158,7 @@ Railway's proxy: `X-Real-IP`, else the first `X-Forwarded-For` hop). Built as on
 on the `limits` library (slowapi's engine), because slowapi's decorators can't reach the
 fastapi-users login/register routes. Rules live in `app/core/rate_limit.py`; `RATE_LIMIT_ENABLED=false`
 turns them all off. Over the limit: `429 rate_limited`, "Slow down, try again in N seconds.", `Retry-After`.
-*Phase 6 adjusted numbers (confirmed by Anju, 2026-12-10): login 30/min, sign-up 20/hour, guest uploads
+*Phase 6 adjusted numbers (confirmed by the owner, 2026-12-10): login 30/min, sign-up 20/hour, guest uploads
 6/min, because the plan's numbers blocked the browser tests run from one IP and made the 4th guest
 file look rate limited instead of showing the 3-file limit.*
 

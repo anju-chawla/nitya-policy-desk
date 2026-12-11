@@ -37,7 +37,7 @@ work to still be there. Alternative: ask with a "Keep these files?" dialog, whic
 
 ### D2. Citations for DOCX and TXT, which have no pages
 
-**Decided by Anju (2026-12-08): section numbers.** PDFs cite real pages, `[policy.pdf, p.4]`.
+**Decided by the owner (2026-12-08): section numbers.** PDFs cite real pages, `[policy.pdf, p.4]`.
 DOCX and TXT cite a section number, `[handbook.docx, §3]`. For DOCX a section is a block of text
 under a heading (or every few paragraphs if there are no headings); for TXT it's the chunk number.
 The context blocks sent to the model use the same labels, and the spec's prompt gets one addition
@@ -71,7 +71,7 @@ always has a matching row.
 ### D7. Name
 
 The repo is `nitya-policy-desk`, its README says "ask-my-docs", the spec says "ai-ask-docs".
-**Decided by Anju (2026-12-09):** the product name is **Nitya Policy Docs** (technical names: `nitya-policy-docs`; database names `nitya_policy_docs`). The repo keeps the name `nitya-policy-desk`. Browser storage keys keep their old `aad.` prefix so nobody is signed out.
+**Decided by the owner (2026-12-09):** the product name is **Nitya Policy Docs** (technical names: `nitya-policy-docs`; database names `nitya_policy_docs`). The repo keeps the name `nitya-policy-desk`. Browser storage keys keep their old `aad.` prefix so nobody is signed out.
 Tell me if you'd rather rename the repo.
 
 ### D8. Workspace model (added 2026-12-08 at your request)
@@ -107,17 +107,17 @@ is faster. The code still sees one `chunks` table, so there's a single code path
 Alternatives considered: a separate `guest` schema (two code paths, harder to claim) or a separate
 database (two connections, double the cost).
 
-### D13. Embedding model (decided by Anju, 2026-12-09)
+### D13. Embedding model (decided by the owner, 2026-12-09)
 
 The spec names `gemini-embedding-001`. Google's newer `gemini-embedding-2` is stable, on the free
-tier, and replaces it (001 shuts down no earlier than 2028-05-14). Anju chose the new model.
+tier, and replaces it (001 shuts down no earlier than 2028-05-14). The owner chose the new model.
 Same 768 numbers per vector, so the schema doesn't change. Differences handled in code:
 gemini-embedding-2 rejects `taskType`, so text gets Google's prefixes instead
 (`title: <filename> | text: ...` for documents, `task: search result | query: ...` for questions).
 Setting `EMBEDDING_MODEL=gemini-embedding-001` still works. Switching models later means
 re-embedding every chunk, because vectors from different models can't be compared.
 
-### D14. Fallback LLM (decided by Anju, 2026-12-09)
+### D14. Fallback LLM (decided by the owner, 2026-12-09)
 
 OpenRouter retired the free `openai/gpt-oss-120b:free` in November 2026 (requests return 404), so
 the fallback is now the free `google/gemma-4-31b-it:free`. The primary stays Groq
@@ -125,9 +125,9 @@ the fallback is now the free `google/gemma-4-31b-it:free`. The primary stays Gro
 full context, so the fallback matters. When every provider is rate limited, asks return
 `llm_rate_limited` with `retry_after`. Set `LLM_FALLBACK_MODEL` to change it; free ids keep changing.
 
-### D15. Answer style and display (decided by Anju, 2026-12-09)
+### D15. Answer style and display (decided by the owner, 2026-12-09)
 
-Anju's rules for employee answers are appended to the spec's system prompt (the spec's grounding
+The owner's rules for employee answers are appended to the spec's system prompt (the spec's grounding
 sentences stay first and unchanged): plain English, a short opening sentence, numbered steps for
 "what do I do" questions, bold deadlines/limits/approvers, keep scope/deadline/limit/approval/
 exception conditions, never name a submission channel the policy doesn't name. The chat renders a

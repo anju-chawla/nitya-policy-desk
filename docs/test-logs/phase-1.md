@@ -9,13 +9,13 @@
 | Storage backend during test | gdrive on live (no files stored yet in this phase) |
 | Overall result | ✅ PASS (local + live + manual) |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
-| `JWT_SECRET` set in Railway (GitHub service) | ✅ | set by Anju on 2026-12-08 23:13 IST, before merging PR #2 (value never shared) |
+| `JWT_SECRET` set in Railway (GitHub service) | ✅ | set by the owner on 2026-12-08 23:13 IST, before merging PR #2 (value never shared) |
 | `CORS_ORIGINS` = Vercel URL | ✅ | set in Phase 0 |
-| OK to create and delete test accounts on the live app | ✅ | Anju approved pushing Phase 1 with live checks, 2026-12-08 |
+| OK to create and delete test accounts on the live app | ✅ | The owner approved pushing Phase 1 with live checks, 2026-12-08 |
 
 ## 2. Automated tests (run by Claude)
 
@@ -65,15 +65,15 @@ Regression: all Phase 0 tests re-ran (15 backend + health browser test): ✅
 
 Screenshots (local run): [personal](phase-1/personal-workspace-local.png) · [team](phase-1/team-workspace-local.png) · [guest](phase-1/guest-workspace-local.png). Live screenshots are in the run's `playwright-results` artifact (30-day retention).
 
-## 3. Manual checklist (Anju, on the live site after deploy)
+## 3. Manual checklist (owner, on the live site after deploy)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Register with your own email and your name | You land in **"<your name>'s workspace"** | ✅ pass | Anju, 2026-12-08 23:18 IST |
-| 2 | Click "New team workspace", name it "Test Team" | It opens and appears in the switcher; switching back and forth changes the heading | ✅ pass | Anju, 2026-12-08 23:19 IST |
-| 3 | Log out, then sign in again | Both workspaces are still in the switcher | ✅ pass | Anju, 2026-12-08 23:19 IST |
-| 4 | Private/incognito window → "Try as guest" | Header shows **Guest** | ✅ pass | Anju, 2026-12-08 23:20 IST |
-| 5 | Refresh that guest tab | Still a guest, no new session (no return to the landing page) | ✅ pass | Anju, 2026-12-08 23:20 IST |
+| 1 | Register with your own email and your name | You land in **"<your name>'s workspace"** | ✅ pass | owner, 2026-12-08 23:18 IST |
+| 2 | Click "New team workspace", name it "Test Team" | It opens and appears in the switcher; switching back and forth changes the heading | ✅ pass | owner, 2026-12-08 23:19 IST |
+| 3 | Log out, then sign in again | Both workspaces are still in the switcher | ✅ pass | owner, 2026-12-08 23:19 IST |
+| 4 | Private/incognito window → "Try as guest" | Header shows **Guest** | ✅ pass | owner, 2026-12-08 23:20 IST |
+| 5 | Refresh that guest tab | Still a guest, no new session (no return to the landing page) | ✅ pass | owner, 2026-12-08 23:20 IST |
 
 ## 4. Known issues / follow-ups
 
@@ -84,5 +84,5 @@ Screenshots (local run): [personal](phase-1/personal-workspace-local.png) · [te
 
 - [x] Automated tests pass locally (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [x] Manual checklist done (Anju, 5/5 pass)
-- [x] **Approved to start Phase 2** (Anju, 2026-12-09 12:21 IST): "Phase 1 signed off"
+- [x] Manual checklist done (owner, 5/5 pass)
+- [x] **Approved to start Phase 2** (owner, 2026-12-09 12:21 IST): "Phase 1 signed off"

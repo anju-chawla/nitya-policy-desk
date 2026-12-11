@@ -26,7 +26,6 @@ No public demo link: run it locally in a few minutes (below), click **Try as gue
 - Rate limits with a friendly "Slow down, try again in N seconds"
 - A built-in sample policy pack (fictional company) and example questions to try in one click
 - Dark mode, phone layout, copy-answer button, download any document
-- Switchable file storage: Google Drive or a Railway volume
 - Runs on free tiers: Groq, OpenRouter fallback, Gemini embeddings
 
 ## Architecture
@@ -55,7 +54,7 @@ No public demo link: run it locally in a few minutes (below), click **Try as gue
 | Auth | fastapi-users (JWT bearer); workspaces with roles; guest sessions via header |
 | LLM | Groq `openai/gpt-oss-120b`, fallback OpenRouter `google/gemma-4-31b-it:free` |
 | Embeddings | Google `gemini-embedding-2` (768-d) |
-| Storage | Google Drive (OAuth, `drive.file`) or Railway volume |
+| Storage | Google Drive (OAuth, `drive.file`) |
 | Ops | rate limiting (`limits`), APScheduler, request ids in logs, pytest, Playwright, GitHub Actions |
 
 ## Repository layout
@@ -109,17 +108,13 @@ faked) and `cd frontend && npx playwright test` (browser tests against a running
 1. Create a project; add Postgres from the pgvector template.
 2. Add a service from this repo with root directory `backend/`; it builds from the Dockerfile.
 3. Set the variables from `backend/.env.example`. `CORS_ORIGINS` = your Vercel URL.
-4. For volume storage, attach a volume mounted at `STORAGE_PATH`.
 
-**Google Drive storage (optional, default)**
+**Google Drive storage**
 1. In Google Cloud, create an OAuth client (Desktop app) and enable the Drive API.
 2. Set the OAuth consent screen to **In production**, or refresh tokens expire in about 7 days.
 3. Run `uv run python scripts/gdrive_auth.py` and copy the printed `GDRIVE_REFRESH_TOKEN` and
    `GDRIVE_FOLDER_ID` into Railway. Let the script create the folder; the `drive.file` scope can't
    see a folder you made by hand.
-
-**Switching storage:** change `STORAGE_BACKEND` and redeploy. Existing files stay readable where they
-are. To move them: `uv run python scripts/migrate_storage.py --to railway`.
 
 **Frontend (Vercel)**
 1. Import the repo, root directory `frontend/`.
@@ -138,6 +133,16 @@ are. To move them: `uv run python scripts/migrate_storage.py --to railway`.
 See [`docs/planning/04-phase-plan.md`](docs/planning/04-phase-plan.md): skeleton → accounts and
 workspaces → storage → ingestion → ask → team workspaces → guest lifecycle → polish.
 
+## Future work
+
+- **Railway volume storage.** The code already has a second storage backend
+  (`RailwayVolumeStorage`) and a migration script, but the live app uses Google Drive only. To try
+  it: attach a Railway volume at `STORAGE_PATH`, set `STORAGE_BACKEND=railway` and
+  `RAILWAY_RUN_UID=0`, and redeploy. Existing files stay readable where they are; to move them,
+  run `uv run python scripts/migrate_storage.py --to railway`.
+- More scaling ideas (cookie sessions and SSO, smaller vectors, PgBouncer) are in the scaling notes
+  of [`docs/planning/02-database-schema.md`](docs/planning/02-database-schema.md).
+
 ## License
 
-MIT (to be added).
+[MIT](LICENSE)

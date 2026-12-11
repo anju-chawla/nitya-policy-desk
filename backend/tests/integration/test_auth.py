@@ -9,9 +9,9 @@ from tests.helpers import PASSWORD, add_member, error_code, login, new_user, reg
 async def test_register_creates_exactly_one_personal_workspace(
     client: AsyncClient, app: FastAPI
 ) -> None:
-    user = await register(client, unique_email("anju"), display_name="Anju")
+    user = await register(client, unique_email("dana"), display_name="Dana")
     assert user["personal_workspace_id"]
-    assert user["display_name"] == "Anju"
+    assert user["display_name"] == "Dana"
     assert "hashed_password" not in user
 
     async with app.state.sessionmaker() as s:
@@ -22,7 +22,7 @@ async def test_register_creates_exactly_one_personal_workspace(
                 .where(WorkspaceMember.user_id == user["id"])
             )
         ).all()
-    assert rows == [("personal", "Anju's workspace", "owner")]
+    assert rows == [("personal", "Dana's workspace", "owner")]
 
 
 async def test_personal_workspace_named_from_email_without_display_name(

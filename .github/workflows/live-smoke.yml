@@ -2,7 +2,7 @@ name: live-smoke
 
 # Runs the phase-end live checks against the deployed app from GitHub's network.
 # The live URLs are repository secrets (LIVE_API_URL = backend root, LIVE_SITE_URL = site), so
-# they stay out of the public repo and GitHub masks them in the logs (Anju, 2026-12-10).
+# they stay out of the public repo and GitHub masks them in the logs (owner, 2026-12-10).
 # Triggers: a push that changes .github/live-targets.json (phase only), or "Run workflow" in the
 # Actions tab / the workflow_dispatch API.
 on:

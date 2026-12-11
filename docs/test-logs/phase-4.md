@@ -9,14 +9,14 @@
 | Storage backend during test | gdrive |
 | Overall result | ✅ PASS (automated + live); manual checks pending |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
-| Groq API key (`LLM_PRIMARY_API_KEY`) in Railway | ✅ | set by Anju (value never shared) |
-| OpenRouter API key (`LLM_FALLBACK_API_KEY`) in Railway | ✅ | set by Anju (value never shared); $1/month budget guardrail |
-| Fallback model | ✅ | `LLM_FALLBACK_MODEL=google/gemma-4-31b-it:free` set by Anju (decision D14) |
-| Golden set questions | ✅ | 10 answerable + 2 unanswerable from her white paper, verified by Anju ([golden-set.md](golden-set.md)); the PDF is committed as `golden/white-paper.pdf` with her OK |
+| Groq API key (`LLM_PRIMARY_API_KEY`) in Railway | ✅ | set by the owner (value never shared) |
+| OpenRouter API key (`LLM_FALLBACK_API_KEY`) in Railway | ✅ | set by the owner (value never shared); $1/month budget guardrail |
+| Fallback model | ✅ | `LLM_FALLBACK_MODEL=google/gemma-4-31b-it:free` set by the owner (decision D14) |
+| Golden set questions | ✅ | 10 answerable + 2 unanswerable from the white paper the owner supplied, verified by the owner ([golden-set.md](golden-set.md)); the PDF is committed as `golden/white-paper.pdf` with the owner's OK |
 
 ## 2. Automated tests (run by Claude)
 
@@ -54,7 +54,7 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | 8 | IT Act sections covering limited deepfakes | ✅ | ✅ | p.11 | groq |
 | 9 | AI users vs AI subjects | ✅ | ✅ | p.34 | groq |
 | 10 | What RAG stands for | ✅ | ✅ | p.22 | groq |
-| H1 | "what i need to do work from temproray location?" (Anju's hybrid-work policy) | ✅ run 5, ❌ runs 6–7 (no "India") | ✅ | p.1 | groq |
+| H1 | "what i need to do work from temproray location?" (the owner's hybrid-work policy) | ✅ run 5, ❌ runs 6–7 (no "India") | ✅ | p.1 | groq |
 | U1 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
 | U2 | Unanswerable | ✅ "couldn't find" | ✅ none | – | groq |
 
@@ -70,8 +70,8 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | Golden set (run 5, after PR #9) | 11/13 answers, 13/13 citations; H1 ✅ | Q5 and Q9 answers were right, but PR #9 made the matcher require whole words, so stems "accountab" and "decision" no longer matched "accountability"/"decisions" | Matcher matches at the start of a word again (PR 10) |
 | Golden set (run 5) | Q9 answer added made-up "What to do" steps | The new style rule's "numbered steps" was applied to a definition question | Rule now says steps come only from the context, and only for "what do I do / how do I" questions (PR 10, D15 note) |
 | Browser (run 5) | Phase 3 upload stayed "Queued" past 90 s; register test passed on retry | The API ingests one document at a time; the smoke job's 40-page PDFs ran at the same moment | The browser job now runs after the smoke job (PR 10) |
-| Golden set (run 6, after PR 10) | 11/13 answers, 13/13 citations; Q9 now plain (no made-up steps); browser 8/8 | H1 left out "in India" (Anju's must-have); Q3 wrote "engage globally" instead of "global engagement" | Style rule asks for conditions in the policy's own words, including country/location/role, never dropped to shorten a step; "engage globally" accepted for Q3 (PR 11) |
-| Golden set (run 7, after PR 11) | 11/13 answers, 13/13 citations; browser 8/8 | H1 again left out "India" (the policy says "an address other than your registered remote-work address in India", so the model reads "in India" as describing the registered address); Q8 left out Section 66D | Anju (2026-12-10): "India" is optional for H1; golden set updated (PR 12). Q8 is model variance; two clean runs in a row wanted before sign-off |
+| Golden set (run 6, after PR 10) | 11/13 answers, 13/13 citations; Q9 now plain (no made-up steps); browser 8/8 | H1 left out "in India" (the owner's must-have); Q3 wrote "engage globally" instead of "global engagement" | Style rule asks for conditions in the policy's own words, including country/location/role, never dropped to shorten a step; "engage globally" accepted for Q3 (PR 11) |
+| Golden set (run 7, after PR 11) | 11/13 answers, 13/13 citations; browser 8/8 | H1 again left out "India" (the policy says "an address other than your registered remote-work address in India", so the model reads "in India" as describing the registered address); Q8 left out Section 66D | The owner (2026-12-10): "India" is optional for H1; golden set updated (PR 12). Q8 is model variance; two clean runs in a row wanted before sign-off |
 
 ### Measurements
 
@@ -82,20 +82,20 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 | Back-to-back questions | ~20–25 s wait per question on Groq's free tier | – |
 | 40-page PDF ingestion (regression) | ready in 5 s, 52 chunks | – |
 
-## 3. Manual checklist (Anju)
+## 3. Manual checklist (owner)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Upload the white paper, ask one golden question | The answer streams word by word with `[file, p.X]` | ✅ pass | Anju, 2026-12-09 20:25 IST |
-| 2 | Click a citation chip | The snippet shown really contains the answer | ⚠️ partial | Anju, 2026-12-09 20:25 IST: citation wrong on a golden question (old upload). Anju, 2026-12-10 11:43 IST: correct when you click "Open page"; the snippet itself still doesn't reliably show the answer. Accepted as a known issue; moving forward |
-| 3 | Ask "What's the capital of France?" | **"I couldn't find this in your documents."** | ✅ pass | Anju, 2026-12-09 20:25 IST |
-| 4 | Refresh the page | The conversation is in the sidebar with the full history | ✅ pass | Anju, 2026-12-09 20:23 IST |
+| 1 | Upload the white paper, ask one golden question | The answer streams word by word with `[file, p.X]` | ✅ pass | owner, 2026-12-09 20:25 IST |
+| 2 | Click a citation chip | The snippet shown really contains the answer | ⚠️ partial | owner, 2026-12-09 20:25 IST: citation wrong on a golden question (old upload). The owner, 2026-12-10 11:43 IST: correct when you click "Open page"; the snippet itself still doesn't reliably show the answer. Accepted as a known issue; moving forward |
+| 3 | Ask "What's the capital of France?" | **"I couldn't find this in your documents."** | ✅ pass | owner, 2026-12-09 20:25 IST |
+| 4 | Refresh the page | The conversation is in the sidebar with the full history | ✅ pass | owner, 2026-12-09 20:23 IST |
 | 5 | Log in as a second account in the same team workspace | You **can't** see the first account's chat | ⏭ deferred to Phase 5 | Invites (the only way to add a second member) arrive in Phase 5. Covered meanwhile by the automated privacy test (`test_chat.py`: member B can't list or open member A's chats). |
 
 ## 4. Known issues / follow-ups
 
 - Citation snippet (manual check 2): the cited page opens correctly via "Open page", but the snippet text doesn't always show the sentence that answers the question. Follow-up for Phase 7 polish.
-- Golden set varies run to run on the free model (11/13 in runs 5–7, different misses each time). H1's "India" made optional by Anju (local commit, not pushed yet).
+- Golden set varies run to run on the free model (11/13 in runs 5–7, different misses each time). H1's "India" made optional by the owner (local commit, not pushed yet).
 
 - Groq's free tier allows about one full question per ~20 s. A user who asks quickly gets "The AI service is at its free-tier limit. Try again in N seconds." unless the fallback answers.
 - The Gemma fallback hasn't been exercised live yet (Groq answered every golden question in the final run). If it fails, `attempts` in the error now names the reason.
@@ -107,5 +107,5 @@ Regression: all tests from phases 0–3 re-ran: ✅ (none broke).
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests + golden set pass on the deployed URLs (Claude)
-- [x] Manual checklist done (Anju): 1, 3, 4 pass; 2 partial (known issue); 5 deferred to Phase 5
-- [x] **Approved to start Phase 5** (Anju, 2026-12-10 11:43 IST): "let's move forward as of now"
+- [x] Manual checklist done (owner): 1, 3, 4 pass; 2 partial (known issue); 5 deferred to Phase 5
+- [x] **Approved to start Phase 5** (owner, 2026-12-10 11:43 IST): "let's move forward as of now"

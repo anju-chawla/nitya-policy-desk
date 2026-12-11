@@ -9,13 +9,13 @@
 | Storage backend during test | gdrive (live); railway volume (local) |
 | Overall result | ✅ PASS (local + live + manual 1–5); exit check 6 deferred with the Railway volume |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
 | Google Cloud project, Drive API, OAuth client (Desktop app), consent screen In production | ✅ | 2026-12-09 |
-| `gdrive_auth.py` run on Anju's computer; 4 `GDRIVE_*` values in Railway | ✅ | 2026-12-09 13:58 IST; values never shared |
-| Railway volume at `/data/uploads` (+ `RAILWAY_RUN_UID=0`) | ⏸ deferred | Anju, 2026-12-09 14:03 IST: "let's not use this now". Drive is the only live backend |
+| `gdrive_auth.py` run on the owner's computer; 4 `GDRIVE_*` values in Railway | ✅ | 2026-12-09 13:58 IST; values never shared |
+| Railway volume at `/data/uploads` (+ `RAILWAY_RUN_UID=0`) | ⏸ deferred | owner, 2026-12-09 14:03 IST: "let's not use this now". Drive is the only live backend |
 | 2–3 real policy files | ☐ | optional; tests use generated files |
 
 ## 2. Automated tests (run by Claude)
@@ -65,8 +65,8 @@ Regression: all Phase 0–1 tests re-ran locally and live: ✅
 
 | Test | What failed | Cause | Fix (commit) |
 |---|---|---|---|
-| Railway deploy of PR #3 (before merge) | backend crashed at startup, live API showed "Application not found" for ~5 min | `httpx` was a dev-only dependency, not in the production image; Railway was deploying the PR branch | httpx moved to runtime deps; new CI job boots the real image (`8e60720`). Anju asked to set Railway's source branch back to `main` |
-| Live run 1 ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48256730787)) | uploads → 503 `storage_unavailable` | `STORAGE_BACKEND=gdrive` before the `GDRIVE_*` variables were set | Anju added the variables; live run 2 passed |
+| Railway deploy of PR #3 (before merge) | backend crashed at startup, live API showed "Application not found" for ~5 min | `httpx` was a dev-only dependency, not in the production image; Railway was deploying the PR branch | httpx moved to runtime deps; new CI job boots the real image (`8e60720`). The owner asked to set Railway's source branch back to `main` |
+| Live run 1 ([run](https://github.com/anju-chawla/nitya-policy-desk/actions/runs/48256730787)) | uploads → 503 `storage_unavailable` | `STORAGE_BACKEND=gdrive` before the `GDRIVE_*` variables were set | The owner added the variables; live run 2 passed |
 | Local: volume write as non-root | `/data/uploads` not writable | Railway volumes are root-owned; image runs as uid 10001 | documented `RAILWAY_RUN_UID=0` in the setup guide |
 
 ### Measurements
@@ -79,20 +79,20 @@ Regression: all Phase 0–1 tests re-ran locally and live: ✅
 
 Screenshots: local in [phase-2/](phase-2/); live in the run's `playwright-results` artifact.
 
-## 3. Manual checklist (Anju, on the live site)
+## 3. Manual checklist (owner, on the live site)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Upload a PDF in your personal workspace | It appears in the list ("Waiting to process") | ✅ pass | Anju, 2026-12-09 15:01 IST |
-| 2 | Open Google Drive → **ai-ask-docs** folder | The file is there (named by its document id) | ✅ pass | Anju, 2026-12-09 15:01 IST |
-| 3 | Rename any non-PDF file to `test.pdf` and upload it | Clear "isn't a real PDF" error | ✅ pass | Anju, 2026-12-09 15:02 IST |
-| 4 | Delete the PDF | Gone from the list **and** from the Drive folder | ✅ pass | Anju, 2026-12-09 15:03 IST |
-| 5 | As a guest (incognito), upload 3 files, then a 4th | "Guests can upload 3 files" message | ✅ pass | Anju, 2026-12-09 15:04 IST |
-| 6 | ~~Exit check: switch `STORAGE_BACKEND` to `railway` and back~~ | – | ⏸ deferred | No volume for now (Anju). Switching behaviour is covered automatically by `test_delete_uses_the_documents_own_backend` and `test_migrate_storage.py`; run this live when a volume is added |
+| 1 | Upload a PDF in your personal workspace | It appears in the list ("Waiting to process") | ✅ pass | owner, 2026-12-09 15:01 IST |
+| 2 | Open Google Drive → **ai-ask-docs** folder | The file is there (named by its document id) | ✅ pass | owner, 2026-12-09 15:01 IST |
+| 3 | Rename any non-PDF file to `test.pdf` and upload it | Clear "isn't a real PDF" error | ✅ pass | owner, 2026-12-09 15:02 IST |
+| 4 | Delete the PDF | Gone from the list **and** from the Drive folder | ✅ pass | owner, 2026-12-09 15:03 IST |
+| 5 | As a guest (incognito), upload 3 files, then a 4th | "Guests can upload 3 files" message | ✅ pass | owner, 2026-12-09 15:04 IST |
+| 6 | ~~Exit check: switch `STORAGE_BACKEND` to `railway` and back~~ | – | ⏸ deferred | No volume for now (owner). Switching behaviour is covered automatically by `test_delete_uses_the_documents_own_backend` and `test_migrate_storage.py`; run this live when a volume is added |
 
 ## 4. Known issues / follow-ups
 
-- Live register/login take 1.6–3.4 s (bcrypt-style password hashing on a small Railway CPU plus database round trips). Asked Anju to confirm the backend and Postgres share a region and the private `DATABASE_URL`.
+- Live register/login take 1.6–3.4 s (bcrypt-style password hashing on a small Railway CPU plus database round trips). Asked the owner to confirm the backend and Postgres share a region and the private `DATABASE_URL`.
 - Files in Drive are named by document id, not the original filename (the app shows the real name).
 - Documents stay "Waiting to process" until Phase 3 (ingestion).
 - Railway's source branch should be `main` (it deployed the PR branch once).
@@ -102,5 +102,5 @@ Screenshots: local in [phase-2/](phase-2/); live in the run's `playwright-result
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [x] Manual checklist done (Anju, 5/5 pass; check 6 deferred)
-- [x] **Approved to start Phase 3** (Anju, 2026-12-09 15:10 IST): "Phase 2 signed off."
+- [x] Manual checklist done (owner, 5/5 pass; check 6 deferred)
+- [x] **Approved to start Phase 3** (owner, 2026-12-09 15:10 IST): "Phase 2 signed off."

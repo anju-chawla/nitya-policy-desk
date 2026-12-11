@@ -7,16 +7,16 @@
 | Backend URL | (live API URL) |
 | Frontend URL | (live site URL) |
 | Storage backend during test | n/a (no storage in Phase 0) |
-| Overall result | ✅ **PASS, signed off by Anju 2026-12-08 22:35 IST** |
+| Overall result | ✅ **PASS, signed off by the owner 2026-12-08 22:35 IST** |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
 | Railway account (Hobby) + Postgres from the pgvector template + backend service (root `backend/`) | ✅ | 2026-12-08 21:12 IST; pgvector template, live pgvector 1.0.0 |
 | Vercel project (root `frontend/`) | ⏳ | asked 2026-12-08 |
 | Live URLs | ✅ | Railway 21:12, Vercel 21:26 IST |
-| OK to push the branch (deploy + GitHub Actions) | ✅ | 2026-12-08; Anju opened PR #1 |
+| OK to push the branch (deploy + GitHub Actions) | ✅ | 2026-12-08; the owner opened PR #1 |
 
 ## 2. Automated tests (run by Claude)
 
@@ -82,13 +82,13 @@ test therefore **requires ≥ 0.8** by default and correctly failed on 0.6.0. CI
 use `pgvector/pgvector:pg16`, which ships 1.0.0 today. Railway's pgvector template version gets
 confirmed by the live smoke test.
 
-## 3. Manual checklist (Anju), after deploy
+## 3. Manual checklist (owner), after deploy
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Open (live site URL) | Page shows **"API healthy · pgvector 1.0.0"** in green | ✅ pass | Anju, 2026-12-08 22:18 IST |
-| 2 | Open (live API URL)/api/v1/health | JSON with `"status":"ok"` | ✅ pass | Anju, 2026-12-08 22:19 IST |
-| 3 | GitHub → Actions tab | `backend-ci`, `frontend-ci` and `live-smoke` green on the latest runs | ✅ pass | Anju, 2026-12-08 22:35 IST |
+| 1 | Open (live site URL) | Page shows **"API healthy · pgvector 1.0.0"** in green | ✅ pass | owner, 2026-12-08 22:18 IST |
+| 2 | Open (live API URL)/api/v1/health | JSON with `"status":"ok"` | ✅ pass | owner, 2026-12-08 22:19 IST |
+| 3 | GitHub → Actions tab | `backend-ci`, `frontend-ci` and `live-smoke` green on the latest runs | ✅ pass | owner, 2026-12-08 22:35 IST |
 
 ## 4. Known issues / follow-ups
 
@@ -98,5 +98,5 @@ confirmed by the live smoke test.
 
 - [x] Automated tests pass locally (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [x] Manual checklist done (Anju, 2026-12-08 22:35 IST)
-- [x] **Approved to start Phase 1** (Anju, 2026-12-08 22:35 IST: "Phase 0 signed off")
+- [x] Manual checklist done (owner, 2026-12-08 22:35 IST)
+- [x] **Approved to start Phase 1** (owner, 2026-12-08 22:35 IST: "Phase 0 signed off")

@@ -5,10 +5,10 @@ citations `[filename, p.X]` (PDF) or `[filename, §N]` (DOCX/TXT). Repo: `anju-c
 
 ## Current phase
 
-**Phase 6 signed off by Anju (2026-12-11). Phase 7 (polish) starting: waiting on Anju's Phase 7 inputs. No live demo link in the README (Anju, 2026-12-10).**
-Live: API on Railway, site on Vercel (both deploy from `main`). The URLs are kept out of this public repo (Anju, 2026-12-10): they live in the Railway/Vercel dashboards and in the `LIVE_API_URL` / `LIVE_SITE_URL` repository secrets. Never write them into files, docs, logs or the README.
+**Phase 6 signed off by the owner (2026-12-11). Phase 7 (polish) starting: waiting on the owner's Phase 7 inputs. No live demo link in the README (owner, 2026-12-10).**
+Live: API on Railway, site on Vercel (both deploy from `main`). The URLs are kept out of this public repo (owner, 2026-12-10): they live in the Railway/Vercel dashboards and in the `LIVE_API_URL` / `LIVE_SITE_URL` repository secrets. Never write them into files, docs, logs or the README.
 Live checks run from GitHub (`.github/workflows/live-smoke.yml`; dispatch it with `inputs[phase]=N`, or edit the phase in `.github/live-targets.json`), because this cloud environment can't reach Railway/Vercel.
-Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceability). Update this section at the start and end of every phase.
+Planning docs: `docs/planning/00`–`05` (00 = the owner's original spec + traceability). Update this section at the start and end of every phase.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -35,10 +35,10 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 - Storage: `StorageService` (save/get/delete) with `GoogleDriveStorage` and `RailwayVolumeStorage`;
   `STORAGE_BACKEND` picks the backend for new uploads only.
 - LLM: OpenAI-compatible `LLMClient`; primary Groq `openai/gpt-oss-120b`, fallback OpenRouter
-  `google/gemma-4-31b-it:free` (Anju, 2026-12-09: the free gpt-oss-120b was retired) on 429/5xx/timeout
+  `google/gemma-4-31b-it:free` (owner, 2026-12-09: the free gpt-oss-120b was retired) on 429/5xx/timeout
   before the first token. Groq's free tier is ~8K tokens/min (about one question with context):
   when every provider is rate limited, asks fail with `llm_rate_limited` + `retry_after`.
-- Embeddings: Gemini `gemini-embedding-2` (Anju, 2026-12-09; spec said 001), 768 dimensions, batched, task prefixes instead of taskType; `vector(768)` + HNSW (cosine).
+- Embeddings: Gemini `gemini-embedding-2` (owner, 2026-12-09; spec said 001), 768 dimensions, batched, task prefixes instead of taskType; `vector(768)` + HNSW (cosine).
 - Background work: FastAPI background tasks (ingestion), APScheduler (guest cleanup every 10 min).
 - Rate limiting: one ASGI middleware on `limits` (slowapi's engine; in-memory, single replica), rules in `app/core/rate_limit.py`.
 
@@ -53,7 +53,7 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 - Reads and deletes use the document's own `storage_backend` + `storage_key`, never the current `STORAGE_BACKEND`.
 - Delete stored files **before** deleting rows (FK cascades don't touch storage).
 - Validate uploads by content (magic bytes + structural parse), not extension. Max 10 MB.
-- The answer system prompt is the spec plus the §N sentence, then Anju's style rules (D15) (`docs/planning/00-kickoff-spec.md`, coded in `app/services/answer.py`); don't loosen the grounding rules.
+- The answer system prompt is the spec plus the §N sentence, then the owner's style rules (D15) (`docs/planning/00-kickoff-spec.md`, coded in `app/services/answer.py`); don't loosen the grounding rules.
   Citations not matching a retrieved chunk are dropped.
 - Never render model output as raw HTML in the frontend.
 - No secrets in git. New env vars go in `app/core/config.py` **and** the matching `.env.example`.
@@ -72,18 +72,18 @@ Planning docs: `docs/planning/00`–`05` (00 = Anju's original spec + traceabili
 - TypeScript: strict mode, no `any`. API calls only through `src/lib/api/client.ts`; SSE through `src/lib/api/sse.ts`.
 - UI states for documents and answers: uploading, processing, ready, failed, rate-limited.
 - Commits: small, imperative subject (`Add guest heartbeat endpoint`). One phase per PR.
-- Anju reviews every phase plan before work starts; don't push or open PRs unless Anju asks.
+- The owner reviews every phase plan before work starts; don't push or open PRs unless the owner asks.
 
 ## Phase-end routine (mandatory, see docs/planning/04-phase-plan.md)
 
-1. At phase start, ask Anju for everything in the phase's "What I need from you" list.
+1. At phase start, ask the owner for everything in the phase's "What I need from you" list.
 2. Run **all** automated tests from every phase so far (regression), lint, types, frontend build.
    An earlier phase's failing test blocks the phase.
-3. Ask Anju before pushing; deploy; run `backend/scripts/smoke_test.py --phase N` and the
+3. Ask the owner before pushing; deploy; run `backend/scripts/smoke_test.py --phase N` and the
    Playwright tests against the live URLs (plus the golden set from Phase 4).
 4. If live checks fail: roll back the deploy, fix, repeat.
 5. Write `docs/test-logs/phase-N.md` from `TEMPLATE.md` and update `docs/test-logs/README.md`.
-6. Anju runs the manual checklist and signs off in the log. Only then start the next phase.
+6. The owner runs the manual checklist and signs off in the log. Only then start the next phase.
 
 ## Commands
 

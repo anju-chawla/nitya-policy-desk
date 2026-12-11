@@ -39,7 +39,7 @@ class Rule:
 
 
 _WS = r"/workspaces/[^/]+"
-# First matching rule wins. Numbers confirmed by Anju (2026-12-10), see 03-api-endpoints.
+# First matching rule wins. Numbers confirmed by the owner (2026-12-10), see 03-api-endpoints.
 RULES: tuple[Rule, ...] = (
     Rule("ask", "POST", re.compile(rf"^{_WS}/chat/ask$"), guest="5/minute", user="15/minute"),
     Rule("upload", "POST", re.compile(rf"^{_WS}/documents$"), guest="6/minute", user="10/minute"),

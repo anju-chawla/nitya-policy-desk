@@ -7,14 +7,14 @@
 | Backend URL | (live API URL) |
 | Frontend URL | (live site URL) |
 | Storage backend during test | railway (local); gdrive (live, after deploy) |
-| Overall result | ✅ local checks pass; live checks run after Anju OKs the push and the deploy |
+| Overall result | ✅ local checks pass; live checks run after the owner OKs the push and the deploy |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
-| OK on a fictional sample policy pack | ✅ | Anju, 2026-12-11 12:49 IST ("ok"). Three 2-page PDFs for a made-up company, Larkspur Systems |
-| Live link for the README | ✅ (no link) | Anju, 2026-12-10: no demo link on GitHub. The README says to run it locally and try as a guest |
+| OK on a fictional sample policy pack | ✅ | owner, 2026-12-11 12:49 IST ("ok"). Three 2-page PDFs for a made-up company, Larkspur Systems |
+| Live link for the README | ✅ (no link) | owner, 2026-12-10: no demo link on GitHub. The README says to run it locally and try as a guest |
 | Name/email in the demo GIF, or a demo account | ⏳ asked | The recorder uses the guest flow, so no name or email appears either way |
 
 ## 2. Automated tests (run by Claude)
@@ -75,7 +75,7 @@ Regression: all tests from phases 0–6 re-ran: ✅ (none broke).
 | `/health` response time, local | 2–5 ms | – |
 | Live memory and first-token time | after deploy | 512 MB |
 
-## 3. Manual checklist (Anju)
+## 3. Manual checklist (owner)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
@@ -94,5 +94,5 @@ Regression: all tests from phases 0–6 re-ran: ✅ (none broke).
 
 - [x] Automated tests pass locally (Claude)
 - [ ] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [ ] Manual checklist done (Anju)
-- [ ] **Phase 7 approved** (Anju, date): ______
+- [ ] Manual checklist done (owner)
+- [ ] **Phase 7 approved** (owner, date): ______

@@ -1,6 +1,6 @@
 """The answer prompt and the citation check.
 
-SYSTEM_PROMPT is fixed by Anju's spec plus one sentence for files without pages, plus her
+SYSTEM_PROMPT is fixed by the owner's spec plus one sentence for files without pages, plus the
 answer-style rules (decision D15, docs/planning/00-kickoff-spec.md). Don't loosen it.
 """
 
@@ -20,7 +20,7 @@ SPEC_PROMPT = (
     "Never use outside knowledge."
 )
 
-# Anju's answer-style rules (2026-12-09, decision D15). They shape the wording and layout only;
+# The owner's answer-style rules (2026-12-09, decision D15). They shape the wording and layout only;
 # the grounding rules above still win.
 STYLE_RULES = (
     "Write in plain English for an employee. "

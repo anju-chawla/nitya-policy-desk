@@ -1,10 +1,10 @@
 # 0. Kickoff spec and traceability
 
-Anju's original kickoff prompt (2026-12-08), kept here so every future session works from the same
+The owner's original kickoff prompt (2026-12-08), kept here so every future session works from the same
 source, followed by a table showing where each requirement is covered in the plan and what, if
 anything, changed. Lines starting with `//` are context notes, not requirements.
 
-> **Rename (Anju, 2026-12-09):** the product is now called **Nitya Policy Docs** (`nitya-policy-docs`).
+> **Rename (owner, 2026-12-09):** the product is now called **Nitya Policy Docs** (`nitya-policy-docs`).
 > The spec below keeps its original wording, so it still says "ai-ask-docs".
 
 ## Original spec (verbatim)
@@ -132,7 +132,7 @@ Wait for my approval before starting Phase 1.
 
 ## Traceability
 
-✓ = covered as specified · Δ = covered with a change (reason given) · ? = waiting on Anju (none open)
+✓ = covered as specified · Δ = covered with a change (reason given) · ? = waiting on the owner (none open)
 
 | Spec item | Status | Where / note |
 |---|---|---|
@@ -159,11 +159,11 @@ Wait for my approval before starting Phase 1.
 | Heartbeat every 2 min | ✓ | Phase 1 |
 | Cleanup > 15 min idle, correct backend, on app open + APScheduler 10 min | ✓ | Phase 6, `/app/open`, advisory lock |
 | Guest limits 3 files / 20 questions | ✓ | 03 product limits |
-| Every document belongs to `user_id` OR `guest_session_id` | Δ | Replaced by workspace ownership at Anju's request (D8). Ownership is still checked on every query via `WorkspaceContext` |
+| Every document belongs to `user_id` OR `guest_session_id` | Δ | Replaced by workspace ownership at the owner's request (D8). Ownership is still checked on every query via `WorkspaceContext` |
 | OpenAI-compatible `LLMClient`, fallback on 429/5xx | Δ | Also falls back on timeout before the first token |
-| Groq `llama-3.3-70b-versatile` | Δ | Retired 2026-08-16. Replaced by `openai/gpt-oss-120b` (approved by Anju) |
-| OpenRouter `meta-llama/llama-3.3-70b-instruct:free` | Δ | No longer free. Replaced by `openai/gpt-oss-120b:free` (approved by Anju) |
-| `gemini-embedding-001`, 768-d, batched | changed | Phase 3. Anju chose the newer `gemini-embedding-2` (2026-12-09), still 768-d and batched |
+| Groq `llama-3.3-70b-versatile` | Δ | Retired 2026-08-16. Replaced by `openai/gpt-oss-120b` (approved by the owner) |
+| OpenRouter `meta-llama/llama-3.3-70b-instruct:free` | Δ | No longer free. Replaced by `openai/gpt-oss-120b:free` (approved by the owner) |
+| `gemini-embedding-001`, 768-d, batched | changed | Phase 3. The owner chose the newer `gemini-embedding-2` (2026-12-09), still 768-d and batched |
 | `vector(768)` with HNSW | Δ | HNSW on the registered partition; the guest partition uses exact search (D12) |
 | Answer system prompt (verbatim above) | Δ | Used as written, plus one sentence for files without pages (below) |
 | All models configurable via env | ✓ | backend `.env.example` |
@@ -188,7 +188,7 @@ If the context doesn't contain the answer, reply 'I couldn't find this in your d
 Never use outside knowledge.
 ```
 
-Followed by Anju's answer-style rules (D15, 2026-12-09), which shape wording and layout only:
+Followed by the owner's answer-style rules (D15, 2026-12-09), which shape wording and layout only:
 
 ```text
 Write in plain English for an employee. Start with one short sentence that answers the question.

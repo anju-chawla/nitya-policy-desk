@@ -75,7 +75,7 @@ Personal workspaces can't have other members and can't be deleted (they go when 
 |---|---|---|
 | id | uuid PK | |
 | kind | text NOT NULL CHECK in ('personal','team','guest') | never changes after creation |
-| name | text NOT NULL | "Anju's workspace", "Nitya HR Policies", "Guest" |
+| name | text NOT NULL | "Dana's workspace", "Nitya HR Policies", "Guest" |
 | created_by_user_id | uuid FK → users.id ON DELETE SET NULL, NULL | NULL for guest workspaces |
 | created_at, updated_at | timestamptz NOT NULL | |
 
@@ -275,6 +275,10 @@ Discussed on 2026-12-08 and parked until there's real load:
 - Exact per-workspace search on the registered partition too, instead of HNSW.
 - UUIDv7 primary keys; a daily usage table for limits; monthly partitions for `messages`;
   PgBouncer; storing identical files once by sha256.
+- **Railway volume storage:** `RailwayVolumeStorage` and `scripts/migrate_storage.py` are built
+  and tested, but production uses Google Drive only (decided 2026-12-09). Switch on when Drive
+  quotas or latency become a problem: attach a volume at `STORAGE_PATH`, set
+  `STORAGE_BACKEND=railway` and `RAILWAY_RUN_UID=0`.
 - **Auth for a company pilot:** put frontend and API under one custom domain
   (`app.<domain>` / `api.<domain>`) and switch fastapi-users from JWT in `localStorage` to
   httpOnly cookie sessions stored in the database (revocable, not readable by scripts). Then add

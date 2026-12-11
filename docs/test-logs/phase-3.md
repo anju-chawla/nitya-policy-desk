@@ -7,16 +7,16 @@
 | Backend URL | (live API URL) |
 | Frontend URL | (live site URL) |
 | Storage backend during test | gdrive (live); railway volume (local) |
-| Embedding model | `gemini-embedding-2`, 768-d (Anju's choice, decision D13) |
+| Embedding model | `gemini-embedding-2`, 768-d (the owner's choice, decision D13) |
 | Overall result | ✅ PASS (local + live + manual 5/5) |
 
-## 1. Inputs received from Anju
+## 1. Inputs received from the owner
 
 | Needed | Received? | Notes |
 |---|---|---|
 | `GEMINI_API_KEY` in Railway | ✅ | 2026-12-09 16:08 IST; value never shared. Live `/health` shows `embeddings_configured: true` |
 | A scanned PDF | ✅ | One-page screen capture with no text layer. Fails with `no_text_extracted` locally |
-| A long PDF (30+ pages) | ✅ | The AI policy white paper, 42 pages. The original was 16.6 MB (over the 10 MB limit), so Anju sent a 5.8 MB compressed copy |
+| A long PDF (30+ pages) | ✅ | The AI policy white paper, 42 pages. The original was 16.6 MB (over the 10 MB limit), so the owner sent a 5.8 MB compressed copy |
 | `NEXT_PUBLIC_APP_NAME=Nitya Policy Docs` in Vercel (rename) | ✅ | 2026-12-09 16:08 IST |
 
 ## 2. Automated tests (run by Claude)
@@ -75,7 +75,7 @@ Regression: all Phase 0–2 tests re-ran locally and live: ✅. Two Phase 2 expe
 | Test | What failed | Cause | Fix (commit) |
 |---|---|---|---|
 | `test_health_503_when_database_unreachable` | extra key in `/health` | new `embeddings_configured` field | test updated (`64a6444`) |
-| Anju's long PDF | would be refused at upload (16.6 MB) | over the 10 MB upload limit | Anju sent a compressed copy (5.8 MB) |
+| The owner's long PDF | would be refused at upload (16.6 MB) | over the 10 MB upload limit | The owner sent a compressed copy (5.8 MB) |
 
 ### Measurements
 
@@ -84,22 +84,22 @@ Regression: all Phase 0–2 tests re-ran locally and live: ✅. Two Phase 2 expe
 | Backend memory, idle (local) | 101 MB (container: 81 MB) | 512 MB |
 | Peak, 40-page text PDF (local, 90 chunks) | 170 MB | 512 MB |
 | Peak, 10 MB / 1,200-page PDF (local, 3,300 chunks) | 187 MB | 512 MB |
-| Parse + chunk Anju's 42-page PDF (local) | 90 MB, 2.4 s, 22 chunks | 512 MB |
+| Parse + chunk the owner's 42-page PDF (local) | 90 MB, 2.4 s, 22 chunks | 512 MB |
 | Live: 1-page PDF to ready | 4.7 s | about a minute |
 | Live: generated 40-page PDF to ready | 11 s (52 chunks) | – |
-| Live peak memory on Railway | below 512 MB (Anju, Railway Metrics, manual check 4) | 512 MB |
+| Live peak memory on Railway | below 512 MB (owner, Railway Metrics, manual check 4) | 512 MB |
 
 Screenshots: live ones are in the run's `playwright-results` artifact.
 
-## 3. Manual checklist (Anju, on the live site)
+## 3. Manual checklist (owner, on the live site)
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Upload a policy PDF | Badge goes **Queued / Processing… → Ready** within about a minute | ✅ pass | Anju, 2026-12-09 16:13 IST |
-| 2 | Upload the scanned PDF | **Failed** with "No readable text (scanned documents aren't supported)." and no Retry button | ✅ pass | Anju, 2026-12-09 16:13 IST |
-| 3 | Upload a DOCX | It reaches **Ready** | ✅ pass | Anju, 2026-12-09 16:14 IST |
-| 4 | Exit check: create a team workspace, upload the compressed 42-page white paper, then open Railway → backend service → **Metrics** | It reaches **Ready**; memory stays below 512 MB | ✅ pass | Anju, 2026-12-09 16:16 IST |
-| 5 | Page title in the browser tab | "Nitya Policy Docs" | ✅ pass | Anju, 2026-12-09 16:17 IST (rename) |
+| 1 | Upload a policy PDF | Badge goes **Queued / Processing… → Ready** within about a minute | ✅ pass | owner, 2026-12-09 16:13 IST |
+| 2 | Upload the scanned PDF | **Failed** with "No readable text (scanned documents aren't supported)." and no Retry button | ✅ pass | owner, 2026-12-09 16:13 IST |
+| 3 | Upload a DOCX | It reaches **Ready** | ✅ pass | owner, 2026-12-09 16:14 IST |
+| 4 | Exit check: create a team workspace, upload the compressed 42-page white paper, then open Railway → backend service → **Metrics** | It reaches **Ready**; memory stays below 512 MB | ✅ pass | owner, 2026-12-09 16:16 IST |
+| 5 | Page title in the browser tab | "Nitya Policy Docs" | ✅ pass | owner, 2026-12-09 16:17 IST (rename) |
 
 ## 4. Known issues / follow-ups
 
@@ -112,5 +112,5 @@ Screenshots: live ones are in the run's `playwright-results` artifact.
 
 - [x] Automated tests pass (Claude)
 - [x] Live smoke + browser tests pass on the deployed URLs (Claude)
-- [x] Manual checklist done (Anju, 5/5 pass)
-- [x] **Approved to start Phase 4** (Anju, 2026-12-09 16:18 IST): "Phase 3 signed off"
+- [x] Manual checklist done (owner, 5/5 pass)
+- [x] **Approved to start Phase 4** (owner, 2026-12-09 16:18 IST): "Phase 3 signed off"
