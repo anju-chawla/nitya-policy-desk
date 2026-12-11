@@ -162,3 +162,61 @@ def test_citation_carries_a_readable_title_and_section_heading() -> None:
     (cite,) = validate_citations("Allowed [Remote_Work policy.docx, §2].", [s])
     assert cite["title"] == "Remote Work policy"
     assert cite["section_title"] == "Remote"
+
+
+FILLER = "General background about how the company organises its work and teams. " * 12
+
+
+def with_content(s: Source, content: str) -> Source:
+    return Source(**{**s.__dict__, "content": content})
+
+
+def test_snippet_matches_numbers_and_word_forms() -> None:
+    # Seen live: the answer paraphrased ("approval", "10 working days") and the snippet
+    # showed the start of the page instead of the limit.
+    content = (
+        FILLER
+        + "Employees must notify their manager five working days in advance. "
+        + FILLER
+        + "Temporary location work is limited to 10 working days per year and needs IT approval. "
+        + FILLER
+    )
+    s = with_content(src(11, "hybrid.pdf", page=1), content)
+    (cite,) = validate_citations(
+        "You can work from a temporary location for up to **10 working days** a year, "
+        "once IT approves it [hybrid.pdf, p.1].",
+        [s],
+    )
+    assert "limited to 10 working days per year" in cite["snippet"]
+
+
+def test_each_citation_uses_only_its_own_sentence() -> None:
+    content = (
+        FILLER
+        + "Claims are filed within 30 days of the trip. "
+        + FILLER
+        + "Economy class is used for flights under six hours. "
+        + FILLER
+    )
+    a = with_content(src(12, "travel.pdf", page=2), content)
+    b = with_content(src(13, "travel.pdf", page=3), content)
+    cites = validate_citations(
+        "File claims within 30 days of the trip [travel.pdf, p.2]. "
+        "Flights under six hours are economy class [travel.pdf, p.3].",
+        [a, b],
+    )
+    assert "within 30 days" in cites[0]["snippet"]
+    assert "Economy class" in cites[1]["snippet"]
+
+
+def test_citation_picks_the_chunk_of_that_page_that_holds_the_answer() -> None:
+    first = with_content(src(14, "wp.pdf", page=29), FILLER * 2)
+    second = with_content(
+        src(15, "wp.pdf", page=29),
+        FILLER + "The AIGG is chaired by the Principal Scientific Advisor. ",
+    )
+    (cite,) = validate_citations(
+        "The AIGG is chaired by the Principal Scientific Advisor [wp.pdf, p.29].", [first, second]
+    )
+    assert cite["chunk_id"] == 15
+    assert "chaired by the Principal Scientific Advisor" in cite["snippet"]
