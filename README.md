@@ -122,6 +122,74 @@ faked) and `cd frontend && npx playwright test` (browser tests against a running
 1. Import the repo, root directory `frontend/`.
 2. Set `NEXT_PUBLIC_API_BASE_URL` to your Railway URL + `/api/v1`.
 
+## Retrieval evaluation
+
+Does the search step find the right page? For each golden question with a known page
+([`docs/test-logs/golden-set.md`](docs/test-logs/golden-set.md): 18 of 20; the other 2 are
+deliberately unanswerable), the evaluation checks whether one of the top 5 retrieved chunks (the
+app's `RETRIEVAL_TOP_K`) covers the expected page. Two chunk settings are compared: the current
+800 tokens with 100 overlap, and 400 tokens with 50 overlap.
+
+| Chunk setting (tokens / overlap) | Chunks | Avg pages per chunk | Hit@1 | Hit@3 | Hit@5 | Avg rank of first hit | MRR |
+|---|---|---|---|---|---|---|---|
+| 800 / 100 | 23 | 2.83 | 13/18 (72%) | 17/18 (94%) | 18/18 (100%) | 1.44 | 0.84 |
+| 400 / 50 | 44 | 1.95 | 15/18 (83%) | 17/18 (94%) | 18/18 (100%) | 1.39 | 0.89 |
+
+- **Hit@k**: the expected page is in one of the first k chunks. **MRR**: the average of
+  1 / rank of the first correct chunk (1.0 means it is always first).
+- **Both settings find the expected page in the top 5 for all 18 questions.** The smaller chunks
+  put it first more often (15 vs 13) and point to a narrower range of pages (1.95 vs 2.83 pages
+  per chunk), so citations are more precise.
+- The weakest question is 11 (ISO/IEC 42001 on p.10, a single sentence in the introduction):
+  rank 3 with 800/100 and rank 5 with 400/50.
+- The live app still uses 800 / 100. This measures retrieval only, not answer quality. Smaller
+  chunks also mean less context per answer (5 × 400 instead of 5 × 800 tokens).
+
+<details>
+<summary>Per-question results</summary>
+
+| # | Question | Expected page | 800 / 100 | 400 / 50 |
+|---|---|---|---|---|
+| 1 | Who chairs the AI Governance Group (AIGG)? | p.29 | ✓ (rank 1) | ✓ (rank 1) |
+| 2 | In which ministry would the Technology and Policy Expert Committee (TPEC) sit? | p.30 | ✓ (rank 2) | ✓ (rank 1) |
+| 3 | What are the key functions of the AI Safety Institute? | p.30 | ✓ (rank 1) | ✓ (rank 1) |
+| 4 | How many proposals were selected in MeitY's 2024 Responsible AI call, and which one did IIT Jodhpur lead? | p.24 | ✓ (rank 1) | ✓ (rank 1) |
+| 5 | What are the four ways techno-legal governance can strengthen India's AI governance framework? | p.13 | ✓ (rank 2) | ✓ (rank 1) |
+| 6 | What do Nishpaksh and ParakhAI do? | p.24, p.25 | ✓ (rank 1) | ✓ (rank 1) |
+| 7 | Which parts of India's Digital Public Infrastructure does the paper name for embedding AI governance? | p.27 | ✓ (rank 2) | ✓ (rank 1) |
+| 8 | Which sections of the IT Act cover only limited categories of deepfakes? | p.11 | ✓ (rank 1) | ✓ (rank 1) |
+| 9 | What is the difference between AI users and AI subjects? | p.34 | ✓ (rank 1) | ✓ (rank 1) |
+| 10 | What does RAG stand for in the inference-stage controls? | p.22 | ✓ (rank 1) | ✓ (rank 1) |
+| 11 | Which AI management system standard does the paper mention, and who adopted it? | p.10 | ✓ (rank 3) | ✓ (rank 5) |
+| 12 | What are the five stages of the AI lifecycle? | p.12 | ✓ (rank 4) | ✓ (rank 2) |
+| 13 | Which existing frameworks does the paper give as successful examples of the techno-legal approach? | p.14 | ✓ (rank 1) | ✓ (rank 3) |
+| 14 | Which privacy-enhancing technologies are suggested for the data in use stage? | p.20 | ✓ (rank 1) | ✓ (rank 1) |
+| 15 | What controls are suggested for trusted AI agents? | p.23 | ✓ (rank 1) | ✓ (rank 1) |
+| 16 | What will the national AI Incident Database do? | p.31 | ✓ (rank 1) | ✓ (rank 1) |
+| 17 | Why are takedowns not enough for deepfakes, and what does the paper propose? | p.34, p.35 | ✓ (rank 1) | ✓ (rank 1) |
+| H1 | what i need to do work from temproray location? | p.1 | ✓ (rank 1) | ✓ (rank 1) |
+| U1 | What is the company's maternity leave policy? | - (unanswerable) | n/a | n/a |
+| U2 | What's the capital of France? | - (unanswerable) | n/a | n/a |
+
+</details>
+
+How it was run: [`backend/scripts/eval_retrieval.py`](backend/scripts/eval_retrieval.py) parses
+the golden PDFs with the app's parser, chunks them with the app's chunker, embeds them with the
+same Gemini model (768 dimensions), and ranks every chunk by cosine similarity (exact search, both
+documents together, like one workspace). Nothing is written to a database. Two runs on GitHub
+Actions (`retrieval-eval` workflow, 2026-12-11) gave identical results. Caveats: the set is
+small (one 42-page paper and a one-page policy, about 23 or 44 chunks), so Hit@5 is easy to
+reach and Hit@1 / MRR show the difference better; a chunk counts as a hit if its page range
+includes the expected page.
+
+To re-run (needs `GEMINI_API_KEY`; about 110 embedding calls; `--fake` checks the script offline):
+
+```bash
+cd backend
+uv run python scripts/eval_retrieval.py --golden ../docs/test-logs/golden-set.json \
+  --configs 800:100,400:50 --top-k 5
+```
+
 ## Security notes
 
 - CORS allows only the frontend domain; rate limits are stricter for guests, and sign-in and sign-up are limited per IP.

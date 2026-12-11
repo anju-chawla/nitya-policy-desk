@@ -13,5 +13,6 @@ The next phase starts only after sign-off. Template: [TEMPLATE.md](TEMPLATE.md).
 | 5 | [phase-5.md](phase-5.md) | ✅ pass (local + live; smoke 38/38, browser 9/9, golden 13/13); manual 6/6 pass | owner, 2026-12-10 |
 | 6 | [phase-6.md](phase-6.md) | ✅ local + live (smoke 42/43, P6 5/5, browser 10/10, golden 12/13 Q8 variance); manual 4/4 pass | owner, 2026-12-11 |
 | 7 | [phase-7.md](phase-7.md) | ✅ local + live (smoke 45/46, P7 3/3, browser 14/14, golden 12/13 Q8 variance); manual pending | – |
+| Pilot 1 | [pilot-1-retrieval.md](pilot-1-retrieval.md) | ✅ retrieval eval: Hit@5 18/18 for 800/100 and 400/50 | – |
 
 Golden questions (from Phase 4) live in `golden-set.md` and are re-run every phase from then on.

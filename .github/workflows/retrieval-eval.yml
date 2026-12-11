@@ -1,0 +1,49 @@
+name: retrieval-eval
+
+# Runs backend/scripts/eval_retrieval.py: the golden set against two chunk settings, reporting
+# whether the expected page is in the top 5 retrieved chunks. Needs the GEMINI_API_KEY
+# repository secret (the same key as Railway). No database, no LLM, no live app.
+# Triggers: a push that changes the script, the golden set or this file; or "Run workflow".
+on:
+  push:
+    paths:
+      - "backend/scripts/eval_retrieval.py"
+      - "docs/test-logs/golden-set.json"
+      - ".github/workflows/retrieval-eval.yml"
+  workflow_dispatch:
+    inputs:
+      configs:
+        description: "Chunk settings to compare, size:overlap,..."
+        default: "800:100,400:50"
+      top_k:
+        description: "How many chunks count as retrieved"
+        default: "5"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install 3.11
+      - run: uv sync --frozen
+      - name: Evaluate retrieval
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONFIGS: ${{ inputs.configs || '800:100,400:50' }}
+          TOP_K: ${{ inputs.top_k || '5' }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Add the GEMINI_API_KEY repository secret (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          uv run python scripts/eval_retrieval.py --golden ../docs/test-logs/golden-set.json \
+            --configs "$CONFIGS" --top-k "$TOP_K" --markdown results.md --json results.json
+          cat results.md >> "$GITHUB_STEP_SUMMARY"
+          echo "RESULTS_JSON_START"; cat results.json; echo "RESULTS_JSON_END"
