@@ -949,7 +949,77 @@ def phase6(ctx: Ctx) -> None:
     check(ctx, 6, "Delete the test account", cleanup)
 
 
-PHASES: list[Callable[[Ctx], None]] = [phase0, phase1, phase2, phase3, phase4, phase5, phase6]
+# ---------------------------------------------------------------- Phase 7
+
+SAMPLE_PACK = (
+    "Larkspur_Leave_Policy.pdf",
+    "Larkspur_Travel_and_Expenses_Policy.pdf",
+    "Larkspur_Hybrid_Work_Policy.pdf",
+)
+SAMPLE_DIR = os.path.join(
+    os.path.dirname(__file__), "..", "..", "frontend", "public", "sample-pack"
+)
+
+
+def phase7(ctx: Ctx) -> None:
+    def health_extras() -> str:
+        rid = f"smoke-{secrets.token_hex(6)}"
+        status, headers, body = request("GET", f"{ctx.api}/health", {"X-Request-Id": rid})
+        data = expect(status, body, 200)
+        assert headers.get("x-request-id") == rid, headers.get("x-request-id")
+        usage = data.get("usage")
+        assert isinstance(usage, dict), data
+        wanted = {"uptime_seconds", "requests", "questions", "uploads", "rate_limited"}
+        assert wanted <= usage.keys(), usage
+        return f"X-Request-Id echoed; usage {', '.join(f'{k}={usage[k]}' for k in sorted(wanted))}"
+
+    def sample_pack_served() -> str:
+        assert ctx.frontend, "needs --frontend-url"
+        for name in SAMPLE_PACK:
+            status, _, body = request("GET", f"{ctx.frontend.rstrip('/')}/sample-pack/{name}")
+            assert status == 200 and body[:5] == b"%PDF-", f"{name}: HTTP {status}"
+        return "all 3 sample PDFs load from the site"
+
+    def sample_question() -> str:
+        name = SAMPLE_PACK[0]
+        if ctx.frontend:
+            status, _, pdf = request("GET", f"{ctx.frontend.rstrip('/')}/sample-pack/{name}")
+            assert status == 200, f"HTTP {status}"
+        else:
+            with open(os.path.join(SAMPLE_DIR, name), "rb") as fh:
+                pdf = fh.read()
+        ws, gh = new_guest_session(ctx)
+        upload_url = f"{ctx.api}/workspaces/{ws}/documents"
+        status, _, body = request("POST", upload_url, gh, file=(name, pdf))
+        doc_id = str(expect(status, body, 202)["id"])
+        doc = wait_until_done(f"{ctx.api}/workspaces/{ws}/documents/{doc_id}", gh, 120)
+        assert doc["status"] == "ready", why(doc)
+        url = f"{ctx.api}/workspaces/{ws}/chat/ask"
+        events, _ = ask_stream(url, gh, "How many days of annual leave do I get?")
+        assert events[-1][0] == "done", f"ended with {events[-1]}"
+        answer = answer_of(events)
+        citations = events[-1][1]["citations"]
+        assert "24" in answer, answer
+        assert isinstance(citations, list) and citations, f"no valid citation in: {answer}"
+        assert all(c["filename"] == name for c in citations), citations  # type: ignore[index]
+        return f"leave policy ready, answer says 24 days, cites {name}: {answer[:60]}"
+
+    check(ctx, 7, "Health has request ids and usage counters", health_extras)
+    if ctx.frontend:
+        check(ctx, 7, "Sample policy pack is served", sample_pack_served)
+    check(ctx, 7, "Guest asks the sample pack", sample_question)
+
+
+PHASES: list[Callable[[Ctx], None]] = [
+    phase0,
+    phase1,
+    phase2,
+    phase3,
+    phase4,
+    phase5,
+    phase6,
+    phase7,
+]
 
 
 def main() -> int:
