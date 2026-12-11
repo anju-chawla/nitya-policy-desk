@@ -23,6 +23,11 @@ test("guest loads the sample pack and gets a cited answer", async ({ page }, tes
   await expect(answer.getByTestId("citation-chip").first()).toContainText("Larkspur");
   await page.screenshot({ path: testInfo.outputPath("sample-pack.png"), fullPage: true });
 
+  // Each file can be downloaded from its row.
+  const downloadStarted = page.waitForEvent("download");
+  await rows.first().getByTestId("download-document").click();
+  expect((await downloadStarted).suggestedFilename()).toMatch(/^Larkspur_.+\.pdf$/);
+
   // Clean up: delete the three files (the guest workspace would expire anyway).
   for (let i = 0; i < 3; i++) {
     await rows.first().getByRole("button", { name: /^Delete .+/ }).click();

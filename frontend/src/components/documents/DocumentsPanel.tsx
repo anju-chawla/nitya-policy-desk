@@ -63,6 +63,7 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest, onUsageChange 
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [retryingId, setRetryingId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
@@ -173,6 +174,24 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest, onUsageChange 
       setNotice(errorMessage(err));
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  // Fetch the stored file (the API needs our auth header, so a plain link won't do) and save it.
+  async function onDownload(doc: DocumentItem) {
+    setDownloadingId(doc.id);
+    try {
+      const blob = await api.getDocumentFile(workspaceId, doc.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = doc.filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (err) {
+      setNotice(errorMessage(err));
+    } finally {
+      setDownloadingId(null);
     }
   }
 
@@ -394,6 +413,16 @@ export function DocumentsPanel({ workspaceId, canUpload, isGuest, onUsageChange 
                 )}
               </div>
               <StatusBadge state={doc.status} />
+              <button
+                type="button"
+                aria-label={`Download ${doc.filename}`}
+                data-testid="download-document"
+                disabled={downloadingId === doc.id}
+                onClick={() => void onDownload(doc)}
+                className="text-sm text-zinc-600 underline disabled:opacity-60"
+              >
+                {downloadingId === doc.id ? "Downloading…" : "Download"}
+              </button>
               {canUpload &&
                 doc.status === "failed" &&
                 RETRYABLE.has(doc.error_code ?? "") && (
