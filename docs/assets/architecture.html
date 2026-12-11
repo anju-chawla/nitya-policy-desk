@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#fff;color:#18181b}
+.wrap{width:1200px;height:640px;position:relative}
+.box{position:absolute;border:2px solid #3f3f46;border-radius:12px;background:#fafafa;padding:10px 14px;box-sizing:border-box}
+.box h3{margin:0 0 4px;font-size:18px}.box p{margin:0;font-size:13px;color:#52525b;line-height:1.35}
+.api{background:#eff6ff;border-color:#2563eb}.db{background:#ecfdf5;border-color:#059669}.ext{background:#fff7ed;border-color:#ea580c}
+.title{position:absolute;left:30px;top:16px;font-size:22px;font-weight:700}
+svg{position:absolute;left:0;top:0}
+.lbl{position:absolute;font-size:12px;color:#3f3f46;background:#fff;padding:0 4px}
+</style></head><body><div class="wrap">
+<div class="title">Nitya Policy Docs: architecture</div>
+<svg width="1200" height="640"><defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#3f3f46"/></marker></defs>
+<g stroke="#3f3f46" stroke-width="2" fill="none" marker-end="url(#a)">
+<line x1="200" y1="150" x2="200" y2="245"/>
+<line x1="290" y1="110" x2="455" y2="270"/>
+<line x1="740" y1="300" x2="855" y2="140"/>
+<line x1="740" y1="320" x2="855" y2="250"/>
+<line x1="740" y1="345" x2="855" y2="370"/>
+<line x1="855" y1="490" x2="746" y2="378"/>
+<line x1="600" y1="430" x2="600" y2="500"/>
+<line x1="470" y1="430" x2="300" y2="505"/>
+</g>
+<line x1="740" y1="320" x2="855" y2="250" stroke="none"/>
+</svg>
+<div class="box" style="left:110px;top:60px;width:180px;height:90px"><h3>Browser</h3><p>JWT or guest id<br>(sessionStorage)</p></div>
+<div class="box" style="left:80px;top:250px;width:240px;height:110px"><h3>Next.js frontend</h3><p>Vercel · TypeScript, Tailwind<br>safe Markdown, citation chips,<br>SSE reader (fetch)</p></div>
+<div class="box api" style="left:460px;top:240px;width:280px;height:190px"><h3>FastAPI backend</h3><p>Railway · one worker, ~512 MB<br>workspace roles on every route<br>ingest: parse → chunk (800 tok) → embed<br>ask: retrieve top 5 → stream answer<br>citation check · rate limits<br>request ids · /health counters</p></div>
+<div class="box db" style="left:470px;top:505px;width:260px;height:110px"><h3>Postgres 16 + pgvector</h3><p>chunks &amp; messages partitioned<br>by is_guest; HNSW (cosine, 768-d)<br>on registered chunks</p></div>
+<div class="box" style="left:150px;top:510px;width:260px;height:100px"><h3>APScheduler + /app/open</h3><p>guest cleanup every 10 min<br>files first, advisory lock</p></div>
+<div class="box ext" style="left:860px;top:80px;width:300px;height:95px"><h3>Groq</h3><p>gpt-oss-120b · streamed answer<br>fallback: OpenRouter on 429/5xx</p></div>
+<div class="box ext" style="left:860px;top:205px;width:300px;height:80px"><h3>Gemini embeddings</h3><p>gemini-embedding-2, 768-d, batched</p></div>
+<div class="box ext" style="left:860px;top:320px;width:300px;height:95px"><h3>File storage</h3><p>Google Drive (drive.file) or<br>Railway volume, per document</p></div>
+<div class="box" style="left:860px;top:450px;width:300px;height:80px"><h3>GitHub Actions</h3><p>CI · live smoke + golden set<br>· Playwright on the live site</p></div>
+<div class="lbl" style="left:330px;top:170px">upload · ask (SSE)</div>
+</div></body></html>
