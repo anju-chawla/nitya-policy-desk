@@ -31,13 +31,17 @@ import argparse
 import asyncio
 import hashlib
 import json
+import logging
 import math
 import os
 import sys
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import httpx
 
 from app.core.config import Settings
 from app.services.embeddings import EmbeddingClient, GeminiEmbeddings
@@ -182,6 +186,8 @@ async def evaluate(
     configs: list[tuple[int, int]],
     top_k: int,
     embeddings: EmbeddingClient,
+    batch_size: int = 100,
+    pause: float = 0.0,
 ) -> list[ConfigResult]:
     questions = spec["questions"]
     query_vectors = [await embeddings.embed_query(q["question"]) for q in questions]
@@ -190,9 +196,14 @@ async def evaluate(
         index: list[IndexedChunk] = []
         for doc in docs:
             drafts = chunk_blocks(doc.blocks, size, overlap)
-            vectors = await embeddings.embed_documents(
-                [d.content for d in drafts], title=doc.filename
-            )
+            texts = [d.content for d in drafts]
+            vectors: list[list[float]] = []
+            for start in range(0, len(texts), batch_size):
+                if vectors or index:
+                    await asyncio.sleep(pause)  # stay under the free tier's per-minute limit
+                vectors += await embeddings.embed_documents(
+                    texts[start : start + batch_size], title=doc.filename
+                )
             index += [
                 IndexedChunk(doc.filename, d, v) for d, v in zip(drafts, vectors, strict=True)
             ]
@@ -276,7 +287,15 @@ def to_json(results: list[ConfigResult], top_k: int) -> dict[str, Any]:
     }
 
 
+async def _show_refusal(response: httpx.Response) -> None:
+    """Print why Gemini refused a call (status and error body; the key is in a header only)."""
+    if response.status_code != 200:
+        await response.aread()
+        print(f"Gemini answered {response.status_code}: {response.text[:600]}", flush=True)
+
+
 async def main() -> int:
+    logging.basicConfig(level=logging.WARNING)
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--golden", required=True, help="golden set JSON")
     parser.add_argument("--configs", default="800:100,400:50", help="size:overlap,...")
@@ -284,6 +303,8 @@ async def main() -> int:
     parser.add_argument("--markdown", help="write the result tables here")
     parser.add_argument("--json", help="write the full results (with each top-k list) here")
     parser.add_argument("--fake", action="store_true", help="made-up vectors, no API key")
+    parser.add_argument("--batch-size", type=int, default=10, help="chunks per embedding call")
+    parser.add_argument("--pause", type=float, default=10.0, help="seconds between calls")
     args = parser.parse_args()
 
     spec, docs = load_golden(args.golden)
@@ -298,9 +319,23 @@ async def main() -> int:
             return 2
         # Only the embedding settings matter here; the database and JWT values are unused.
         settings = Settings(database_url="unused", jwt_secret="unused" * 6)
-        client = embeddings = GeminiEmbeddings(settings)
+        http = httpx.AsyncClient(
+            timeout=settings.embedding_timeout_seconds,
+            event_hooks={"response": [_show_refusal]},
+        )
+        client = embeddings = GeminiEmbeddings(settings, client=http, max_retries=8)
     try:
-        results = await evaluate(spec, docs, parse_configs(args.configs), args.top_k, embeddings)
+        started = time.monotonic()
+        results = await evaluate(
+            spec,
+            docs,
+            parse_configs(args.configs),
+            args.top_k,
+            embeddings,
+            batch_size=args.batch_size,
+            pause=0.0 if args.fake else args.pause,
+        )
+        print(f"Embedding and ranking took {time.monotonic() - started:.0f} s.")
     finally:
         if client is not None:
             await client.aclose()
