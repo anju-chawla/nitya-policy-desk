@@ -9,6 +9,8 @@ Nitya Policy Docs finds the relevant passages and answers **only** from them, ci
 > **Status:** Phases 0–6 built, tested and deployed; Phase 7 (polish) in progress. The design is in
 > [`docs/planning/`](docs/planning/); every phase has a test log in [`docs/test-logs/`](docs/test-logs/).
 
+![Demo: a guest loads the sample policy pack and asks a question](docs/assets/demo.gif)
+
 No public demo link: run it locally in a few minutes (below), click **Try as guest**, then
 **Load sample policy pack** to get three short, made-up HR policies to ask about.
 
