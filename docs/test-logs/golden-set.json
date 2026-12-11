@@ -185,6 +185,153 @@
       ]
     },
     {
+      "id": "11",
+      "question": "Which AI management system standard does the paper mention, and who adopted it?",
+      "expect": [
+        [
+          "42001"
+        ],
+        [
+          "BIS",
+          "Bureau of Indian Standards"
+        ]
+      ],
+      "pages": [
+        10
+      ]
+    },
+    {
+      "id": "12",
+      "question": "What are the five stages of the AI lifecycle?",
+      "expect": [
+        [
+          "data collection"
+        ],
+        [
+          "data in use"
+        ],
+        [
+          "training"
+        ],
+        [
+          "inference"
+        ],
+        [
+          "agent",
+          "agents",
+          "agentic"
+        ]
+      ],
+      "pages": [
+        12
+      ]
+    },
+    {
+      "id": "13",
+      "question": "Which existing frameworks does the paper give as successful examples of the techno-legal approach?",
+      "expect": [
+        [
+          "DPDP",
+          "Digital Personal Data Protection"
+        ],
+        [
+          "FREE-AI",
+          "RBI"
+        ]
+      ],
+      "pages": [
+        14
+      ]
+    },
+    {
+      "id": "14",
+      "question": "Which privacy-enhancing technologies are suggested for the data in use stage?",
+      "expect": [
+        [
+          "anonymization",
+          "anonymisation"
+        ],
+        [
+          "synthetic data"
+        ],
+        [
+          "differential privacy"
+        ]
+      ],
+      "pages": [
+        20
+      ]
+    },
+    {
+      "id": "15",
+      "question": "What controls are suggested for trusted AI agents?",
+      "expect": [
+        [
+          "identity",
+          "authentication",
+          "authorization",
+          "authorisation"
+        ],
+        [
+          "firewall",
+          "firewalling"
+        ],
+        [
+          "kill switch",
+          "kill switches",
+          "monitoring"
+        ],
+        [
+          "orchestration"
+        ]
+      ],
+      "pages": [
+        23
+      ]
+    },
+    {
+      "id": "16",
+      "question": "What will the national AI Incident Database do?",
+      "expect": [
+        [
+          "taxonomy"
+        ],
+        [
+          "trend",
+          "trends"
+        ],
+        [
+          "audit",
+          "audits"
+        ],
+        [
+          "refinement",
+          "refine",
+          "refining"
+        ]
+      ],
+      "pages": [
+        31
+      ]
+    },
+    {
+      "id": "17",
+      "question": "Why are takedowns not enough for deepfakes, and what does the paper propose?",
+      "expect": [
+        [
+          "pipeline",
+          "pipelines"
+        ],
+        [
+          "provenance"
+        ]
+      ],
+      "pages": [
+        34,
+        35
+      ]
+    },
+    {
       "id": "H1",
       "question": "what i need to do work from temproray location?",
       "expect": [
