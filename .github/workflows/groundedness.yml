@@ -1,0 +1,72 @@
+name: groundedness
+
+# AI-judged groundedness of the live answers. Step 1 asks the golden questions on the live app
+# (smoke_test.py --golden) and saves each answer with the passages the app used. Step 2
+# (judge_groundedness.py) rebuilds those passages and asks a judge model, by default
+# a free OpenRouter model (never the model that writes the answers), to label every sentence as
+# supported, partial or unsupported. Results go to the job summary and the log.
+# Secrets: LIVE_API_URL (as for live-smoke) and OPENROUTER_API_KEY (the judge).
+# If docs/test-logs/groundedness/answers.json is in the repo, step 1 is skipped and those saved
+# answers are judged again (no live questions; useful when only the judge failed).
+# Triggers: a push that changes the judge script, the saved answers or this file; or "Run workflow".
+on:
+  push:
+    paths:
+      - "backend/scripts/judge_groundedness.py"
+      - ".github/workflows/groundedness.yml"
+      - "docs/test-logs/groundedness/answers.json"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Judge model ids (OpenRouter), comma-separated, tried in order"
+        default: ""
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    # The golden questions wait out the answer model's per-minute token limit.
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install 3.11
+      - run: uv sync --frozen
+        working-directory: backend
+      - name: Check secrets
+        env:
+          HAS_API: ${{ secrets.LIVE_API_URL != '' }}
+          HAS_JUDGE: ${{ secrets.OPENROUTER_API_KEY != '' }}
+        run: |
+          if [ "$HAS_API" != "true" ]; then echo "::error::Add the LIVE_API_URL repository secret."; exit 1; fi
+          if [ "$HAS_JUDGE" != "true" ]; then echo "::error::Add the OPENROUTER_API_KEY repository secret."; exit 1; fi
+      - name: Ask the golden questions on the live app
+        env:
+          BASE_URL: ${{ secrets.LIVE_API_URL }}
+        # A failed golden check (e.g. a missing key word) still saves the answers to judge.
+        run: |
+          saved=docs/test-logs/groundedness/answers.json
+          if [ -f "$saved" ]; then
+            echo "Judging the saved answers in $saved (no live questions)."
+            cp "$saved" answers.json
+          else
+            python backend/scripts/smoke_test.py --base-url "$BASE_URL" --phase 4 \
+              --golden docs/test-logs/golden-set.json --save-answers answers.json || true
+          fi
+          test -s answers.json
+          # Printed so the answers can be saved to the repo and judged again without a live run.
+          echo "ANSWERS_JSON_START"; cat answers.json; echo; echo "ANSWERS_JSON_END"
+      - name: Judge the answers
+        working-directory: backend
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          JUDGE_MODEL: ${{ inputs.model }}
+        run: |
+          set +e
+          uv run python scripts/judge_groundedness.py --answers ../answers.json \
+            --golden ../docs/test-logs/golden-set.json --markdown judge.md --json judge.json
+          code=$?
+          cat judge.md >> "$GITHUB_STEP_SUMMARY"
+          echo "JUDGE_JSON_START"; cat judge.json; echo; echo "JUDGE_JSON_END"
+          exit $code
