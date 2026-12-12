@@ -15,9 +15,9 @@ question with the live app's full answer and the sources (passages) the app gave
 4. Score = (supported + 0.5 x partial) / sentences. An unanswerable question answered with
    the fixed "I couldn't find this" reply scores 1.0; an answerable one that gets that reply
    is listed as "declined", not scored.
-5. Calibration: two deliberately broken copies of H1's answer (a limit changed from 10 to 15
-   working days, and an invented portal) must have their broken sentence labelled
-   "unsupported", or the judge isn't trusted.
+5. Calibration: three deliberately broken copies of H1's answer (a limit changed from 10 to
+   15 working days, an approver dropped, and an invented portal) must have their broken
+   sentence labelled "unsupported", or the judge isn't trusted.
 
 Prints a summary, the three worst answers with their unsupported sentences, and the
 calibration result; --markdown and --json write them to files.
@@ -37,6 +37,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -174,7 +175,8 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\[(\"'])")
 
 def sentences(answer: str) -> list[str]:
     out: list[str] = []
-    for line in answer.splitlines():
+    # NFKC turns narrow and no-break spaces (the answer model uses them) into plain spaces.
+    for line in unicodedata.normalize("NFKC", answer).splitlines():
         line = _LIST_MARK.sub("", line).replace("**", "").strip()
         line = line.strip("#").strip()
         if not line:
@@ -311,13 +313,15 @@ def judge_answer(
 
 
 def calibrate(h1: Judged, judge: Judge) -> list[dict[str, Any]]:
-    """Two broken copies of H1's answer; the broken sentence must be labelled unsupported."""
+    """Three broken copies of H1's answer; the broken sentence must be labelled unsupported."""
     base = h1.answer
     planted = []
     changed = re.sub(r"\b10(\s+working\s+days)", r"15\1", base, count=1)
     if changed == base:
         changed = base + "\n\nEach request can cover up to 15 working days."
     planted.append(("limit changed from 10 to 15 working days", changed, "15 working days"))
+    approver = "Only your line manager needs to approve the request; IT does not."
+    planted.append(("approver dropped", base + "\n\n" + approver, "Only your line manager"))
     portal = "Submit the request through the HR portal at hr.example.com before you start."
     planted.append(("invented portal", base + "\n\n" + portal, "hr.example.com"))
     out = []
