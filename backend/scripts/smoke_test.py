@@ -49,6 +49,8 @@ class Ctx:
     long_pdf: str | None = None
     golden: str | None = None
     golden_rows: list[dict[str, object]] = field(default_factory=list)
+    # Full answers with the sources the app used, for the groundedness judge (--save-answers).
+    golden_answers: list[dict[str, object]] = field(default_factory=list)
     cleanup_wait_minutes: int = 0  # Phase 6: wait this long for a guest to be cleaned up
     results: list[Result] = field(default_factory=list)
 
@@ -599,6 +601,15 @@ def answer_of(events: list[tuple[str, dict[str, object]]]) -> str:
     return "".join(str(d["text"]) for e, d in events if e == "token")
 
 
+# Phase 4's test handbook. It shares a workspace with the golden documents, so
+# judge_groundedness.py rebuilds it too.
+HANDBOOK_FILENAME = "smoke-handbook.pdf"
+HANDBOOK_PAGES = [
+    ["Leave policy.", "Employees get 20 days of paid leave per year."],
+    ["Travel policy.", "Book economy class for flights under six hours."],
+]
+
+
 def phase4(ctx: Ctx) -> None:
     tag = secrets.token_hex(4)
     email = f"smoke+{tag}@example.com"
@@ -627,13 +638,8 @@ def phase4(ctx: Ctx) -> None:
         )
         state["token"] = str(expect(status, body, 200)["access_token"])
         docs = f"{ctx.api}/workspaces/{state['ws']}/documents"
-        pdf = text_pdf(
-            [
-                ["Leave policy.", "Employees get 20 days of paid leave per year."],
-                ["Travel policy.", "Book economy class for flights under six hours."],
-            ]
-        )
-        status, _, body = request("POST", docs, auth(), file=("smoke-handbook.pdf", pdf))
+        pdf = text_pdf(HANDBOOK_PAGES)
+        status, _, body = request("POST", docs, auth(), file=(HANDBOOK_FILENAME, pdf))
         doc_id = str(expect(status, body, 202)["id"])
         doc = wait_until_done(f"{docs}/{doc_id}", auth(), 120)
         assert doc["status"] == "ready", why(doc)
@@ -709,6 +715,19 @@ def phase4(ctx: Ctx) -> None:
                 ok_cite = any(p in item["pages"] for p in pages)
             right += ok_answer
             cited += ok_cite
+            sources = next((d.get("sources") for e, d in events if e == "sources"), None) or []
+            ctx.golden_answers.append(
+                {
+                    "id": item["id"],
+                    "question": item["question"],
+                    "answer": answer,
+                    "sources": sources,
+                    "citations": done.get("citations") or [],
+                    "provider": done.get("provider"),
+                    "model": done.get("model"),
+                    "error": error.get("code"),
+                }
+            )
             ctx.golden_rows.append(
                 {
                     "id": item["id"],
@@ -1036,6 +1055,10 @@ def main() -> int:
         default=0,
         help="Phase 6: minutes to leave a guest idle before checking it was cleaned up (17)",
     )
+    parser.add_argument(
+        "--save-answers",
+        help="write the golden answers with their sources here (for judge_groundedness.py)",
+    )
     parser.add_argument("--json", action="store_true", help="print results as JSON")
     args = parser.parse_args()
 
@@ -1054,6 +1077,9 @@ def main() -> int:
         run(ctx)
 
     failed = [r for r in ctx.results if not r.ok]
+    if args.save_answers:
+        with open(args.save_answers, "w", encoding="utf-8") as f:
+            json.dump(ctx.golden_answers, f, indent=2, ensure_ascii=False)
     if args.json:
         print(json.dumps([r.__dict__ for r in ctx.results], indent=2))
     else:
