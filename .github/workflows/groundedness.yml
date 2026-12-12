@@ -3,7 +3,7 @@ name: groundedness
 # AI-judged groundedness of the live answers. Step 1 asks the golden questions on the live app
 # (smoke_test.py --golden) and saves each answer with the passages the app used. Step 2
 # (judge_groundedness.py) rebuilds those passages and asks a judge model, by default
-# OpenRouter's free Gemma (not the model that writes the answers), to label every sentence as
+# a free OpenRouter model (never the model that writes the answers), to label every sentence as
 # supported, partial or unsupported. Results go to the job summary and the log.
 # Secrets: LIVE_API_URL (as for live-smoke) and OPENROUTER_API_KEY (the judge).
 # If docs/test-logs/groundedness/answers.json is in the repo, step 1 is skipped and those saved
@@ -56,7 +56,7 @@ jobs:
           fi
           test -s answers.json
           # Printed so the answers can be saved to the repo and judged again without a live run.
-          echo "ANSWERS_JSON_START"; cat answers.json; echo "ANSWERS_JSON_END"
+          echo "ANSWERS_JSON_START"; cat answers.json; echo; echo "ANSWERS_JSON_END"
       - name: Judge the answers
         working-directory: backend
         env:
@@ -68,5 +68,5 @@ jobs:
             --golden ../docs/test-logs/golden-set.json --markdown judge.md --json judge.json
           code=$?
           cat judge.md >> "$GITHUB_STEP_SUMMARY"
-          echo "JUDGE_JSON_START"; cat judge.json; echo "JUDGE_JSON_END"
+          echo "JUDGE_JSON_START"; cat judge.json; echo; echo "JUDGE_JSON_END"
           exit $code

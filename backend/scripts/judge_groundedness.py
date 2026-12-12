@@ -9,8 +9,8 @@ question with the live app's full answer and the sources (passages) the app gave
    setting. Each source is matched to the chunk with the same file and first page whose text
    starts with the snippet. A source that matches no chunk is reported, not guessed.
 2. Split each answer into sentences (list items count as sentences).
-3. Ask a judge model (OpenAI-compatible API; default OpenRouter's free Gemma, a different
-   model from the one that writes the answers) to label every sentence "supported",
+3. Ask a judge model (OpenAI-compatible API; default a free OpenRouter model, never the
+   model that writes the answers) to label every sentence "supported",
    "partial" or "unsupported" by those passages, with a short reason.
 4. Score = (supported + 0.5 x partial) / sentences. An unanswerable question answered with
    the fixed "I couldn't find this" reply scores 1.0; an answerable one that gets that reply
@@ -55,10 +55,10 @@ DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 # by the next one, so one run never mixes judges. Ids missing from OpenRouter's model list
 # are dropped first (free ids change).
 DEFAULT_MODELS = (
-    "google/gemma-4-31b-it:free,"
-    "meta-llama/llama-3.3-70b-instruct:free,"
-    "qwen/qwen3-235b-a22b:free,"
-    "mistralai/mistral-small-3.2-24b-instruct:free"
+    "nvidia/nemotron-3-ultra-550b-a55b:free,"
+    "google/gemma-4-26b-a4b-it:free,"
+    "nvidia/nemotron-3.5-super-vl:free,"
+    "google/gemma-4-31b-it:free"
 )
 
 
