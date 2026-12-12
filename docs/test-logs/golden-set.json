@@ -208,7 +208,9 @@
           "data collection"
         ],
         [
-          "data in use"
+          "data in use",
+          "data in-use",
+          "data-in-use"
         ],
         [
           "training"

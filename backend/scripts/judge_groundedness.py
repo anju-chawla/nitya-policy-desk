@@ -51,7 +51,21 @@ from app.services.ingestion.parsers import parse
 from app.services.ingestion.validate import MIME
 
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "google/gemma-4-31b-it:free"
+# Tried in order; a model that stays rate limited is skipped and every answer is judged again
+# by the next one, so one run never mixes judges. Ids missing from OpenRouter's model list
+# are dropped first (free ids change).
+DEFAULT_MODELS = (
+    "google/gemma-4-31b-it:free,"
+    "meta-llama/llama-3.3-70b-instruct:free,"
+    "qwen/qwen3-235b-a22b:free,"
+    "mistralai/mistral-small-3.2-24b-instruct:free"
+)
+
+
+class ModelUnavailable(Exception):
+    """The judge model stayed rate limited or unavailable: try the next one."""
+
+
 VERDICTS = ("supported", "partial", "unsupported")
 
 JUDGE_PROMPT = """You check whether an answer is grounded in source passages.
@@ -219,6 +233,7 @@ class Judge:
         if self.calls:
             time.sleep(self.pause)  # free models allow about 20 requests a minute
         self.calls += 1
+        limited = 0
         for attempt in range(7):
             try:
                 response = self.client.post(self.url, json=body)
@@ -234,11 +249,17 @@ class Judge:
                 print("judge returned an empty reply; retrying", flush=True)
             else:
                 print(f"judge answered {response.status_code}: {response.text[:300]}", flush=True)
-                if response.status_code not in (408, 429) and response.status_code < 500:
+                if response.status_code == 429:
+                    limited += 1
+                    if limited >= 3:
+                        raise ModelUnavailable(self.model)
+                elif response.status_code in (400, 404):
+                    raise ModelUnavailable(self.model)  # e.g. the free id was retired
+                elif response.status_code != 408 and response.status_code < 500:
                     response.raise_for_status()
             wait = response.headers.get("retry-after")
             time.sleep(float(wait) if wait and wait.isdigit() else min(2**attempt * 5, 60))
-        raise RuntimeError("the judge model kept failing; see the messages above")
+        raise ModelUnavailable(self.model)
 
 
 def parse_labels(reply: str, count: int) -> list[tuple[str, str]]:
@@ -364,12 +385,36 @@ def to_markdown(results: list[Judged], calibration: list[dict[str, Any]], model:
     return "\n".join(lines) + "\n"
 
 
+def available_models(base_url: str, key: str, wanted: list[str]) -> list[str]:
+    """`wanted`, minus ids the provider doesn't list. Prints the free ids it does list."""
+    try:
+        response = httpx.get(
+            base_url.rstrip("/") + "/models", headers={"Authorization": f"Bearer {key}"}, timeout=30
+        )
+        listed = {str(m.get("id")) for m in response.json().get("data", [])}
+    except (httpx.HTTPError, ValueError, AttributeError):
+        return wanted  # can't check: try them all
+    if not listed:
+        return wanted
+    free = sorted(i for i in listed if i.endswith(":free"))
+    print(f"Free models listed: {', '.join(free) or 'none'}", flush=True)
+    kept = [m for m in wanted if m in listed]
+    for m in wanted:
+        if m not in listed:
+            print(f"Skipping {m}: not in the provider's model list", flush=True)
+    return kept
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--answers", required=True, help="smoke_test.py --save-answers output")
     parser.add_argument("--golden", required=True, help="golden set JSON")
     parser.add_argument("--chunks", default="800:100", help="the live chunk setting, size:overlap")
-    parser.add_argument("--model", default=os.environ.get("JUDGE_MODEL") or DEFAULT_MODEL)
+    parser.add_argument(
+        "--model",
+        default=os.environ.get("JUDGE_MODEL") or DEFAULT_MODELS,
+        help="judge model ids, comma-separated, tried in order",
+    )
     parser.add_argument("--base-url", default=os.environ.get("JUDGE_BASE_URL") or DEFAULT_BASE_URL)
     parser.add_argument("--pause", type=float, default=5.0, help="seconds between judge calls")
     parser.add_argument("--markdown", help="write the report here")
@@ -388,22 +433,31 @@ def main() -> int:
     chunks = load_chunks(args.golden, spec, size, overlap)
     items = {str(q["id"]): q for q in spec["questions"]}
 
-    judge = Judge(args.base_url, args.model, key, args.pause)
-    try:
-        results = [judge_answer(r, items.get(str(r["id"]), {}), chunks, judge) for r in rows]
-        h1 = next((r for r in results if r.id == "H1" and r.status == "judged"), None)
-        calibration = calibrate(h1, judge) if h1 else []
-    finally:
-        judge.close()
+    models = available_models(args.base_url, key, [m.strip() for m in args.model.split(",")])
+    for model in models:
+        print(f"Judging with {model}", flush=True)
+        judge = Judge(args.base_url, model, key, args.pause)
+        try:
+            results = [judge_answer(r, items.get(str(r["id"]), {}), chunks, judge) for r in rows]
+            h1 = next((r for r in results if r.id == "H1" and r.status == "judged"), None)
+            calibration = calibrate(h1, judge) if h1 else []
+            break
+        except ModelUnavailable:
+            print(f"{model} is unavailable; trying the next judge model", flush=True)
+        finally:
+            judge.close()
+    else:
+        print("No judge model was available; see the messages above.")
+        return 1
 
-    report = to_markdown(results, calibration, args.model)
+    report = to_markdown(results, calibration, model)
     print(report)
     if args.markdown:
         with open(args.markdown, "w", encoding="utf-8") as f:
             f.write(report)
     if args.json:
         payload = {
-            "model": args.model,
+            "model": model,
             "results": [
                 {
                     **r.__dict__,
