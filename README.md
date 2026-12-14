@@ -6,13 +6,16 @@ Upload your policies, handbooks or regulations (PDF, DOCX, TXT) and ask question
 Nitya Policy Docs finds the relevant passages and answers **only** from them, citing each claim as
 `[filename, p.X]` so you can check the original wording. If the answer isn't in your documents, it says so.
 
-> **Status:** Phases 0–6 built, tested and deployed; Phase 7 (polish) in progress. The design is in
-> [`docs/planning/`](docs/planning/); every phase has a test log in [`docs/test-logs/`](docs/test-logs/).
+> **Status:** I built this in eight phases (0–7), and every phase is tested and deployed. The design
+> is in [`docs/planning/`](docs/planning/), and each phase has a test log in
+> [`docs/test-logs/`](docs/test-logs/). After that I added a retrieval and groundedness evaluation
+> (below).
 
 ![Demo: a guest loads the sample policy pack and asks a question](docs/assets/demo.gif)
 
-No public demo link: run it locally in a few minutes (below), click **Try as guest**, then
-**Load sample policy pack** to get three short, made-up HR policies to ask about.
+I don't publish a demo link. To try it, run it locally (it takes a few minutes, see below), click
+**Try as guest**, then **Load sample policy pack** to get three short, made-up HR policies to ask
+about.
 
 ## Features
 
@@ -34,7 +37,7 @@ No public demo link: run it locally in a few minutes (below), click **Try as gue
 
 ![Architecture](docs/assets/architecture.png)
 
-<sub>Source: [`docs/assets/architecture.html`](docs/assets/architecture.html) (open it in a browser and screenshot to update the PNG).</sub>
+<sub>Source: [`docs/assets/architecture.html`](docs/assets/architecture.html). I update the PNG by opening it in a browser and taking a screenshot.</sub>
 
 **How a question is answered**
 
@@ -265,20 +268,22 @@ the score to catch invented facts, not as an exact measure.
 - Uploads are checked by content, so a renamed `.exe` is rejected.
 - Out of scope: OCR for scanned PDFs, billing.
 
-## Roadmap
+## How I built it
 
-See [`docs/planning/04-phase-plan.md`](docs/planning/04-phase-plan.md): skeleton → accounts and
-workspaces → storage → ingestion → ask → team workspaces → guest lifecycle → polish.
+I planned the work in [`docs/planning/04-phase-plan.md`](docs/planning/04-phase-plan.md) and built
+it in this order: skeleton → accounts and workspaces → storage → ingestion → ask → team
+workspaces → guest lifecycle → polish. Each phase ended with automated tests, live checks on the
+deployed app, and a test log I signed off before starting the next one.
 
 ## Future work
 
 - **Railway volume storage.** The code already has a second storage backend
-  (`RailwayVolumeStorage`) and a migration script, but the live app uses Google Drive only. To try
-  it: attach a Railway volume at `STORAGE_PATH`, set `STORAGE_BACKEND=railway` and
+  (`RailwayVolumeStorage`) and a migration script, but I run the live app on Google Drive only.
+  To switch: attach a Railway volume at `STORAGE_PATH`, set `STORAGE_BACKEND=railway` and
   `RAILWAY_RUN_UID=0`, and redeploy. Existing files stay readable where they are; to move them,
   run `uv run python scripts/migrate_storage.py --to railway`.
-- More scaling ideas (cookie sessions and SSO, smaller vectors, PgBouncer) are in the scaling notes
-  of [`docs/planning/02-database-schema.md`](docs/planning/02-database-schema.md).
+- My other scaling ideas (cookie sessions and SSO, smaller vectors, PgBouncer) are in the scaling
+  notes of [`docs/planning/02-database-schema.md`](docs/planning/02-database-schema.md).
 
 ## License
 
