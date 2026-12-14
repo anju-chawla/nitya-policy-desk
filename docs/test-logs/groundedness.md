@@ -97,7 +97,7 @@ Judge: `nvidia/nemotron-3-ultra-550b-a55b:free`. Answers judged: 18; fully groun
 
 | # | Step | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1 | Read the README section "Answer groundedness (AI-judged)" | Matches this log; no live link; no personal names | ☐ pass ☐ fail | |
+| 1 | Read the README section "Answer groundedness (AI-judged)" | Matches this log; no live link; no personal names | ✅ pass | owner, 2026-12-14 14:09 IST |
 | 2 | Read the 3 worst answers (Q8, Q15, Q12) in `groundedness/answers.json` | Agree with the review above | ☐ agree ☐ disagree | |
 
 ## 4. Known issues / follow-ups
