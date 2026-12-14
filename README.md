@@ -124,11 +124,11 @@ faked) and `cd frontend && npx playwright test` (browser tests against a running
 
 ## Retrieval evaluation
 
-Does the search step find the right page? For each golden question with a known page
-([`docs/test-logs/golden-set.md`](docs/test-logs/golden-set.md): 18 of 20; the other 2 are
-deliberately unanswerable), the evaluation checks whether one of the top 5 retrieved chunks (the
-app's `RETRIEVAL_TOP_K`) covers the expected page. Two chunk settings are compared: the current
-800 tokens with 100 overlap, and 400 tokens with 50 overlap.
+I measured how often search returns the right page. For each of the 18 golden questions that
+have a known page ([`docs/test-logs/golden-set.md`](docs/test-logs/golden-set.md); the other 2
+are unanswerable on purpose), I checked whether one of the top 5 retrieved chunks (the app's
+`RETRIEVAL_TOP_K`) covers that page. I compared two chunk settings: the current 800 tokens with
+100 overlap, and 400 tokens with 50 overlap.
 
 | Chunk setting (tokens / overlap) | Chunks | Avg pages per chunk | Hit@1 | Hit@3 | Hit@5 | Avg rank of first hit | MRR |
 |---|---|---|---|---|---|---|---|
@@ -138,12 +138,12 @@ app's `RETRIEVAL_TOP_K`) covers the expected page. Two chunk settings are compar
 - **Hit@k**: the expected page is in one of the first k chunks. **MRR**: the average of
   1 / rank of the first correct chunk (1.0 means it is always first).
 - **Both settings find the expected page in the top 5 for all 18 questions.** The smaller chunks
-  put it first more often (15 vs 13) and point to a narrower range of pages (1.95 vs 2.83 pages
-  per chunk), so citations are more precise.
-- The weakest question is 11 (ISO/IEC 42001 on p.10, a single sentence in the introduction):
-  rank 3 with 800/100 and rank 5 with 400/50.
-- The live app still uses 800 / 100. This measures retrieval only, not answer quality. Smaller
-  chunks also mean less context per answer (5 × 400 instead of 5 × 800 tokens).
+  put it first more often (15 vs 13) and cover fewer pages each (1.95 vs 2.83), so citations
+  are more precise.
+- The weakest question is 11 (ISO/IEC 42001 on p.10, one sentence in the introduction): rank 3
+  with 800/100 and rank 5 with 400/50.
+- I'm keeping 800 / 100 in the live app. This test covers retrieval only, not answer quality,
+  and smaller chunks give the model less context (5 × 400 instead of 5 × 800 tokens).
 
 <details>
 <summary>Per-question results</summary>
@@ -173,14 +173,14 @@ app's `RETRIEVAL_TOP_K`) covers the expected page. Two chunk settings are compar
 
 </details>
 
-How it was run: [`backend/scripts/eval_retrieval.py`](backend/scripts/eval_retrieval.py) parses
-the golden PDFs with the app's parser, chunks them with the app's chunker, embeds them with the
-same Gemini model (768 dimensions), and ranks every chunk by cosine similarity (exact search, both
-documents together, like one workspace). Nothing is written to a database. Two runs on GitHub
-Actions (`retrieval-eval` workflow, 2026-12-11) gave identical results. Caveats: the set is
-small (one 42-page paper and a one-page policy, about 23 or 44 chunks), so Hit@5 is easy to
-reach and Hit@1 / MRR show the difference better; a chunk counts as a hit if its page range
-includes the expected page.
+Method: [`backend/scripts/eval_retrieval.py`](backend/scripts/eval_retrieval.py) parses the
+golden PDFs with the app's parser, chunks them with the app's chunker, embeds them with the same
+Gemini model (768 dimensions) and ranks every chunk by cosine similarity (exact search over both
+documents, as in one workspace). It writes nothing to a database. I ran it twice on GitHub
+Actions (`retrieval-eval` workflow, 2026-12-11) and got identical results. Limits: the set is
+small (one 42-page paper and a one-page policy, 23 or 44 chunks), so Hit@5 is easy to reach and
+Hit@1 and MRR show the difference better. A chunk counts as a hit if its page range includes
+the expected page.
 
 To re-run (needs `GEMINI_API_KEY`; about 110 embedding calls; `--fake` checks the script offline):
 
@@ -192,26 +192,27 @@ uv run python scripts/eval_retrieval.py --golden ../docs/test-logs/golden-set.js
 
 ## Answer groundedness (AI-judged)
 
-Is everything an answer says actually in the passages the app gave the model? The 20 golden
-questions were asked on the live app (2026-12-12, answer model `openai/gpt-oss-120b` on Groq).
-A different model, `nvidia/nemotron-3-ultra-550b-a55b:free` on OpenRouter, then labelled every
-sentence of every answer **supported**, **partial** or **unsupported** against those passages.
-Score = (supported + ½ × partial) / sentences.
+I checked whether each answer sticks to the passages the app retrieved for it. I asked the 20
+golden questions on the live app (2026-12-12, answer model `openai/gpt-oss-120b` on Groq). A
+second model, `nvidia/nemotron-3-ultra-550b-a55b:free` on OpenRouter, labelled every sentence
+of every answer **supported**, **partial** or **unsupported** against those passages. Score =
+(supported + ½ × partial) / sentences.
 
-- **17 of 18 answers were fully grounded; average groundedness 97%.** The 2 unanswerable
-  questions got the fixed "I couldn't find this in your documents." reply, as they should.
-- **The 3 worst answers** (the judge's pick, then a manual review of every answer):
-  1. **Q8, 50% (flagged by the judge).** "Sections 67, 67A and 67B … apply only to limited
-     categories of deepfakes" is *partial*: the passage also names Section 66D. Incomplete
-     rather than invented (Q8's known gap).
-  2. **Q15 (missed by the judge).** Each listed control gets a purpose the paper doesn't state,
-     such as "to ensure only verified agents can act" and "to detect and stop undesired actions
-     in real time". The controls are right; the explanations are the model's own.
-  3. **Q12 (missed by the judge).** The five stage names are right, but the details in brackets
-     ("model selection, training data quality, and evaluation rigor") come from pp.20–22 and
-     are all cited as p.12. Grounded in the passages, but cited to the wrong page.
-- **The judge catches planted errors.** It was given three deliberately broken copies of the
-  H1 answer and marked each broken sentence unsupported:
+- **17 of 18 answers are fully grounded; average groundedness is 97%.** Both unanswerable
+  questions got the fixed "I couldn't find this in your documents." reply.
+- **The 3 worst answers** (the judge flagged the first; I found the other two when I read every
+  answer myself):
+  1. **Q8, 50%.** "Sections 67, 67A and 67B … apply only to limited categories of deepfakes"
+     is *partial*: the passage also names Section 66D. The answer is incomplete, not invented
+     (a known gap for Q8).
+  2. **Q15.** Each control comes with a purpose the paper doesn't state, such as "to ensure only
+     verified agents can act" and "to detect and stop undesired actions in real time". The
+     controls are correct; the explanations are the model's own.
+  3. **Q12.** The five stage names are correct, but the details in brackets ("model selection,
+     training data quality, and evaluation rigor") come from pp.20–22 and are all cited as
+     p.12. They are in the passages, but the page is wrong.
+- **The judge catches planted errors.** I gave it three deliberately broken copies of the H1
+  answer, and it marked each broken sentence unsupported:
 
 | Broken on purpose | Sentence | Judge's verdict | Caught? |
 |---|---|---|---|
@@ -247,14 +248,14 @@ Score = (supported + ½ × partial) / sentences.
 
 </details>
 
-How it was run: the `groundedness` workflow runs `smoke_test.py --golden --save-answers` on
-the live app, then [`backend/scripts/judge_groundedness.py`](backend/scripts/judge_groundedness.py).
-The app only sends short snippets, so the script rebuilds the full passages with the app's own
-parser and chunker and matches them to the app's sources (100 of 100 matched). The answers and
-verdicts are in [`docs/test-logs/groundedness/`](docs/test-logs/groundedness/). Caveats: one set
-of answers and a free judge model, whose verdicts vary between runs (an earlier judge run on the
-same answers rated Q8 fully supported). The free judge also misses softer additions (Q15, Q12 above),
-so treat the scores as a check for invented facts, not an exact measure.
+Method: the `groundedness` workflow runs `smoke_test.py --golden --save-answers` on the live
+app, then [`backend/scripts/judge_groundedness.py`](backend/scripts/judge_groundedness.py). The
+app sends only short snippets, so the script rebuilds the full passages with the app's parser
+and chunker and matches them to the app's sources (100 of 100 matched). The answers and
+verdicts are in [`docs/test-logs/groundedness/`](docs/test-logs/groundedness/). Limits: this is
+one set of answers and a free judge model. Its verdicts vary between runs (an earlier run on the
+same answers rated Q8 fully supported), and it misses softer additions like Q15 and Q12. I use
+the score to catch invented facts, not as an exact measure.
 
 ## Security notes
 
