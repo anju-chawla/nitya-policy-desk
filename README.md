@@ -13,9 +13,8 @@ Nitya Policy Docs finds the relevant passages and answers **only** from them, ci
 
 ![Demo: a guest loads the sample policy pack and asks a question](docs/assets/demo.gif)
 
-I don't publish a demo link. To try it, run it locally (it takes a few minutes, see below), click
-**Try as guest**, then **Load sample policy pack** to get three short, made-up HR policies to ask
-about.
+Run it locally to try it (it takes a few minutes, see below): click **Try as guest**, then
+**Load sample policy pack** to get three short, made-up HR policies to ask about.
 
 ## Features
 
