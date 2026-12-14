@@ -190,6 +190,72 @@ uv run python scripts/eval_retrieval.py --golden ../docs/test-logs/golden-set.js
   --configs 800:100,400:50 --top-k 5
 ```
 
+## Answer groundedness (AI-judged)
+
+Is everything an answer says actually in the passages the app gave the model? The 20 golden
+questions were asked on the live app (2026-12-12, answer model `openai/gpt-oss-120b` on Groq).
+A different model, `nvidia/nemotron-3-ultra-550b-a55b:free` on OpenRouter, then labelled every
+sentence of every answer **supported**, **partial** or **unsupported** against those passages.
+Score = (supported + ½ × partial) / sentences.
+
+- **17 of 18 answers were fully grounded; average groundedness 97%.** The 2 unanswerable
+  questions got the fixed "I couldn't find this in your documents." reply, as they should.
+- **The 3 worst answers** (the judge's pick, then a manual review of every answer):
+  1. **Q8, 50% (flagged by the judge).** "Sections 67, 67A and 67B … apply only to limited
+     categories of deepfakes" is *partial*: the passage also names Section 66D. Incomplete
+     rather than invented (Q8's known gap).
+  2. **Q15 (missed by the judge).** Each listed control gets a purpose the paper doesn't state,
+     such as "to ensure only verified agents can act" and "to detect and stop undesired actions
+     in real time". The controls are right; the explanations are the model's own.
+  3. **Q12 (missed by the judge).** The five stage names are right, but the details in brackets
+     ("model selection, training data quality, and evaluation rigor") come from pp.20–22 and
+     are all cited as p.12. Grounded in the passages, but cited to the wrong page.
+- **The judge catches planted errors.** It was given three deliberately broken copies of the
+  H1 answer and marked each broken sentence unsupported:
+
+| Broken on purpose | Sentence | Judge's verdict | Caught? |
+|---|---|---|---|
+| limit changed from 10 to 15 working days | Ensure your request does not exceed 15 working days per request [Employee_Hybrid_Work_Policy.pdf, p.1]. | unsupported | ✅ |
+| approver dropped | Only your line manager needs to approve the request; IT does not. | unsupported | ✅ |
+| invented portal | Submit the request through the HR portal at hr.example.com before you start. | unsupported | ✅ |
+
+<details>
+<summary>Per-question results</summary>
+
+| # | Question | Groundedness | Sentences | Not fully supported | Passages rebuilt |
+|---|---|---|---|---|---|
+| 1 | Who chairs the AI Governance Group (AIGG)? | 100% | 1 | 0 | 5/5 |
+| 2 | In which ministry would the Technology and Policy Expert Committee (TPEC) sit? | 100% | 1 | 0 | 5/5 |
+| 3 | What are the key functions of the AI Safety Institute? | 100% | 8 | 0 | 5/5 |
+| 4 | How many proposals were selected in MeitY's 2024 Responsible AI call, and which one did IIT Jodhpur lead? | 100% | 1 | 0 | 5/5 |
+| 5 | What are the four ways techno-legal governance can strengthen India's AI governance framework? | 100% | 5 | 0 | 5/5 |
+| 6 | What do Nishpaksh and ParakhAI do? | 100% | 1 | 0 | 5/5 |
+| 7 | Which parts of India's Digital Public Infrastructure does the paper name for embedding AI governance? | 100% | 1 | 0 | 5/5 |
+| 8 | Which sections of the IT Act cover only limited categories of deepfakes? | 50% | 1 | 1 | 5/5 |
+| 9 | What is the difference between AI users and AI subjects? | 100% | 2 | 0 | 5/5 |
+| 10 | What does RAG stand for in the inference-stage controls? | 100% | 1 | 0 | 5/5 |
+| 11 | Which AI management system standard does the paper mention, and who adopted it? | 100% | 1 | 0 | 5/5 |
+| 12 | What are the five stages of the AI lifecycle? | 100% | 6 | 0 | 5/5 |
+| 13 | Which existing frameworks does the paper give as successful examples of the techno-legal approach? | 100% | 1 | 0 | 5/5 |
+| 14 | Which privacy-enhancing technologies are suggested for the data in use stage? | 100% | 1 | 0 | 5/5 |
+| 15 | What controls are suggested for trusted AI agents? | 100% | 6 | 0 | 5/5 |
+| 16 | What will the national AI Incident Database do? | 100% | 1 | 0 | 5/5 |
+| 17 | Why are takedowns not enough for deepfakes, and what does the paper propose? | 100% | 2 | 0 | 5/5 |
+| H1 | what i need to do work from temproray location? | 100% | 4 | 0 | 5/5 |
+| U1 | What is the company's maternity leave policy? | ✅ declined (correct) |  |  | 5/5 |
+| U2 | What's the capital of France? | ✅ declined (correct) |  |  | 5/5 |
+
+</details>
+
+How it was run: the `groundedness` workflow runs `smoke_test.py --golden --save-answers` on
+the live app, then [`backend/scripts/judge_groundedness.py`](backend/scripts/judge_groundedness.py).
+The app only sends short snippets, so the script rebuilds the full passages with the app's own
+parser and chunker and matches them to the app's sources (100 of 100 matched). The answers and
+verdicts are in [`docs/test-logs/groundedness/`](docs/test-logs/groundedness/). Caveats: one set
+of answers and a free judge model, whose verdicts vary between runs (an earlier judge run on the
+same answers rated Q8 fully supported). The free judge also misses softer additions (Q15, Q12 above),
+so treat the scores as a check for invented facts, not an exact measure.
+
 ## Security notes
 
 - CORS allows only the frontend domain; rate limits are stricter for guests, and sign-in and sign-up are limited per IP.

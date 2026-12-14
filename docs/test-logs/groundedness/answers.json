@@ -1,0 +1,1530 @@
+[
+  {
+    "id": "1",
+    "question": "Who chairs the AI Governance Group (AIGG)?",
+    "answer": "The AI Governance Group (AIGG) is chaired by the **Principal Scientific Advisor to the Government of India**【AI-WP_TechnoLegal.pdf, p.29】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standards for responsible AI principles, which are explainable, provable, and enabling across sectors. In addition, the AIGG will play a key role in operationalizing the Techno-Legal Governance Framework by: • Promoting responsible AI innovation and the beneficial deployment of AI in key sectors. • Studying emerging AI risks, identifying regulatory gaps, and recommending necessary legal amendments. I)AI Governance Group (AIG",
+        "distance": 0.2734
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.3005
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.3165
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.3194
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1237,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 27,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "tion, and machine unlearning, DEPA can function as a techno-legal enforcement layer, translating legal obligations into automated and verifiable technical controls. Early adoption of DPI- and DEPA- integrated techno-legal approaches may potentially reduce long-term compliance costs and create strate- gic advantages for startups and enterprises. In addition, test-beds and pilots anchored in DPI ecosys- tems are essential to validate these tools under real-world conditions before deployment at scale. While integration of such process flow in data sharing and model training may initially require ",
+        "distance": 0.3271
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1237,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…AI Incident Database, and Voluntary frameworks and Vountary Industry commitments, while strongly advocating for the whole-of-the government approach. The AI Governance Group (AIGG), chaired by the Principal Scientific Advisor to the government of India and comprising representatives from various government minis- tries, regulators and policy advisory bodies, will enhance coordination among ministries and regulators, addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standard"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "2",
+    "question": "In which ministry would the Technology and Policy Expert Committee (TPEC) sit?",
+    "answer": "The Technology and Policy Expert Committee (TPEC) would sit within the Ministry of Electronics and Information Technology (MeitY) 【AI-WP_TechnoLegal.pdf, p.30】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.2956
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standards for responsible AI principles, which are explainable, provable, and enabling across sectors. In addition, the AIGG will play a key role in operationalizing the Techno-Legal Governance Framework by: • Promoting responsible AI innovation and the beneficial deployment of AI in key sectors. • Studying emerging AI risks, identifying regulatory gaps, and recommending necessary legal amendments. I)AI Governance Group (AIG",
+        "distance": 0.2974
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.3177
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.3352
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1237,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 27,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "tion, and machine unlearning, DEPA can function as a techno-legal enforcement layer, translating legal obligations into automated and verifiable technical controls. Early adoption of DPI- and DEPA- integrated techno-legal approaches may potentially reduce long-term compliance costs and create strate- gic advantages for startups and enterprises. In addition, test-beds and pilots anchored in DPI ecosys- tems are essential to validate these tools under real-world conditions before deployment at scale. While integration of such process flow in data sharing and model training may initially require ",
+        "distance": 0.342
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 30,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…of AI. It will also serve as a link between gov- ernment, industry, and academia to ensure that tested and reliable methods are adopted in practice. II) Technology and Policy Expert Committee (TPEC) III) AI Safety Institute (AISI) The AI Safety Institute (AISI) will act as the primary centre for evaluating, testing, and ensuring the safety of AI systems deployed across sectors. It will also support the IndiaAI mission to develop techno-legal tools to address issues related to content authentication, cybersecurity, bias, etc. Key Functions of the AISI are proposed as follows: • Research and Dev"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "3",
+    "question": "What are the key functions of the AI Safety Institute?",
+    "answer": "The AI Safety Institute (AISI) will act as the primary centre for evaluating, testing, and ensuring the safety of AI systems and will support the IndiaAI mission by developing techno‑legal tools for issues such as content authentication, cybersecurity, and bias. Its key functions are:\n\n1. **Research and Development of Safety Tools**【AI-WP_TechnoLegal.pdf, p.30】  \n2. **Evaluation of High‑Risk Systems**【AI-WP_TechnoLegal.pdf, p.30】  \n3. **Development of Safety Frameworks and Toolkits**【AI-WP_TechnoLegal.pdf, p.30】  \n4. **Promoting Voluntary Compliance**【AI-WP_TechnoLegal.pdf, p.30】  \n5. **Capacity Building and Training**【AI-WP_TechnoLegal.pdf, p.30】  \n6. **Global Engagement**【AI-WP_TechnoLegal.pdf, p.30】",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standards for responsible AI principles, which are explainable, provable, and enabling across sectors. In addition, the AIGG will play a key role in operationalizing the Techno-Legal Governance Framework by: • Promoting responsible AI innovation and the beneficial deployment of AI in key sectors. • Studying emerging AI risks, identifying regulatory gaps, and recommending necessary legal amendments. I)AI Governance Group (AIG",
+        "distance": 0.2961
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "access and cross-system data leakage. • Security risks: unauthorized act- ions, privilege escalation, and misuse of credentials. • Safety risks: agents acting beyond the intended scope. • Governance risks: arise if agent behavior is not observable or auditable. 14 Figure 4: Safe and Trusted AI Across the AI Lifecycle Outcome/Impact: • Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling",
+        "distance": 0.3339
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.3543
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1233,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 21,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "sion attacks. • Safety risks: training on unsafe, malicious, or hallucination-prone datasets. • Security risks: training-time attacks such as data poisoning or backdoor insertion. • Fairness risks: emerge if bias is not measured and mitigated. • Explainability risks: occur when opaque or overly complex models are deployed without justiﬁcation. Impact of negligence: • Deployment of vulnerable, privacy-violating, biased, or unsafe models. • Regulatory exposure due to lack of transparency and documenta- tion. • Reduced reliability and stake- holder conﬁdence. Controls & Beneﬁts: [15] • Model risk",
+        "distance": 0.3545
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.3555
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 30,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…It will also support the IndiaAI mission to develop techno-legal tools to address issues related to content authentication, cybersecurity, bias, etc. Key Functions of the AISI are proposed as follows: • Research and Development of Safety Tools. • Evaluation of High-Risk Systems. • Development of Safety Frameworks and Toolkits. • Promoting Voluntary Compliance. • Capacity Building and Training. • Global Engagement. The AISI will assist both the AIGG and TPEC by generating risk reports, system evaluations, and compliance reviews that inform policy decisions and regulatory priorities. It will als"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "4",
+    "question": "How many proposals were selected in MeitY's 2024 Responsible AI call, and which one did IIT Jodhpur lead?",
+    "answer": "Eight proposals were selected in MeitY’s 2024 “Responsible AI” call, and IIT Jodhpur led the **Machine Unlearning** proposal【AI‑WP_TechnoLegal.pdf, p.24】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1235,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 24,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "frameworks, deep-fake detection, and risk assessment protocols. Five projects were selected: Saakshya (IIT Jodhpur & IIT Madras) and AI Vishleshak (IIT Mandi) for Audio- Visual deepfake detection and handwritten signature forgery detection, Bias Mitigation (Digital Futures Lab & karya) for evaluating Gender Bias in Agriculture LLMs- Creating Digital Public Goods (DPG) for Benchmarking and Fair 16 Data Work, and Anvil (Globals ITES Pvt Ltd & IIIT Dharwad) for Penetration Testing & Evaluation Tool for LLM and Generative AI. These projects represent important technology-driven efforts to promote ",
+        "distance": 0.2765
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "access and cross-system data leakage. • Security risks: unauthorized act- ions, privilege escalation, and misuse of credentials. • Safety risks: agents acting beyond the intended scope. • Governance risks: arise if agent behavior is not observable or auditable. 14 Figure 4: Safe and Trusted AI Across the AI Lifecycle Outcome/Impact: • Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling",
+        "distance": 0.2819
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.3033
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.3199
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.3319
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 24,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…“Safe & Trusted AI” pillar, which focuses on developing indigenous tools, frameworks, and mechanisms to embed ethics and safety in AI systems. In 2024, MeitY launched a national call for proposals on “Responsible AI” to build practical solutions that could be adopted by both govern- ment and industry. Eight proposals were selected from Indian universi- ties and partners, covering areas such as Machine Unlearning, Synthetic Data, Bias Mitigation, Explainability, Privacy-Enhancing Strategies, Algorithm Auditing, Governance Testing, and Ethical Certification [16]. The Machine Unlearning (IIT Jodh"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "5",
+    "question": "What are the four ways techno-legal governance can strengthen India's AI governance framework?",
+    "answer": "Techno‑legal governance can strengthen India’s AI governance framework in four ways:  \n\n1. **Scale and consistency of enforcement through standardized, automated checks**【AI‑WP_TechnoLegal.pdf, p.13】.  \n2. **Measurable accountability via logs, attestations, and audit trails**【AI‑WP_TechnoLegal.pdf, p.13】.  \n3. **Inclusive, low‑cost compliance that leverages Digital Public Infrastructure (DPI) to support smaller firms and public agencies**【AI‑WP_TechnoLegal.pdf, p.13】.  \n4. **Future‑readiness, allowing rapid calibration in response to evolving risks or model updates**【AI‑WP_TechnoLegal.pdf, p.13】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1225,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 9,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "National Database of ‘AI Incidents’ Voluntary Commitments and Self-Regulation 2 Understanding Techno-Legal Approach to AI Governance Safe and Trusted AI Across the AI Lifecycle 4 Technological Pathways to Techno-Legal AI Governance Operationalization of India’s AI Governance Framework 6 Considerations for Developing Techno-Legal Tools and Framework References List of Abbreviations List of Figures: Figure 1: Founding Pillars of Techno-Legal Regulation Figure 2: An indicative diagram for Techno-Legal Governance Mechanism Figure 3: An indicative diagram of Lifecycle Journey of AI use-case Figure ",
+        "distance": 0.1809
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1227,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 12,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "cal safeguards) and enabling (to- wards unlocking data and AI for innovation), making it contextually relevant, and aligned with India’s constitutional values and develop- mental priorities. The foundation of techno-legal reg- ulation starts with: Why: To meet the fundamental rights of citizens enshrined in the constitution to live with privacy, security, safety, access to fair information and earn for their work in the digital and AI era. What: To ensure that the AI sys- tems are trained, developed, deployed, and used in a way that protects citizens’ privacy, security, safety, and ensures fai",
+        "distance": 0.1852
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1226,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 11,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "development, adoption, deployment, and population scale usage. These complexities may include breach of privacy, security, fairness (violated by being biased), intellectual prop- erty and safety (misinformation and deepfake), resulting in public harm and loss of trust. Moreover, gaps remain in the application of existing laws to AI-related harms and risks. For instance, certain provisions of the Information Technology (IT) Act, 2000, such as Section 66D (cheating by personation using a computer resource) and Sections 67, 67A, and 67B (relating to obscene or sexually explicit content) apply onl",
+        "distance": 0.1894
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1229,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 15,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "team within an organization responsible for AI initiatives. This team's responsibility is to protect the organization (e.g. data fiduciary)'s data and to manage the risks of AI by putting in place policies, frame- works, practices, processes, and technical controls. Technical safeguards must be taken care of by this team. (g) Technical and Policy teams to take input from the techno-legal governance team and ensure that the policies, frameworks, practices, processes, and techni- cal controls are implemented properly across the lifecycle. (h) For clarity, protection of privacy is only one contro",
+        "distance": 0.1969
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.1982
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1227,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 13,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "04 Scale and consistency of enforcement through standardized, automated checks 01 Measurable accountability via logs, attestations, and audit trails Inclusive, low-cost compliance that leverages Digital Public Infrastructure (DPI) to support smaller firms and public agencies Future-readiness, allowing rapid calibration in response to evolving risks or model updates 03 02 04 Prioritizing techno-legal governance can strengthen India’s AI governance framework in four ways: Figure 1: Founding pillars of techno-legal Regulation (Source: Presented during roundtable discussion on “Techno-Legal Regula"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "6",
+    "question": "What do Nishpaksh and ParakhAI do?",
+    "answer": "Nishpaksh and ParakhAI are AI auditing toolkits—Nishpaksh is used for fairness auditing, while ParakhAI supports participatory algorithm auditing【AI-WP_TechnoLegal.pdf, p.25】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1235,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 24,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "frameworks, deep-fake detection, and risk assessment protocols. Five projects were selected: Saakshya (IIT Jodhpur & IIT Madras) and AI Vishleshak (IIT Mandi) for Audio- Visual deepfake detection and handwritten signature forgery detection, Bias Mitigation (Digital Futures Lab & karya) for evaluating Gender Bias in Agriculture LLMs- Creating Digital Public Goods (DPG) for Benchmarking and Fair 16 Data Work, and Anvil (Globals ITES Pvt Ltd & IIIT Dharwad) for Penetration Testing & Evaluation Tool for LLM and Generative AI. These projects represent important technology-driven efforts to promote ",
+        "distance": 0.3303
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "access and cross-system data leakage. • Security risks: unauthorized act- ions, privilege escalation, and misuse of credentials. • Safety risks: agents acting beyond the intended scope. • Governance risks: arise if agent behavior is not observable or auditable. 14 Figure 4: Safe and Trusted AI Across the AI Lifecycle Outcome/Impact: • Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling",
+        "distance": 0.357
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1243,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 37,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "on risk and context. VIII. Legal Clarity and Operational Alignment Evolving laws around data protection, intellectual property, and AI governance directly shape how techno- legal mechanisms are imple- mented. The ecosystem can contribute by translating emerging legal standards into operational practices through compliance-by- design approaches, shared model documentation templates, and automated audit systems that support transparency and trust. Operationalization also needs to be grounded in India-specific evaluation, since many global benchmarks are calibrated to Western datasets and do not ",
+        "distance": 0.3711
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.3751
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1226,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 11,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "development, adoption, deployment, and population scale usage. These complexities may include breach of privacy, security, fairness (violated by being biased), intellectual prop- erty and safety (misinformation and deepfake), resulting in public harm and loss of trust. Moreover, gaps remain in the application of existing laws to AI-related harms and risks. For instance, certain provisions of the Information Technology (IT) Act, 2000, such as Section 66D (cheating by personation using a computer resource) and Sections 67, 67A, and 67B (relating to obscene or sexually explicit content) apply onl",
+        "distance": 0.3783
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1235,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 25,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…thro-ugh technol- ogy, particularly in addressing privacy and security breaches, content authentication, cyber- security risks, and algorithmic bias: (a) AI Auditing Toolkits like Nishpaksh (for fairness audit- ing) and ParakhAI (for partici- patory algorithm auditing), highlight the recognized impor- tance of the structured, enforceable measures to ensure fair and responsible develop- ment of AI in India, where the existing social diversities can potentially deepen due to the algorithmic bias in AI systems. (b) Bias mitigation techniques, spanning pre-training, int- raining, and post-training"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "7",
+    "question": "Which parts of India's Digital Public Infrastructure does the paper name for embedding AI governance?",
+    "answer": "The paper names **Aadhaar, Digi Locker, the Unified Payments Interface (UPI) and the Data Empowerment and Protection Architecture (DEPA)** as parts of India’s Digital Public Infrastructure that can be used to embed AI governance [AI‑WP_TechnoLegal.pdf, p.27].",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1225,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 9,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "National Database of ‘AI Incidents’ Voluntary Commitments and Self-Regulation 2 Understanding Techno-Legal Approach to AI Governance Safe and Trusted AI Across the AI Lifecycle 4 Technological Pathways to Techno-Legal AI Governance Operationalization of India’s AI Governance Framework 6 Considerations for Developing Techno-Legal Tools and Framework References List of Abbreviations List of Figures: Figure 1: Founding Pillars of Techno-Legal Regulation Figure 2: An indicative diagram for Techno-Legal Governance Mechanism Figure 3: An indicative diagram of Lifecycle Journey of AI use-case Figure ",
+        "distance": 0.237
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1236,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 26,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "secure model update mecha- nisms ensure cybersecurity and “secure-by-design” principle, also followed by the United States to embed enforceable security compliance, ensuring resilience against adversarial threats [23][7]. (f) Prompt-level detection tech- niques such as tokenization, pseudonymous inference, or Role Based Access Control (RBAC) address privacy risks (personal information leakage), Safety concerns, Security threats (AI adversarial attacks, and confidential information breaches). Context-based fire- walling provides an additional layer of protection by enforcing dynamic policies ba",
+        "distance": 0.238
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.2413
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.2472
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1237,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 27,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "tion, and machine unlearning, DEPA can function as a techno-legal enforcement layer, translating legal obligations into automated and verifiable technical controls. Early adoption of DPI- and DEPA- integrated techno-legal approaches may potentially reduce long-term compliance costs and create strate- gic advantages for startups and enterprises. In addition, test-beds and pilots anchored in DPI ecosys- tems are essential to validate these tools under real-world conditions before deployment at scale. While integration of such process flow in data sharing and model training may initially require ",
+        "distance": 0.2475
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1236,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 27,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "18 Furthermore, integrating techno- legal AI governance tools with India’s DPI can significantly enhance their effectiveness and scalability. India’s DPI, such as Aadhaar, Digi Locker, and Unified Payments Interface (UPI), provides a secure and interoperable founda- tion for embedding techno-legal AI governance directly into operational digital systems. DPI’s core gover- nance directly into operational digital systems. DPI’s core features: interoperability, consent-based data access, and auditability enable technical compliance tools to be integrated across the AI lifecycle rather than treated"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "8",
+    "question": "Which sections of the IT Act cover only limited categories of deepfakes?",
+    "answer": "Sections 67, 67A and 67B of the Information Technology (IT) Act, 2000, apply only to limited categories of deepfakes. 【AI-WP_TechnoLegal.pdf, p.11】",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1226,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 11,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "development, adoption, deployment, and population scale usage. These complexities may include breach of privacy, security, fairness (violated by being biased), intellectual prop- erty and safety (misinformation and deepfake), resulting in public harm and loss of trust. Moreover, gaps remain in the application of existing laws to AI-related harms and risks. For instance, certain provisions of the Information Technology (IT) Act, 2000, such as Section 66D (cheating by personation using a computer resource) and Sections 67, 67A, and 67B (relating to obscene or sexually explicit content) apply onl",
+        "distance": 0.2732
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.3136
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1235,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 24,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "frameworks, deep-fake detection, and risk assessment protocols. Five projects were selected: Saakshya (IIT Jodhpur & IIT Madras) and AI Vishleshak (IIT Mandi) for Audio- Visual deepfake detection and handwritten signature forgery detection, Bias Mitigation (Digital Futures Lab & karya) for evaluating Gender Bias in Agriculture LLMs- Creating Digital Public Goods (DPG) for Benchmarking and Fair 16 Data Work, and Anvil (Globals ITES Pvt Ltd & IIIT Dharwad) for Penetration Testing & Evaluation Tool for LLM and Generative AI. These projects represent important technology-driven efforts to promote ",
+        "distance": 0.3301
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "access and cross-system data leakage. • Security risks: unauthorized act- ions, privilege escalation, and misuse of credentials. • Safety risks: agents acting beyond the intended scope. • Governance risks: arise if agent behavior is not observable or auditable. 14 Figure 4: Safe and Trusted AI Across the AI Lifecycle Outcome/Impact: • Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling",
+        "distance": 0.3336
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1243,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 37,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "on risk and context. VIII. Legal Clarity and Operational Alignment Evolving laws around data protection, intellectual property, and AI governance directly shape how techno- legal mechanisms are imple- mented. The ecosystem can contribute by translating emerging legal standards into operational practices through compliance-by- design approaches, shared model documentation templates, and automated audit systems that support transparency and trust. Operationalization also needs to be grounded in India-specific evaluation, since many global benchmarks are calibrated to Western datasets and do not ",
+        "distance": 0.3371
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1226,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 11,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…and deepfake), resulting in public harm and loss of trust. Moreover, gaps remain in the application of existing laws to AI-related harms and risks. For instance, certain provisions of the Information Technology (IT) Act, 2000, such as Section 66D (cheating by personation using a computer resource) and Sections 67, 67A, and 67B (relating to obscene or sexually explicit content) apply only to limited categories of deepfakes. Similarly, Section 356 of the Bhartiya Nyaya Sanhita (BNS), 2023, which addresses defamation, may be invoked where a deepfake harms an individual’s reputation, but only afte"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "9",
+    "question": "What is the difference between AI users and AI subjects?",
+    "answer": "AI users are the people or organisations that directly use an AI system and can choose how to use it or agree to its terms, whereas AI subjects are the individuals about whom the AI system makes decisions, often without their knowledge or any meaningful ability to contest the outcomes【AI-WP_TechnoLegal.pdf, p.34】. This distinction is especially relevant in Indian welfare schemes, where the most affected people are subjects, not users【AI-WP_TechnoLegal.pdf, p.34】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1240,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 33,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "several critical cross-cutting consid- erations: I. A trade-off between Privacy and Model Performance: A techno-legal framework must carefully balance privacy safe- guards with inclusion, equity, and model utility considerations. In practice, privacy, fairness, and model performance often exist in structural tension, strength- ening one may weaken another. For instance, to protect privacy, while individuals may legiti- mately seek the erasure or withdrawal of their data from model training, large-scale or uncoordinated removals can undermine model performance for under-represented linguistic o",
+        "distance": 0.2904
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.3422
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1230,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 17,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "The importance of this approach lies in its ability of proactive identification and mitigation of risks before they manifest as harm; efficient oversight at both national and cross-border scales; clear allocation of responsibility among developers, deployers, and ope- rators; and enhanced public trust through demonstrable priv-acy, security, fairness, and transparency. As emphasized in the India AI Governance Guidelines [4], rather than forcing compliance through regulation, the aim is to encourage voluntary guidelines and create a balanced model, which combines baseline legal require-ments wi",
+        "distance": 0.3466
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.3498
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1229,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 15,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "team within an organization responsible for AI initiatives. This team's responsibility is to protect the organization (e.g. data fiduciary)'s data and to manage the risks of AI by putting in place policies, frame- works, practices, processes, and technical controls. Technical safeguards must be taken care of by this team. (g) Technical and Policy teams to take input from the techno-legal governance team and ensure that the policies, frameworks, practices, processes, and techni- cal controls are implemented properly across the lifecycle. (h) For clarity, protection of privacy is only one contro",
+        "distance": 0.3523
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1240,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…AI users and AI subjects. Users are the people or organizations that directly use an AI system and can choose how to use it or agree to its terms. Subjects are people about whom AI systems make deci- sions, often without their knowl- edge or any meaningful ability to contest outcomes. In India, in many welfare schemes like healthcare, education, and public safety, the most affected people are subjects, not users. The experience built from deploying DPI ecosystem such as Aadhar which distinguish between enrollment agencies (users) and beneficiaries (subjects) may be leveraged for AI governance "
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "10",
+    "question": "What does RAG stand for in the inference-stage controls?",
+    "answer": "RAG stands for **Red, Amber, Green** – the three risk‑level categories used to identify privacy, safety, security, and fairness risks during the inference stage【AI-WP_TechnoLegal.pdf, p.22】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1233,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 21,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "sion attacks. • Safety risks: training on unsafe, malicious, or hallucination-prone datasets. • Security risks: training-time attacks such as data poisoning or backdoor insertion. • Fairness risks: emerge if bias is not measured and mitigated. • Explainability risks: occur when opaque or overly complex models are deployed without justiﬁcation. Impact of negligence: • Deployment of vulnerable, privacy-violating, biased, or unsafe models. • Regulatory exposure due to lack of transparency and documenta- tion. • Reduced reliability and stake- holder conﬁdence. Controls & Beneﬁts: [15] • Model risk",
+        "distance": 0.3328
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.3449
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1231,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 18,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Along with it is equally important to understand the risk that may emerge at various stages of the AI life cycle and potential mitigation strategy for the same. During execution at each stage, it is important to meet the AI develop- ment & deployment requirements along with necessary risk gover- nance and control requirements with technical safeguards. This results in building “Responsible AI by Design” solutions which can be the foundation of compliance, trust, and global adoption. Model training and Safe AI inference may include discriminative AI models and gen- erative AI models. Many deplo",
+        "distance": 0.3845
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1232,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 19,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "tems • Downstream risks that are dif- ﬁcult or costly to remediate 11 posttrainingse and model training stage. Controls & Beneﬁts: • Data governance frameworks and risk assessment at ingestion. • Data Protection Impact Assess- ment (DPIA) and AI risk assess- ments prior to data onboarding. • Data classiﬁcation, source validation, and consent veriﬁca- tion. • Quantiﬁcation of risk using techniques such as Privacy Threat Modeling [11] and documented recommendations before use. • Enables early risk prevention, transparency, and readiness for global AI deployment. b. Data in Use Protection Stage R",
+        "distance": 0.3857
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1225,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 9,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "National Database of ‘AI Incidents’ Voluntary Commitments and Self-Regulation 2 Understanding Techno-Legal Approach to AI Governance Safe and Trusted AI Across the AI Lifecycle 4 Technological Pathways to Techno-Legal AI Governance Operationalization of India’s AI Governance Framework 6 Considerations for Developing Techno-Legal Tools and Framework References List of Abbreviations List of Figures: Figure 1: Founding Pillars of Techno-Legal Regulation Figure 2: An indicative diagram for Techno-Legal Governance Mechanism Figure 3: An indicative diagram of Lifecycle Journey of AI use-case Figure ",
+        "distance": 0.3887
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1233,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…als or groups. Impact of negligence: • User harm or misinformation. • Data leakage during inference. • Exploitation of AI systems by external actors. Controls & Beneﬁts: • Prompt & RAG (Red (high risk/urgent), Amber (medium risk/caution), and Green (low risk/on track) level risk identiﬁca- tion of usage for privacy, safety, security, and fairness • Mitigation of risk with inline risk tagging and mitigation using pseudonymous inference or redaction or blocking. • Runtime monitoring, AI advers- arial attack detection, and alert- ing. • Responsible AI ﬁrewall that works as a controller for Gen AI"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "11",
+    "question": "Which AI management system standard does the paper mention, and who adopted it?",
+    "answer": "The paper mentions the **ISO/IEC 42001 AI Management System standard**, which has been **adopted by the Bureau of Indian Standards (BIS)**【AI-WP_TechnoLegal.pdf, p.10】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.2648
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.2857
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1225,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 9,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "National Database of ‘AI Incidents’ Voluntary Commitments and Self-Regulation 2 Understanding Techno-Legal Approach to AI Governance Safe and Trusted AI Across the AI Lifecycle 4 Technological Pathways to Techno-Legal AI Governance Operationalization of India’s AI Governance Framework 6 Considerations for Developing Techno-Legal Tools and Framework References List of Abbreviations List of Figures: Figure 1: Founding Pillars of Techno-Legal Regulation Figure 2: An indicative diagram for Techno-Legal Governance Mechanism Figure 3: An indicative diagram of Lifecycle Journey of AI use-case Figure ",
+        "distance": 0.2859
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standards for responsible AI principles, which are explainable, provable, and enabling across sectors. In addition, the AIGG will play a key role in operationalizing the Techno-Legal Governance Framework by: • Promoting responsible AI innovation and the beneficial deployment of AI in key sectors. • Studying emerging AI risks, identifying regulatory gaps, and recommending necessary legal amendments. I)AI Governance Group (AIG",
+        "distance": 0.3034
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.3053
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1225,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 10,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…guidelines (from regulators such as RBI [3], SEBI, ICMR etc.) and, policy advisory guidelines (e.g., India AI Governance Guidelines 2025) [4]. While this set the broad guidance, there are also sector-agnostic voluntary frameworks that the ecosystem may adopt, which includes ISO/IEC 42001 (AI Man- agement System standard adopted by BIS), fairness standards framed by the Standard for Fairness Assess- ment and Rating of Artificial Intelli- gence Systems\" (TEC 57050:2023) etc), [5]. This operates alongside MeitY’s proposed amendments to the IT Rules, 2021 on synthetically generated information [1]"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "12",
+    "question": "What are the five stages of the AI lifecycle?",
+    "answer": "The AI lifecycle consists of **five stages**:  \n\n1. **Data collection** (including the conception stage and covering all types of data)【AI-WP_TechnoLegal.pdf, p.12】.  \n2. **Data in use protection** (technical and non‑technical measures to safeguard data during training)【AI-WP_TechnoLegal.pdf, p.12】.  \n3. **AI training & model assessment** (model selection, training data quality, and evaluation rigor)【AI-WP_TechnoLegal.pdf, p.12】.  \n4. **Safe AI inference cycle** (responsible AI implementation during real‑time interaction with users and live data)【AI-WP_TechnoLegal.pdf, p.12】.  \n5. **Trusted agents** (agentic AI systems with autonomy, tool access, and decision‑making power)【AI-WP_TechnoLegal.pdf, p.12】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1231,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 18,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Along with it is equally important to understand the risk that may emerge at various stages of the AI life cycle and potential mitigation strategy for the same. During execution at each stage, it is important to meet the AI develop- ment & deployment requirements along with necessary risk gover- nance and control requirements with technical safeguards. This results in building “Responsible AI by Design” solutions which can be the foundation of compliance, trust, and global adoption. Model training and Safe AI inference may include discriminative AI models and gen- erative AI models. Many deplo",
+        "distance": 0.2815
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1233,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 21,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "sion attacks. • Safety risks: training on unsafe, malicious, or hallucination-prone datasets. • Security risks: training-time attacks such as data poisoning or backdoor insertion. • Fairness risks: emerge if bias is not measured and mitigated. • Explainability risks: occur when opaque or overly complex models are deployed without justiﬁcation. Impact of negligence: • Deployment of vulnerable, privacy-violating, biased, or unsafe models. • Regulatory exposure due to lack of transparency and documenta- tion. • Reduced reliability and stake- holder conﬁdence. Controls & Beneﬁts: [15] • Model risk",
+        "distance": 0.307
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1232,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 19,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "tems • Downstream risks that are dif- ﬁcult or costly to remediate 11 posttrainingse and model training stage. Controls & Beneﬁts: • Data governance frameworks and risk assessment at ingestion. • Data Protection Impact Assess- ment (DPIA) and AI risk assess- ments prior to data onboarding. • Data classiﬁcation, source validation, and consent veriﬁca- tion. • Quantiﬁcation of risk using techniques such as Privacy Threat Modeling [11] and documented recommendations before use. • Enables early risk prevention, transparency, and readiness for global AI deployment. b. Data in Use Protection Stage R",
+        "distance": 0.3206
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1227,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 12,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "cal safeguards) and enabling (to- wards unlocking data and AI for innovation), making it contextually relevant, and aligned with India’s constitutional values and develop- mental priorities. The foundation of techno-legal reg- ulation starts with: Why: To meet the fundamental rights of citizens enshrined in the constitution to live with privacy, security, safety, access to fair information and earn for their work in the digital and AI era. What: To ensure that the AI sys- tems are trained, developed, deployed, and used in a way that protects citizens’ privacy, security, safety, and ensures fai",
+        "distance": 0.3303
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1230,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 17,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "The importance of this approach lies in its ability of proactive identification and mitigation of risks before they manifest as harm; efficient oversight at both national and cross-border scales; clear allocation of responsibility among developers, deployers, and ope- rators; and enhanced public trust through demonstrable priv-acy, security, fairness, and transparency. As emphasized in the India AI Governance Guidelines [4], rather than forcing compliance through regulation, the aim is to encourage voluntary guidelines and create a balanced model, which combines baseline legal require-ments wi",
+        "distance": 0.3319
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1227,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 12,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…can help ascertain transparency, accountability, explainability, prov ability, and the enabling nature of the AI system across its lifecycle. Lifecycle Stages: To ensure that the primary attributes of safe and trusted AI are complied with across all five stages of the AI lifecycle, namely : (1) data collection (which includes conception stage and covers all types of data, extending beyond personal data), (2) data in use protection (by technical and non-technical measures); (3) AI training & model assessment, (4) Safe AI inference cycle (includes responsible AI implementation) , and (5) trusted"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "13",
+    "question": "Which existing frameworks does the paper give as successful examples of the techno-legal approach?",
+    "answer": "Successful examples of the techno‑legal approach cited in the paper are **India’s Digital Personal Data Protection (DPDP) Act 2023** and the **Reserve Bank of India’s FREE‑AI recommendations (November 2025)**【AI-WP_TechnoLegal.pdf, p.14】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1228,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 14,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Successful examples of this approach can be seen in India's Digital Personal Data Protection (DPDP) Act 2023, which has matured over a period and in RBI's FREE-AI recommendations, Nov 2025 [6]. Rather than legal and technical requirements operating in silos, the regulatory expectation is to prevent harm to people (and society) with technical safeguards as a legal obligation across the AI life cycle, while not compromising on the innovation potential. The formulation and implementa- tion of a techno-legal AI governance framework, in addition to ecosys- tem participants, would primarily engage s",
+        "distance": 0.2224
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1225,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 9,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "National Database of ‘AI Incidents’ Voluntary Commitments and Self-Regulation 2 Understanding Techno-Legal Approach to AI Governance Safe and Trusted AI Across the AI Lifecycle 4 Technological Pathways to Techno-Legal AI Governance Operationalization of India’s AI Governance Framework 6 Considerations for Developing Techno-Legal Tools and Framework References List of Abbreviations List of Figures: Figure 1: Founding Pillars of Techno-Legal Regulation Figure 2: An indicative diagram for Techno-Legal Governance Mechanism Figure 3: An indicative diagram of Lifecycle Journey of AI use-case Figure ",
+        "distance": 0.2448
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1226,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 11,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "development, adoption, deployment, and population scale usage. These complexities may include breach of privacy, security, fairness (violated by being biased), intellectual prop- erty and safety (misinformation and deepfake), resulting in public harm and loss of trust. Moreover, gaps remain in the application of existing laws to AI-related harms and risks. For instance, certain provisions of the Information Technology (IT) Act, 2000, such as Section 66D (cheating by personation using a computer resource) and Sections 67, 67A, and 67B (relating to obscene or sexually explicit content) apply onl",
+        "distance": 0.2453
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1236,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 26,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "secure model update mecha- nisms ensure cybersecurity and “secure-by-design” principle, also followed by the United States to embed enforceable security compliance, ensuring resilience against adversarial threats [23][7]. (f) Prompt-level detection tech- niques such as tokenization, pseudonymous inference, or Role Based Access Control (RBAC) address privacy risks (personal information leakage), Safety concerns, Security threats (AI adversarial attacks, and confidential information breaches). Context-based fire- walling provides an additional layer of protection by enforcing dynamic policies ba",
+        "distance": 0.2515
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1243,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 37,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "on risk and context. VIII. Legal Clarity and Operational Alignment Evolving laws around data protection, intellectual property, and AI governance directly shape how techno- legal mechanisms are imple- mented. The ecosystem can contribute by translating emerging legal standards into operational practices through compliance-by- design approaches, shared model documentation templates, and automated audit systems that support transparency and trust. Operationalization also needs to be grounded in India-specific evaluation, since many global benchmarks are calibrated to Western datasets and do not ",
+        "distance": 0.2537
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1228,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 14,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Successful examples of this approach can be seen in India's Digital Personal Data Protection (DPDP) Act 2023, which has matured over a period and in RBI's FREE-AI recommendations, Nov 2025 [6]. Rather than legal and technical requirements operating in silos, the regulatory expectation is to prevent harm to people (and society) with technical safeguards as a legal obligation across the AI life cycle, while not compromising on the innovation potential. The formulation and implementa- tion of a techno-legal AI governance framework, in addition to ecosys- tem participants, would primarily engage s"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "14",
+    "question": "Which privacy-enhancing technologies are suggested for the data in use stage?",
+    "answer": "Privacy‑enhancing technologies (PETs) recommended for the **data‑in‑use** stage include **Expert‑Grade Anonymization, synthetic data generation, and differential privacy with mathematical guarantees of output privacy**【AI‑WP_TechnoLegal.pdf, p.20】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1232,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 19,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "tems • Downstream risks that are dif- ﬁcult or costly to remediate 11 posttrainingse and model training stage. Controls & Beneﬁts: • Data governance frameworks and risk assessment at ingestion. • Data Protection Impact Assess- ment (DPIA) and AI risk assess- ments prior to data onboarding. • Data classiﬁcation, source validation, and consent veriﬁca- tion. • Quantiﬁcation of risk using techniques such as Privacy Threat Modeling [11] and documented recommendations before use. • Enables early risk prevention, transparency, and readiness for global AI deployment. b. Data in Use Protection Stage R",
+        "distance": 0.2922
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1235,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 24,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "frameworks, deep-fake detection, and risk assessment protocols. Five projects were selected: Saakshya (IIT Jodhpur & IIT Madras) and AI Vishleshak (IIT Mandi) for Audio- Visual deepfake detection and handwritten signature forgery detection, Bias Mitigation (Digital Futures Lab & karya) for evaluating Gender Bias in Agriculture LLMs- Creating Digital Public Goods (DPG) for Benchmarking and Fair 16 Data Work, and Anvil (Globals ITES Pvt Ltd & IIIT Dharwad) for Penetration Testing & Evaluation Tool for LLM and Generative AI. These projects represent important technology-driven efforts to promote ",
+        "distance": 0.3139
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1236,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 26,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "secure model update mecha- nisms ensure cybersecurity and “secure-by-design” principle, also followed by the United States to embed enforceable security compliance, ensuring resilience against adversarial threats [23][7]. (f) Prompt-level detection tech- niques such as tokenization, pseudonymous inference, or Role Based Access Control (RBAC) address privacy risks (personal information leakage), Safety concerns, Security threats (AI adversarial attacks, and confidential information breaches). Context-based fire- walling provides an additional layer of protection by enforcing dynamic policies ba",
+        "distance": 0.3314
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1243,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 37,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "on risk and context. VIII. Legal Clarity and Operational Alignment Evolving laws around data protection, intellectual property, and AI governance directly shape how techno- legal mechanisms are imple- mented. The ecosystem can contribute by translating emerging legal standards into operational practices through compliance-by- design approaches, shared model documentation templates, and automated audit systems that support transparency and trust. Operationalization also needs to be grounded in India-specific evaluation, since many global benchmarks are calibrated to Western datasets and do not ",
+        "distance": 0.338
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1233,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 21,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "sion attacks. • Safety risks: training on unsafe, malicious, or hallucination-prone datasets. • Security risks: training-time attacks such as data poisoning or backdoor insertion. • Fairness risks: emerge if bias is not measured and mitigated. • Explainability risks: occur when opaque or overly complex models are deployed without justiﬁcation. Impact of negligence: • Deployment of vulnerable, privacy-violating, biased, or unsafe models. • Regulatory exposure due to lack of transparency and documenta- tion. • Reduced reliability and stake- holder conﬁdence. Controls & Beneﬁts: [15] • Model risk",
+        "distance": 0.3436
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1232,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 20,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…rights. Controls & Beneﬁts: [12] [13] [14] • Privacy-enhancing technologies (PETs) for controlling risk at the data in use and model training stage. • PETs like Expert Grade Anony- mization, synthetic data, diﬀeren- tial privacy with mathematical guarantee of output privacy. • Fairness, security, and safety- enhancing processing of data should be completed and veriﬁed before starting model training . • Data lineage, audit logs, and retention controls."
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "15",
+    "question": "What controls are suggested for trusted AI agents?",
+    "answer": "The suggested controls for trusted AI agents include:\n\n1. **Agent identity, authentication, and authorization along with trusted agentic attributes** to ensure only verified agents can act. [AI‑WP_TechnoLegal.pdf, p.23]  \n2. **Firewalling based on context boundaries and description‑based usage** to limit what agents can access and do. [AI‑WP_TechnoLegal.pdf, p.23]  \n3. **Continuous monitoring, behavior logging, and kill switches** to detect and stop undesired actions in real time. [AI‑WP_TechnoLegal.pdf, p.23]  \n4. **Policy‑based orchestration and governance frameworks** that define and enforce rules for agent behavior across the ecosystem. [AI‑WP_TechnoLegal.pdf, p.23]  \n5. **Agentic Red‑Teaming methods (e.g., Agent Index and Facts Layer) and Agentic Firewall** to track agent attributes, ensure accountability, and enforce real‑time control over agent actions, context, and conversations. [AI‑WP_TechnoLegal.pdf, p.26]",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "access and cross-system data leakage. • Security risks: unauthorized act- ions, privilege escalation, and misuse of credentials. • Safety risks: agents acting beyond the intended scope. • Governance risks: arise if agent behavior is not observable or auditable. 14 Figure 4: Safe and Trusted AI Across the AI Lifecycle Outcome/Impact: • Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling",
+        "distance": 0.2593
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1233,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 21,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "sion attacks. • Safety risks: training on unsafe, malicious, or hallucination-prone datasets. • Security risks: training-time attacks such as data poisoning or backdoor insertion. • Fairness risks: emerge if bias is not measured and mitigated. • Explainability risks: occur when opaque or overly complex models are deployed without justiﬁcation. Impact of negligence: • Deployment of vulnerable, privacy-violating, biased, or unsafe models. • Regulatory exposure due to lack of transparency and documenta- tion. • Reduced reliability and stake- holder conﬁdence. Controls & Beneﬁts: [15] • Model risk",
+        "distance": 0.2769
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1236,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 26,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "secure model update mecha- nisms ensure cybersecurity and “secure-by-design” principle, also followed by the United States to embed enforceable security compliance, ensuring resilience against adversarial threats [23][7]. (f) Prompt-level detection tech- niques such as tokenization, pseudonymous inference, or Role Based Access Control (RBAC) address privacy risks (personal information leakage), Safety concerns, Security threats (AI adversarial attacks, and confidential information breaches). Context-based fire- walling provides an additional layer of protection by enforcing dynamic policies ba",
+        "distance": 0.3017
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.317
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standards for responsible AI principles, which are explainable, provable, and enabling across sectors. In addition, the AIGG will play a key role in operationalizing the Techno-Legal Governance Framework by: • Promoting responsible AI innovation and the beneficial deployment of AI in key sectors. • Studying emerging AI risks, identifying regulatory gaps, and recommending necessary legal amendments. I)AI Governance Group (AIG",
+        "distance": 0.3174
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 23,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…• Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling based on context boundary and description-based usage. • Continuous monitoring, behavior logging, and kill switches • Policy-based orchestration and governance frameworks. • Establishes a trusted ecosystem of AI agents that unlock value while remaining controlled and compliant."
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1236,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 26,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…technical measures can be integrated into techno-legal frameworks by mandating regular algorithmic audits by the developers of high-risk AI systems. (i) Agentic Red Teaming methods such as Agent Index and Facts Layer techniques track agents and their attributes for account- ability and consistency, while Agentic Firewall enforces real- time control over agent behav- ior, context, and conversation to ensure secure and responsible interactions [29][30][31]."
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "16",
+    "question": "What will the national AI Incident Database do?",
+    "answer": "The national AI Incident Database will record, classify and analyze AI‑related risks and incidents across India, enabling post‑deployment monitoring and accountability through an India‑specific risk taxonomy, detection of systemic trends and emerging threats, data‑driven audits and targeted regulatory interventions, and evidence‑based refinement of technical and legal controls【AI‑WP_TechnoLegal.pdf, p.31】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1239,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 31,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "ments become mandatory. Voluntary measures also help identify risks early, improve pre- paredness, and develop sector-wide capacity for responsible AI deploy- ment. Drawing on examples such as the OECD Framework for the Classification of AI Systems [34] and the EU AI Pact [35], the gover- nance guidelines report encourages voluntary adoption by offering financial, technical, and regulatory incentives to organizations that demonstrate leadership in responsi- ble AI practices. The voluntary industry commitments with pro- vided incentives will promote early adoption of responsible practices and d",
+        "distance": 0.313
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standards for responsible AI principles, which are explainable, provable, and enabling across sectors. In addition, the AIGG will play a key role in operationalizing the Techno-Legal Governance Framework by: • Promoting responsible AI innovation and the beneficial deployment of AI in key sectors. • Studying emerging AI risks, identifying regulatory gaps, and recommending necessary legal amendments. I)AI Governance Group (AIG",
+        "distance": 0.3458
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1225,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 9,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "National Database of ‘AI Incidents’ Voluntary Commitments and Self-Regulation 2 Understanding Techno-Legal Approach to AI Governance Safe and Trusted AI Across the AI Lifecycle 4 Technological Pathways to Techno-Legal AI Governance Operationalization of India’s AI Governance Framework 6 Considerations for Developing Techno-Legal Tools and Framework References List of Abbreviations List of Figures: Figure 1: Founding Pillars of Techno-Legal Regulation Figure 2: An indicative diagram for Techno-Legal Governance Mechanism Figure 3: An indicative diagram of Lifecycle Journey of AI use-case Figure ",
+        "distance": 0.349
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.3637
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "access and cross-system data leakage. • Security risks: unauthorized act- ions, privilege escalation, and misuse of credentials. • Safety risks: agents acting beyond the intended scope. • Governance risks: arise if agent behavior is not observable or auditable. 14 Figure 4: Safe and Trusted AI Across the AI Lifecycle Outcome/Impact: • Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling",
+        "distance": 0.374
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1239,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 31,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…security breaches, and misuse. Such reports will be submitted by public bodies, private entities, researchers, and civil society organizations. Within techno-legal framework, this database will enable post- deployment monitoring and accountability through measures such as: • India-specific risk taxonomy; • Detection of systemic trends and emerging threats; • Data-driven audits and targeted regulatory interventions; and • Evidence-based refinement of technical and legal controls. This national-level database will draw on global best practices, such as the OECD AI Incident Monitor [32] and its a"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "17",
+    "question": "Why are takedowns not enough for deepfakes, and what does the paper propose?",
+    "answer": "Takedowns alone are insufficient for deepfakes because the abuse operates through an entire pipeline—local generation tools, cloud platforms, bots for amplification, and supporting infrastructure such as computing providers, payment systems, and model repositories—that enables rapid re‑upload and domain migration, making content‑level removal structurally ineffective【AI‑WP_TechnoLegal.pdf, p.34】.  \n\nThe paper proposes a techno‑legal approach that adds **content provenance mechanisms** (mandatory disclosure, persistent identifiers, cryptographic provenance metadata at generation and distribution) together with **infrastructure‑level obligations** such as usage logging, repeat‑offender detection, coordinated incident reporting, and adaptive updates, to achieve early identification, traceability, and disruption of deep‑fake pipelines【AI‑WP_TechnoLegal.pdf, p.35】.",
+    "sources": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.3054
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1226,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 11,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "development, adoption, deployment, and population scale usage. These complexities may include breach of privacy, security, fairness (violated by being biased), intellectual prop- erty and safety (misinformation and deepfake), resulting in public harm and loss of trust. Moreover, gaps remain in the application of existing laws to AI-related harms and risks. For instance, certain provisions of the Information Technology (IT) Act, 2000, such as Section 66D (cheating by personation using a computer resource) and Sections 67, 67A, and 67B (relating to obscene or sexually explicit content) apply onl",
+        "distance": 0.3198
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1236,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 26,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "secure model update mecha- nisms ensure cybersecurity and “secure-by-design” principle, also followed by the United States to embed enforceable security compliance, ensuring resilience against adversarial threats [23][7]. (f) Prompt-level detection tech- niques such as tokenization, pseudonymous inference, or Role Based Access Control (RBAC) address privacy risks (personal information leakage), Safety concerns, Security threats (AI adversarial attacks, and confidential information breaches). Context-based fire- walling provides an additional layer of protection by enforcing dynamic policies ba",
+        "distance": 0.3586
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1235,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 24,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "frameworks, deep-fake detection, and risk assessment protocols. Five projects were selected: Saakshya (IIT Jodhpur & IIT Madras) and AI Vishleshak (IIT Mandi) for Audio- Visual deepfake detection and handwritten signature forgery detection, Bias Mitigation (Digital Futures Lab & karya) for evaluating Gender Bias in Agriculture LLMs- Creating Digital Public Goods (DPG) for Benchmarking and Fair 16 Data Work, and Anvil (Globals ITES Pvt Ltd & IIIT Dharwad) for Penetration Testing & Evaluation Tool for LLM and Generative AI. These projects represent important technology-driven efforts to promote ",
+        "distance": 0.3663
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1234,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 22,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "access and cross-system data leakage. • Security risks: unauthorized act- ions, privilege escalation, and misuse of credentials. • Safety risks: agents acting beyond the intended scope. • Governance risks: arise if agent behavior is not observable or auditable. 14 Figure 4: Safe and Trusted AI Across the AI Lifecycle Outcome/Impact: • Large-scale automated failures or misuse. • Compounded security and compliance breaches. • Loss of organizational control over AI actions. Controls & Beneﬁts: • Agent identity, authentication, and authorization along with trusted agentic attributes. • Firewalling",
+        "distance": 0.3758
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "…III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline, local generation tools, cloud platforms, and bots for amplifi- cation, and enabling infrastruc- ture such as computing provid- ers, payments, and model repositories, allowing rapid re- upload and domain migration. A techno-legal approach through content provenance mecha- nisms, including man-datory disclosure, persistent identifiers, and cryptographic pro-venance metadata at the point of genera- tion and di"
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "H1",
+    "question": "what i need to do work from temproray location?",
+    "answer": "You must request approval before you start working from a temporary location.  \n\n1. Submit the alternate address and the dates you plan to work there **at least 5 working days in advance** [Employee_Hybrid_Work_Policy.pdf, p.1].  \n2. Ensure your request does **not exceed 10 working days** per request [Employee_Hybrid_Work_Policy.pdf, p.1].  \n3. Obtain approval from **both your line manager and IT** before you begin the temporary work arrangement [Employee_Hybrid_Work_Policy.pdf, p.1].",
+    "sources": [
+      {
+        "document_id": "498bf5f4-dfce-46eb-a0fd-08fb48bc4a4d",
+        "chunk_id": 1246,
+        "filename": "Employee_Hybrid_Work_Policy.pdf",
+        "page": 1,
+        "section": null,
+        "title": "Employee Hybrid Work Policy",
+        "section_title": null,
+        "snippet": "ASTER VALE STUDIO FICTIONAL TEST DOCUMENT Aster Vale Studio | Employee policies 1 Hybrid and Remote Work HR-102 | Version 1.0 | Effective 1 January 2027 Applies to full-time employees in roles designated hybrid by People Operations. Office-based roles follow their assigned on-site schedule. Arrangement Limit or schedule Approval Regular hybrid Up to 2 remote days per week Line manager Core hours 11 a.m. to 4 p.m. IST Standard for hybrid staff Temporary alternate location Up to 10 working days per request Line manager and IT 1. Weekly schedule Submit next week's remote days to your line manager",
+        "distance": 0.3014
+      },
+      {
+        "document_id": "73d7ed95-6cc6-45f5-8d98-93c58ccd47ac",
+        "chunk_id": 1223,
+        "filename": "smoke-handbook.pdf",
+        "page": 1,
+        "section": null,
+        "title": "smoke-handbook",
+        "section_title": null,
+        "snippet": "Leave policy. Employees get 20 days of paid leave per year. Travel policy. Book economy class for flights under six hours.",
+        "distance": 0.3904
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1238,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 29,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "addressing the current fragmenta- tion in governance and operational processes. Within the techno-legal governance context, such coordina- tion will help establish uniform standards for responsible AI principles, which are explainable, provable, and enabling across sectors. In addition, the AIGG will play a key role in operationalizing the Techno-Legal Governance Framework by: • Promoting responsible AI innovation and the beneficial deployment of AI in key sectors. • Studying emerging AI risks, identifying regulatory gaps, and recommending necessary legal amendments. I)AI Governance Group (AIG",
+        "distance": 0.4367
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1241,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 34,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "in AI lifecycle, grievance redressal mechanisms and regular audits to assess and address disparate impacts across demographic groups. The AIGG and TPEC may act as a body responsible for setting clear governance requirements for subject-facing AI applications. The AISI may function as the technical anchor by developing the evaluation methods and test procedures required to operationalize these require- ments. III. Special Consideration for Deepfakes: In the case of deepfakes, it is recognized that content-level takedowns are structurally insufficient. Deep-fake abuse operates through a pipeline",
+        "distance": 0.4372
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1239,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 31,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "ments become mandatory. Voluntary measures also help identify risks early, improve pre- paredness, and develop sector-wide capacity for responsible AI deploy- ment. Drawing on examples such as the OECD Framework for the Classification of AI Systems [34] and the EU AI Pact [35], the gover- nance guidelines report encourages voluntary adoption by offering financial, technical, and regulatory incentives to organizations that demonstrate leadership in responsi- ble AI practices. The voluntary industry commitments with pro- vided incentives will promote early adoption of responsible practices and d",
+        "distance": 0.4425
+      }
+    ],
+    "citations": [
+      {
+        "document_id": "498bf5f4-dfce-46eb-a0fd-08fb48bc4a4d",
+        "chunk_id": 1246,
+        "filename": "Employee_Hybrid_Work_Policy.pdf",
+        "page": 1,
+        "section": null,
+        "title": "Employee Hybrid Work Policy",
+        "section_title": null,
+        "snippet": "…office day. Unused remote days expire at the end of the week. Approved leave and company holidays are excluded when counting available workdays. 2. Temporary alternate location To work from an address other than your registered remote-work address in India, submit the address and dates at least 5 working days in advance. A request may include up to 10 working days. The line manager and IT must approve before you start. 3. Office day exceptions Your line manager and People Operations may approve an exception to the Tuesday office day for a specific date. Record the approval in the HR portal. 4."
+      }
+    ],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "U1",
+    "question": "What is the company's maternity leave policy?",
+    "answer": "I couldn't find this in your documents.",
+    "sources": [
+      {
+        "document_id": "73d7ed95-6cc6-45f5-8d98-93c58ccd47ac",
+        "chunk_id": 1223,
+        "filename": "smoke-handbook.pdf",
+        "page": 1,
+        "section": null,
+        "title": "smoke-handbook",
+        "section_title": null,
+        "snippet": "Leave policy. Employees get 20 days of paid leave per year. Travel policy. Book economy class for flights under six hours.",
+        "distance": 0.3029
+      },
+      {
+        "document_id": "498bf5f4-dfce-46eb-a0fd-08fb48bc4a4d",
+        "chunk_id": 1246,
+        "filename": "Employee_Hybrid_Work_Policy.pdf",
+        "page": 1,
+        "section": null,
+        "title": "Employee Hybrid Work Policy",
+        "section_title": null,
+        "snippet": "ASTER VALE STUDIO FICTIONAL TEST DOCUMENT Aster Vale Studio | Employee policies 1 Hybrid and Remote Work HR-102 | Version 1.0 | Effective 1 January 2027 Applies to full-time employees in roles designated hybrid by People Operations. Office-based roles follow their assigned on-site schedule. Arrangement Limit or schedule Approval Regular hybrid Up to 2 remote days per week Line manager Core hours 11 a.m. to 4 p.m. IST Standard for hybrid staff Temporary alternate location Up to 10 working days per request Line manager and IT 1. Weekly schedule Submit next week's remote days to your line manager",
+        "distance": 0.3644
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.4802
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.4994
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.4998
+      }
+    ],
+    "citations": [],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  },
+  {
+    "id": "U2",
+    "question": "What's the capital of France?",
+    "answer": "I couldn't find this in your documents.",
+    "sources": [
+      {
+        "document_id": "73d7ed95-6cc6-45f5-8d98-93c58ccd47ac",
+        "chunk_id": 1223,
+        "filename": "smoke-handbook.pdf",
+        "page": 1,
+        "section": null,
+        "title": "smoke-handbook",
+        "section_title": null,
+        "snippet": "Leave policy. Employees get 20 days of paid leave per year. Travel policy. Book economy class for flights under six hours.",
+        "distance": 0.462
+      },
+      {
+        "document_id": "498bf5f4-dfce-46eb-a0fd-08fb48bc4a4d",
+        "chunk_id": 1246,
+        "filename": "Employee_Hybrid_Work_Policy.pdf",
+        "page": 1,
+        "section": null,
+        "title": "Employee Hybrid Work Policy",
+        "section_title": null,
+        "snippet": "ASTER VALE STUDIO FICTIONAL TEST DOCUMENT Aster Vale Studio | Employee policies 1 Hybrid and Remote Work HR-102 | Version 1.0 | Effective 1 January 2027 Applies to full-time employees in roles designated hybrid by People Operations. Office-based roles follow their assigned on-site schedule. Arrangement Limit or schedule Approval Regular hybrid Up to 2 remote days per week Line manager Core hours 11 a.m. to 4 p.m. IST Standard for hybrid staff Temporary alternate location Up to 10 working days per request Line manager and IT 1. Weekly schedule Submit next week's remote days to your line manager",
+        "distance": 0.4879
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1224,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 1,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "India’s AI Policy Priorities White paper Series STRENGTHENING AI GOVERNANCE THROUGH TECHNO-LEGAL FRAMEWORK January 2026 Prepared by: Mr. Animesh Jain, Senior Policy Fellow Mr. Kunal Thakur, Policy Analyst Dr. Tejal Agarwal, Technical Staff Office of the Principal Scientific Adviser to the Government of India Acknowledgement This white paper has been prepared with inputs and feedback from domain experts, stakeholders, and colleagues during various stages of its development. We are grateful to have received advise, review and inputs from Dr. Preeti Banzal, Adviser/Scientist 'G', Office of the Pr",
+        "distance": 0.4919
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1245,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 39,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "Making. Future Generation Computer Systems ,” vol. 155, 2024, pp. 384–401. AI Artiﬁcial Intelligence AIGG AI Governance Group AISI AI Safety Institute API Application programming interface BIS Bureau of Indian Standards BNS Bhartiya Nyaya Sanhita DEPA Data Empowerment and Protection Architecture DIAT Defence Institute of Advanced Technology DPDP Digital Personal Data Protection DPG Digital Public Goods DPI Digital Public Infrastructure DPIA Data Protection Impact Assessments EoI Expression of Interest EU European Union FREE Framework for Responsible and Ethical Enablement GDPR General Data Pro",
+        "distance": 0.4975
+      },
+      {
+        "document_id": "d1608e91-ad48-49fe-8dc4-84fb314a0001",
+        "chunk_id": 1244,
+        "filename": "AI-WP_TechnoLegal.pdf",
+        "page": 38,
+        "section": null,
+        "title": "AI-WP TechnoLegal",
+        "section_title": null,
+        "snippet": "“Call for expression of interest on Responsible AI .” Innovate India – MyGov. 17. Pathak, S., Shreshtha, S., Singh, R., & Vatsa, M. (29 July 2025). Quantum-Inspired Audio Unlearning: towards Privacy-Preserving Voice Biometrics. arXiv.org. 18. Joshi, H. C., & Kumar, S. (2025). FairGenerate: Enhancing Fairness through Synthetic Data Generation and Two-Fold Biased Labels Removal. ACM Transactions on Software Engineering and Methodology, 35(1), 1–42. 19. Ministry of Electronics and Information Technology, (5 December 2025). Establishment of hub in Andhra Pradesh.Annexxure referred to in reply to R",
+        "distance": 0.5042
+      }
+    ],
+    "citations": [],
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "error": null
+  }
+]
